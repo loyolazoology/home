@@ -3,24 +3,601 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Exam Time Table | AZ-BT, Loyola College</title>
-<link rel="icon" href="https://loyolazoology.github.io/home/loyola_college_crest.svg">
+<title>Exam Timetable Portal | AZ-BT, Loyola College</title>
+<link rel="icon" type="image/svg+xml" href="/loyola_college.svg">
 <link rel="stylesheet" href="/common/common.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <script src="/common/layout.js" defer></script>
+<style>
+.page-content {
+  --ex-navy: var(--blue);
+  --ex-navy-mid:    #243858;
+  --ex-navy-light:  #EBF0F8;
+  --ex-maroon-soft: #F8ECEE;
+  --ex-gold2:       #D4A04A;
+  --ex-gold-light:  #FAF2E3;
+  --ex-slate:       #4E5F7A;
+  --ex-slate-light: #F4F6FA;
+  --ex-ink:         #18243A;
+  --ex-border:      #DDE3ED;
+  --ex-border-strong:#C5CEDF;
+  --ex-white:       #FFFFFF;
+  --ex-ease:        0.22s cubic-bezier(0.4,0,0.2,1);
+  --ex-r-sm:        6px;
+  --ex-r-md:        10px;
+  --ex-r-lg:        16px;
+  --ex-r-xl:        22px;
+}
+.page-content :where(.ex-portal, .ex-portal *) { box-sizing: border-box; margin: 0; padding: 0; }
+.page-content .ex-portal { font-family: 'Source Sans 3', sans-serif; background: #E8EBF2; color: var(--ex-ink); border-radius: var(--ex-r-xl); padding: 14px 10px; -webkit-font-smoothing: antialiased; }
+.page-content #ph, .page-content #pf { display: none; }
+.page-content .page-wrap { display: flex; flex-direction: column; gap: 0; }
+.page-content .shell { background: var(--ex-white); border-radius: var(--ex-r-xl); box-shadow: 0 4px 32px rgba(28,46,74,0.13), 0 1px 4px rgba(28,46,74,0.07); overflow: hidden; display: flex; flex-direction: column; }
+.page-content .filter-panel { border-bottom: 1px solid var(--ex-border); background: var(--ex-slate-light); flex-shrink: 0; }
+.page-content .filter-toggle-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 11px 24px; background: none; border: none; cursor: pointer; font-family: 'Source Sans 3', sans-serif; font-size: 12.5px; font-weight: 600; color: var(--ex-navy); letter-spacing: 0.02em; transition: background var(--ex-ease); }
+.page-content .filter-toggle-btn:hover { background: rgba(28,46,74,0.04); }
+.page-content .ftb-left { display: flex; align-items: center; gap: 8px; }
+.page-content .ftb-left i { color: var(--gold); font-size: 13px; }
+.page-content .ftb-arrow { font-size: 10px; color: var(--ex-slate); transition: transform var(--ex-ease); }
+.page-content .ftb-arrow.up { transform: rotate(180deg); }
+.page-content .filter-collapsible { max-height: 0; overflow: hidden; transition: max-height 0.5s cubic-bezier(0.4,0,0.2,1); }
+.page-content .filter-collapsible.open { max-height: 500px; }
+.page-content .filter-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; padding: 14px 24px 16px; }
+.page-content .fspan2 { grid-column: span 2; }
+.page-content .flbl { display: block; font-size: 10px; font-weight: 700; color: var(--ex-navy); text-transform: uppercase; letter-spacing: 0.09em; margin-bottom: 5px; }
+.page-content .filter-panel select, .page-content .filter-panel input[type="text"] { width: 100%; padding: 8px 12px; border: 1.5px solid var(--ex-border); border-radius: var(--ex-r-sm); font-family: 'Source Sans 3', sans-serif; font-size: 13px; color: var(--ex-ink); background: var(--ex-white); outline: none; appearance: none; -webkit-appearance: none; transition: border-color var(--ex-ease), box-shadow var(--ex-ease); }
+.page-content .filter-panel select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%234E5F7A'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 11px center; padding-right: 30px; cursor: pointer; }
+.page-content .filter-panel select:focus, .page-content .filter-panel input[type="text"]:focus { border-color: var(--ex-navy); box-shadow: 0 0 0 3px rgba(28,46,74,0.09); background: var(--ex-white); }
+.page-content .active-pills { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 24px 12px; min-height: 0; }
+.page-content .pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 50px; font-size: 10.5px; font-weight: 600; background: var(--ex-navy); color: var(--ex-white); letter-spacing: 0.02em; animation: ex-pillIn 0.18s ease both; }
+@keyframes ex-pillIn { from{opacity:0;transform:scale(0.85)} to{opacity:1;transform:scale(1)} }
+.page-content .pill i { font-size: 8px; opacity: 0.7; }
+.page-content .table-section { flex: 1; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.page-content .table-meta-bar { display: flex; align-items: center; justify-content: space-between; padding: 9px 24px 8px; border-bottom: 1px solid var(--ex-border); background: var(--ex-white); flex-shrink: 0; }
+.page-content .meta-count { font-size: 12px; color: var(--ex-slate); font-weight: 500; }
+.page-content .meta-count strong { color: var(--ex-navy); font-weight: 700; }
+.page-content .meta-hint { font-size: 10.5px; color: var(--ex-slate); opacity: 0.7; }
+.page-content .meta-hint i { margin-right: 3px; }
+.page-content .table-scroll-box { flex: 1; overflow-x: auto; position: relative; }
+.page-content .table-scroll-box table { width: 100%; border-collapse: collapse; min-width: 680px; font-family: 'Source Sans 3', sans-serif; }
+.page-content .table-scroll-box thead tr { background: var(--ex-navy); }
+.page-content .table-scroll-box th { background: var(--ex-navy); color: rgba(255,255,255,0.92); padding: 10px 12px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; text-align: center; cursor: pointer; white-space: nowrap; user-select: none; border-right: 1px solid rgba(255,255,255,0.08); transition: background var(--ex-ease); }
+.page-content .table-scroll-box th:last-child { border-right: none; }
+.page-content .table-scroll-box th:hover { background: #253f60; }
+.page-content .table-scroll-box th i.sort-icon { opacity: 0.45; font-size: 8px; margin-left: 4px; vertical-align: middle; }
+.page-content .table-scroll-box td { padding: 9px 12px; border-bottom: 1px solid var(--ex-border); font-size: 12.5px; color: var(--ex-ink); text-align: center; vertical-align: middle; line-height: 1.45; border-right: 1px solid var(--ex-border); }
+.page-content .table-scroll-box td:last-child { border-right: none; }
+.page-content .table-scroll-box tr:last-child td { border-bottom: none; }
+.page-content .table-scroll-box tbody tr:nth-child(even) { background: #FAFBFD; }
+.page-content .table-scroll-box tbody tr:hover { background: var(--ex-navy-light); transition: background 0.12s; }
+.page-content .table-scroll-box tr.row-today { background: var(--ex-gold-light) !important; }
+.page-content .table-scroll-box tr.row-today td { color: #2C1800; font-weight: 600; border-bottom-color: #E8D4A8; }
+.page-content .table-scroll-box tr.row-today td:first-child { border-left: 3px solid var(--gold); padding-left: 9px; }
+.page-content .table-scroll-box td.td-subject { text-align: left; }
+.page-content .subj-name { font-weight: 600; color: var(--ex-navy); display: block; font-size: 12.5px; }
+.page-content .multi-entry { display: block; padding: 2px 0; border-bottom: 1px dashed var(--ex-border); line-height: 1.5; }
+.page-content .multi-entry:last-child { border-bottom: none; }
+.page-content .date-mono { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 500; color: var(--ex-ink); letter-spacing: 0.02em; }
+.page-content .today-dot { display: inline-block; width: 7px; height: 7px; background: var(--gold); border-radius: 50%; margin-right: 5px; vertical-align: middle; position: relative; top: -1px; }
+.page-content .code-mono { font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; color: var(--ex-ink); letter-spacing: 0.02em; }
+.page-content .ebadge { display: inline-block; padding: 2px 9px; border-radius: 50px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.03em; white-space: nowrap; border: 1px solid transparent; }
+.page-content .eb-cia1 { background: #E4EDFC; color: #1A3E88; border-color: #B8CCEE; }
+.page-content .eb-cia2 { background: #E4F5EC; color: #0D5A30; border-color: #A8D9BC; }
+.page-content .eb-prac { background: #EEE4F8; color: #5B1A8A; border-color: #CBABEA; }
+.page-content .eb-sem { background: var(--ex-maroon-soft); color: var(--maroon); border-color: #DDAAB4; }
+.page-content .eb-other { background: var(--ex-slate-light); color: var(--ex-slate); border-color: var(--ex-border); }
+.page-content .empty-state { text-align: center; padding: 60px 24px; }
+.page-content .empty-state .ei { font-size: 40px; color: var(--ex-border); margin-bottom: 14px; }
+.page-content .empty-state p { font-size: 13px; color: var(--ex-slate); }
+.page-content .skel { height: 13px; background: linear-gradient(90deg, #EDF0F7 0%, #F8F9FC 50%, #EDF0F7 100%); background-size: 200% 100%; border-radius: 4px; animation: ex-skelAnim 1.6s ease infinite; display: block; }
+@keyframes ex-skelAnim { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+.page-content .footer-bar { display: flex; align-items: center; justify-content: space-between; padding: 13px 24px; border-top: 1px solid var(--ex-border); background: var(--ex-slate-light); flex-shrink: 0; gap: 10px; flex-wrap: wrap; }
+.page-content .footer-atb { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--ex-navy); font-family: 'Playfair Display', serif; }
+.page-content .footer-atb i { color: var(--gold); font-size: 14px; }
+.page-content .btn-group { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.page-content .btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 18px; border: none; border-radius: var(--ex-r-md); font-family: 'Source Sans 3', sans-serif; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all var(--ex-ease); white-space: nowrap; }
+.page-content .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.page-content .btn-navy { background: var(--ex-navy); color: var(--ex-white); }
+.page-content .btn-navy:hover:not(:disabled) { background: var(--ex-navy-mid); transform: translateY(-1px); }
+.page-content .btn-maroon { background: var(--maroon); color: var(--ex-white); }
+.page-content .btn-maroon:hover:not(:disabled) { background: #531520; transform: translateY(-1px); }
+.page-content .btn:active:not(:disabled) { transform: translateY(0) !important; }
+.page-content .btn-spin { display: none; width: 13px; height: 13px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: ex-spin 0.7s linear infinite; }
+@keyframes ex-spin { to { transform: rotate(360deg); } }
+.page-content .toast { position: fixed; bottom: 22px; right: 20px; background: var(--ex-ink); color: white; padding: 10px 16px; border-radius: var(--ex-r-md); font-size: 12.5px; font-weight: 500; box-shadow: 0 4px 20px rgba(0,0,0,0.2); z-index: 100000; display: flex; align-items: center; gap: 8px; transform: translateY(60px); opacity: 0; transition: all 0.28s cubic-bezier(0.4,0,0.2,1); max-width: 300px; pointer-events: none; }
+.page-content .toast.show { transform: translateY(0); opacity: 1; }
+.page-content .toast.ok { background: #0B6E4F; }
+.page-content .toast.err { background: var(--maroon); }
+@media (max-width: 700px) {
+  .page-content .ex-portal { background: var(--ex-white); border-radius: var(--ex-r-xl); padding: 14px 10px; -webkit-font-smoothing: antialiased; }
+  .page-content .page-wrap { padding: 0; }
+  .page-content .shell { border-radius: 0; box-shadow: none; }
+  .page-content .filter-toggle-btn, .page-content .active-pills { padding-left: 16px; padding-right: 16px; }
+  .page-content .filter-grid { grid-template-columns: 1fr; padding: 12px 16px 14px; }
+  .page-content .fspan2 { grid-column: span 1; }
+  .page-content .table-meta-bar { padding: 8px 14px; }
+  .page-content .table-scroll-box th, .page-content .table-scroll-box td { padding: 8px 9px; font-size: 11.5px; }
+  .page-content .footer-bar { padding: 10px 16px; }
+}
+@media (max-width: 480px) {
+  .page-content .btn { padding: 7px 13px; font-size: 11.5px; }
+}
+@media print {
+  @page { size: A4 landscape; margin: 12mm 10mm; }
+  .page-content .ex-portal { background: white !important; font-family: 'Source Sans 3', sans-serif; -webkit-print-color-adjust: exact; print-color-adjust: exact; border-radius: var(--ex-r-xl); padding: 14px 10px; -webkit-font-smoothing: antialiased; }
+  .page-content .page-wrap { padding: 0; }
+  .page-content .shell { box-shadow: none !important; border-radius: 0 !important; }
+  .page-content .filter-panel, .page-content .footer-bar, .page-content .table-meta-bar .meta-hint { display: none !important; }
+  .page-content .table-meta-bar { border-bottom: none; padding: 0 0 6px; }
+  .page-content .meta-count { font-size: 9pt; }
+  .page-content .table-scroll-box { overflow: visible !important; }
+  .page-content .table-scroll-box table { min-width: 0; }
+  .page-content .table-scroll-box thead tr { background: var(--ex-navy); }
+  .page-content .table-scroll-box th { font-size: 8.5pt; padding: 7px 9px; background: var(--ex-navy) !important; color: white !important; -webkit-print-color-adjust: exact; }
+  .page-content .table-scroll-box td { font-size: 9pt; padding: 6px 9px; color: #000 !important; border-color: #ccc !important; }
+  .page-content .subj-name { color: #000 !important; font-weight: 700; }
+  .page-content .code-mono { color: #000 !important; font-size: 8.5pt; }
+  .page-content .date-mono { color: #000 !important; font-size: 8.5pt; }
+  .page-content .ebadge { border: 1px solid #999 !important; background: #f5f5f5 !important; color: #000 !important; font-size: 8pt; }
+  .page-content .table-scroll-box tr.row-today { background: #FFF8EA !important; }
+  .page-content .table-scroll-box tr.row-today td { color: #000 !important; }
+  .page-content .table-scroll-box tbody tr:nth-child(even) { background: #F9F9FB !important; }
+}
+.page-content #ph, .page-content #pf { display: none; }
+@media print {
+  .page-content #ph { display: block; text-align: center; margin-bottom: 12px; }
+  .page-content #ph img { height: 55px; }
+  .page-content #ph h1 { font-size: 12pt; color: #000; margin: 4px 0 2px; }
+  .page-content #ph h2 { font-size: 10pt; color: var(--maroon); }
+  .page-content #ph-meta { font-size: 9pt; color: #333; margin-top: 6px; }
+  .page-content #pf { display: block; margin-top: 12px; font-size: 8pt; color: #555; text-align: center; font-style: italic; }
+  .page-content .ex-portal { padding: 0; }
+  .page-content .toast { display: none; }
+}
+.page-content .date-mono { white-space: nowrap; }
+</style>
 </head>
 <body>
 <site-header></site-header>
 
 <main class="page-content">
-<div class="container">
-  <h1 class="page-title">Exam Time Table</h1>
-  <div class="card">
-    <!-- PASTE THIS PAGE'S CONTENT HERE -->
-    <p>Content coming soon.</p>
+  <div class="container">
+    <h1 class="page-title">Exam Timetable Portal</h1>
+    <div class="ex-portal">
+  <div class="toast" id="toast"></div>
+
+  <!-- PDF/PRINT HEADER (hidden by default, shown in PDF generation) -->
+  <div id="ph">
+    <img src="/loyola_college.svg" alt="Loyola College Logo">
+    <h1>PG &amp; Research Department of Advanced Zoology and Biotechnology</h1>
+    <h2>Loyola College (Autonomous), Chennai – 34</h2>
+    <div id="ph-meta"></div>
   </div>
-</div>
+
+
+  <div class="page-wrap">
+    <div class="shell">
+
+      <!-- FILTER PANEL -->
+      <div class="filter-panel">
+        <button class="filter-toggle-btn" id="filterToggleBtn" onclick="toggleFilters()">
+          <span class="ftb-left"><i class="fas fa-sliders-h"></i> Search &amp; Filter</span>
+          <i class="fas fa-chevron-up ftb-arrow up" id="ftbArrow"></i>
+        </button>
+        <div class="filter-collapsible open" id="filterCollapsible">
+          <div class="filter-grid">
+            <div><label class="flbl" for="year">Academic Year</label><select id="year" onchange="updateFilters('year')"></select></div>
+            <div><label class="flbl" for="cls">Class</label><select id="cls" onchange="updateFilters('class')"></select></div>
+            <div><label class="flbl" for="semester">Semester</label><select id="semester" onchange="updateFilters('semester')"></select></div>
+            <div><label class="flbl" for="exam">Exam Type</label><select id="exam" onchange="updateFilters('exam')"></select></div>
+            <div class="fspan2"><label class="flbl" for="searchBox">Search Subject or Code</label>
+              <input type="text" id="searchBox" placeholder="Type to search subject name or code…" oninput="render()"></div>
+          </div>
+        </div>
+        <div class="active-pills" id="activePills"></div>
+      </div>
+
+      <!-- TABLE SECTION -->
+      <div class="table-section">
+        <div class="table-meta-bar">
+          <span class="meta-count" id="metaCount">Loading…</span>
+          <span class="meta-hint"><i class="fas fa-sort-amount-down"></i> Click header to sort</span>
+        </div>
+        <div class="table-scroll-box table-wrap" id="tableScrollBox">
+          <table id="timetable">
+            <thead>
+              <tr>
+                <th style="width:95px" onclick="setSort('dateObj')">Date <i class="fas fa-sort sort-icon"></i></th>
+                <th style="width:46px" onclick="setSort('sem')">Sem <i class="fas fa-sort sort-icon"></i></th>
+                <th style="width:90px" onclick="setSort('class')">Class <i class="fas fa-sort sort-icon"></i></th>
+                <th style="width:100px">Code</th>
+                <th style="text-align:left;min-width:200px" onclick="setSort('subject')">Subject Name <i class="fas fa-sort sort-icon"></i></th>
+                <th style="width:72px">Type</th>
+                <th style="width:130px">Exam</th>
+              </tr>
+            </thead>
+            <tbody id="archiveBody">
+              <tr><td><span class="skel"></span></td><td><span class="skel"></span></td><td><span class="skel"></span></td><td><span class="skel"></span></td><td><span class="skel"></span></td><td><span class="skel"></span></td><td><span class="skel"></span></td></tr>
+              <tr><td><span class="skel" style="width:70%"></span></td><td><span class="skel"></span></td><td><span class="skel" style="width:80%"></span></td><td><span class="skel"></span></td><td><span class="skel" style="width:90%"></span></td><td><span class="skel"></span></td><td><span class="skel" style="width:75%"></span></td></tr>
+              <tr><td><span class="skel" style="width:85%"></span></td><td><span class="skel"></span></td><td><span class="skel"></span></td><td><span class="skel" style="width:60%"></span></td><td><span class="skel" style="width:95%"></span></td><td><span class="skel"></span></td><td><span class="skel"></span></td></tr>
+              <tr><td><span class="skel"></span></td><td><span class="skel"></span></td><td><span class="skel" style="width:70%"></span></td><td><span class="skel" style="width:80%"></span></td><td><span class="skel"></span></td><td><span class="skel" style="width:65%"></span></td><td><span class="skel" style="width:85%"></span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ACTION BAR -->
+      <div class="footer-bar">
+        <div class="footer-atb"><i class="fas fa-trophy"></i> All the Best!</div>
+        <div class="btn-group">
+          <button class="btn btn-navy" id="printBtn" onclick="doPrint()">
+            <i class="fas fa-print"></i> Print
+          </button>
+          <button class="btn btn-maroon" id="pdfBtn" onclick="doPDF()">
+            <div class="btn-spin" id="pdfSpin"></div>
+            <i class="fas fa-file-pdf" id="pdfIco"></i>
+            <span id="pdfTxt">Download PDF</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div id="pf"><p>Generated from AZ-BT Exam Timetable Portal · Loyola College (Autonomous), Chennai</p><p id="pf-det"></p></div>
+    </div>
+  </div>
 </main>
 
 <site-footer></site-footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script>
+(function () {
+/* ── STATE ── */
+let allData = [];
+let sortCol = 'dateObj';
+let sortAsc = true;
+const classOrder = ["1st UG","2nd UG","3rd UG","1st PG","2nd PG"];
+
+/* ── HELPERS ── */
+function esc(s){ return String(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+function toast(msg, type='', dur=3000){
+  const el = document.getElementById('toast');
+  const icons = { ok:'<i class="fas fa-check-circle"></i>', err:'<i class="fas fa-times-circle"></i>', '':'<i class="fas fa-info-circle"></i>' };
+  el.className = `toast ${type}`;
+  el.innerHTML = `${icons[type]||icons['']} ${msg}`;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(()=>el.classList.remove('show'), dur);
+}
+
+function sortClasses(arr){
+  return arr.sort((a,b)=>{
+    if(a==='All')return -1; if(b==='All')return 1;
+    let iA=classOrder.indexOf(a), iB=classOrder.indexOf(b);
+    if(iA!==-1&&iB!==-1)return iA-iB;
+    if(iA!==-1)return -1; if(iB!==-1)return 1;
+    return a.localeCompare(b);
+  });
+}
+
+function shortenDate(d){
+  if(!d)return '';
+  const p=d.split(/[-/]/);
+  return p.length===3?`${p[0]}-${p[1]}-${p[2].substring(2)}`:d;
+}
+
+function examBadge(t){
+  if(!t)return '';
+  const tl=t.toLowerCase();
+  let cls='eb-other';
+  if(tl.includes('first')||tl.includes('1st')||tl==='cia 1') cls='eb-cia1';
+  else if(tl.includes('second')||tl.includes('2nd')||tl.includes('second cia')) cls='eb-cia2';
+  else if(tl.includes('pract')) cls='eb-prac';
+  else if(tl.includes('semester')||tl.includes('sem exam')) cls='eb-sem';
+  return `<span class="ebadge ${cls}">${esc(t)}</span>`;
+}
+
+/* ── CSV LOADER ── */
+async function loadCSV(url, examType){
+  try{
+    const res = await fetch(url);
+    const text = await res.text();
+    const rows = text.trim().split('\n').map(r=>r.split(','));
+    if(rows.length>0) rows.shift();
+    return rows.map(r=>({
+      year:r[0]?.trim(), sem:r[1]?.trim(), class:r[2]?.trim(),
+      date:r[3]?.trim(), code:r[4]?.trim(), subject:r[5]?.trim(),
+      type:r[6]?.trim(), examType:examType
+    })).filter(d=>d.date);
+  } catch(e){ return []; }
+}
+
+/* ── INIT ── */
+async function init(){
+  toast('Loading timetable data…','',10000);
+  const sheetLinks = {
+    "First CIA":    "https://docs.google.com/spreadsheets/d/e/2PACX-1vRmRxH3Aq-pt73-CbIjy7Z6SGDQjii93DaptenMWelDoqqXF9xjqVi97K4M5ULHIE2k9uYWA4xotPzz/pub?gid=15408967&single=true&output=csv",
+    "Second CIA":   "https://docs.google.com/spreadsheets/d/e/2PACX-1vRmRxH3Aq-pt73-CbIjy7Z6SGDQjii93DaptenMWelDoqqXF9xjqVi97K4M5ULHIE2k9uYWA4xotPzz/pub?gid=489603286&single=true&output=csv",
+    "Practical":    "https://docs.google.com/spreadsheets/d/e/2PACX-1vRmRxH3Aq-pt73-CbIjy7Z6SGDQjii93DaptenMWelDoqqXF9xjqVi97K4M5ULHIE2k9uYWA4xotPzz/pub?gid=942019491&single=true&output=csv",
+    "Semester Exam":"https://docs.google.com/spreadsheets/d/e/2PACX-1vRmRxH3Aq-pt73-CbIjy7Z6SGDQjii93DaptenMWelDoqqXF9xjqVi97K4M5ULHIE2k9uYWA4xotPzz/pub?gid=1057150601&single=true&output=csv"
+  };
+  const results = await Promise.all(Object.entries(sheetLinks).map(([type,url])=>loadCSV(url,type)));
+  allData = results.flat();
+
+  allData.forEach(d=>{
+    const p=d.date.split(/[-/]/);
+    if(p.length===3){ d.dateObj=new Date(p[2],p[1]-1,p[0]); d.dateObj.setHours(0,0,0,0); }
+    else d.dateObj=new Date(0);
+  });
+
+  const rawYears=[...new Set(allData.map(d=>d.year))].filter(y=>y);
+  const sortedYears=rawYears.sort((a,b)=>b.localeCompare(a));
+  const latestYear=sortedYears[0]||'All';
+
+  populateSel('year',['All',...sortedYears],latestYear);
+  updateFilters('init');
+  toast('Data loaded!','ok',2000);
+
+  setTimeout(()=>{
+    const c=document.getElementById('filterCollapsible');
+    const a=document.getElementById('ftbArrow');
+    c.classList.remove('open'); a.classList.remove('up');
+  },2500);
+}
+
+function updateFilters(source){
+  const yF=document.getElementById('year').value;
+  const cF=document.getElementById('cls')?.value||'All';
+  const sF=document.getElementById('semester')?.value||'All';
+  let filtered=allData;
+
+  if(source==='year'||source==='init'){
+    let cd=yF==='All'?filtered:filtered.filter(d=>d.year===yF);
+    const classes=sortClasses(['All',...[...new Set(cd.map(d=>d.class))].filter(c=>c)]);
+    populateSel('cls',classes,cF);
+  }
+  if(source==='year'||source==='class'||source==='init'){
+    const newCF=document.getElementById('cls').value;
+    let sd=filtered;
+    if(yF!=='All')sd=sd.filter(d=>d.year===yF);
+    if(newCF!=='All')sd=sd.filter(d=>d.class===newCF);
+    const sems=['All',...new Set(sd.map(d=>d.sem))].filter(s=>s).sort((a,b)=>a-b);
+    populateSel('semester',sems,sF);
+  }
+  if(source==='year'||source==='class'||source==='semester'||source==='init'){
+    const newCF=document.getElementById('cls').value;
+    const newSF=document.getElementById('semester').value;
+    let td=filtered;
+    if(yF!=='All')td=td.filter(d=>d.year===yF);
+    if(newCF!=='All')td=td.filter(d=>d.class===newCF);
+    if(newSF!=='All')td=td.filter(d=>d.sem===newSF);
+    const types=['All',...new Set(td.map(d=>d.examType))].filter(t=>t).sort();
+    populateSel('exam',types,document.getElementById('exam')?.value||'All');
+  }
+  render();
+}
+
+function populateSel(id,options,cur){
+  const sel=document.getElementById(id);
+  if(!sel)return;
+  sel.innerHTML=options.map(o=>`<option value="${esc(o)}">${esc(o)}</option>`).join('');
+  sel.value=options.includes(cur)?cur:'All';
+}
+
+function setSort(col){
+  if(sortCol===col)sortAsc=!sortAsc;
+  else{sortCol=col;sortAsc=true;}
+  render();
+}
+
+function toggleFilters(){
+  const c=document.getElementById('filterCollapsible');
+  const a=document.getElementById('ftbArrow');
+  c.classList.toggle('open');
+  a.classList.toggle('up');
+}
+
+function updatePills(yF,cF,sF,eF){
+  const pils=document.getElementById('activePills');
+  const active=[[yF,'Year'],[cF,'Class'],[sF,'Semester'],[eF,'Exam']].filter(([v])=>v&&v!=='All');
+  if(!active.length){pils.innerHTML='';return;}
+  pils.innerHTML=active.map(([v,l])=>`<span class="pill"><i class="fas fa-tag"></i>${esc(l)}: ${esc(v)}</span>`).join('');
+}
+
+function render(){
+  const yF=document.getElementById('year').value;
+  const cF=document.getElementById('cls').value;
+  const sF=document.getElementById('semester').value;
+  const eF=document.getElementById('exam').value;
+  const search=document.getElementById('searchBox').value.toLowerCase();
+
+  updatePills(yF,cF,sF,eF);
+
+  let filtered=allData;
+  if(yF!=='All')filtered=filtered.filter(d=>d.year===yF);
+  if(cF!=='All')filtered=filtered.filter(d=>d.class===cF);
+  if(sF!=='All')filtered=filtered.filter(d=>d.sem===sF);
+  if(eF!=='All')filtered=filtered.filter(d=>d.examType===eF);
+  if(search)filtered=filtered.filter(d=>(d.subject||'').toLowerCase().includes(search)||(d.code||'').toLowerCase().includes(search));
+
+  filtered.sort((a,b)=>{
+    let vA=a[sortCol],vB=b[sortCol];
+    return sortAsc?(vA<vB?-1:1):(vA>vB?-1:1);
+  });
+
+  const grouped=[];
+  filtered.forEach(item=>{
+    const key=`${item.date}_${item.class}`;
+    let ex=grouped.find(g=>`${g.date}_${g.class}`===key);
+    if(ex){ex.codes.push(item.code);ex.subjects.push(item.subject);ex.types.push(item.type);ex.examTypes.push(item.examType);}
+    else grouped.push({...item,codes:[item.code],subjects:[item.subject],types:[item.type],examTypes:[item.examType]});
+  });
+
+  const todayTs=new Date().setHours(0,0,0,0);
+  const tbody=document.getElementById('archiveBody');
+  const mc=document.getElementById('metaCount');
+  mc.innerHTML=`<strong>${grouped.length}</strong> exam record${grouped.length!==1?'s':''} shown`;
+
+  if(!grouped.length){
+    tbody.innerHTML=`<tr><td colspan="7"><div class="empty-state"><div class="ei"><i class="fas fa-calendar-xmark"></i></div><p>No exams match the current filters.</p></div></td></tr>`;
+    return;
+  }
+
+  const fmtMulti=(arr,cls)=>arr.map(v=>`<span class="multi-entry${cls?' '+cls:''}">${esc(v)}</span>`).join('');
+  const fmtBadge=arr=>arr.map(v=>`<span class="multi-entry">${examBadge(v)}</span>`).join('');
+
+  tbody.innerHTML=grouped.map(g=>{
+    const isToday=g.dateObj.getTime()===todayTs;
+    return `<tr class="${isToday?'row-today':''}">
+      <td><span class="date-mono">${isToday?'<span class="today-dot"></span>':''}${esc(shortenDate(g.date))}</span></td>
+      <td><strong>${esc(g.sem)}</strong></td>
+      <td>${esc(g.class)}</td>
+      <td>${fmtMulti(g.codes,'code-mono')}</td>
+      <td class="td-subject">${fmtMulti(g.subjects,'subj-name')}</td>
+      <td>${fmtMulti(g.types)}</td>
+      <td>${fmtBadge(g.examTypes)}</td>
+    </tr>`;
+  }).join('');
+}
+
+/* ── PRINT ── */
+function doPrint(){
+  window.print();
+}
+
+/* ── PDF DOWNLOAD (drawn with jsPDF as real text) ── */
+function pdfClean(s){
+  return String(s==null?"":s).replace(/[\u00a0\u2009\u202f]/g,' ').replace(/[ \t]+/g,' ').trim();
+}
+function loadLogo(){
+  return new Promise(ok=>{
+    const img=new Image();
+    img.onload=()=>{
+      try{
+        const w=img.naturalWidth||300,h=img.naturalHeight||300,k=400/Math.max(w,h);
+        const c=document.createElement('canvas');
+        c.width=Math.round(w*k); c.height=Math.round(h*k);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        ok({data:c.toDataURL('image/png'),ratio:w/h});
+      }catch(e){ ok(null); }
+    };
+    img.onerror=()=>ok(null);
+    img.src='/loyola_college.svg';
+  });
+}
+
+async function doPDF(){
+  const btn=document.getElementById('pdfBtn');
+  const spin=document.getElementById('pdfSpin');
+  const ico=document.getElementById('pdfIco');
+  const txt=document.getElementById('pdfTxt');
+  btn.disabled=true; spin.style.display='inline-block'; ico.style.display='none'; txt.textContent=' Generating…';
+  toast('Building PDF…','',8000);
+
+  try{
+    const val=id=>document.getElementById(id).value;
+    const yF=val('year'), cF=val('cls'), sF=val('semester'), eF=val('exam'), search=val('searchBox').trim();
+
+    /* One PDF line per exam; Date, Sem and Class span the exams of that day */
+    const body=[], today=[];
+    document.querySelectorAll('#archiveBody tr').forEach(tr=>{
+      if(tr.cells.length<7)return;
+      const list=i=>Array.from(tr.cells[i].querySelectorAll('.multi-entry')).map(e=>pdfClean(e.textContent));
+      const codes=list(3), subjects=list(4), types=list(5), exams=list(6);
+      codes.forEach((code,i)=>{
+        const line=[code,subjects[i]||'',types[i]||'',exams[i]||''];
+        if(i===0) line.unshift(...[0,1,2].map(c=>({content:pdfClean(tr.cells[c].textContent),rowSpan:codes.length})));
+        body.push(line);
+        today.push(tr.classList.contains('row-today'));
+      });
+    });
+    const logo=await loadLogo();
+
+    const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'});
+    const W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight(), M=12, mid=W/2;
+    const NAVY=[28,46,74], MAROON=[107,28,39], GREY=[100,108,120];
+    const line=(text,y,size,style,color,font='helvetica')=>{
+      doc.setFont(font,style); doc.setFontSize(size); doc.setTextColor(...color);
+      doc.text(text,mid,y,{align:'center'});
+    };
+
+    let y=M;
+    if(logo){
+      const lh=18, lw=Math.min(lh*logo.ratio,50);
+      doc.addImage(logo.data,'PNG',mid-lw/2,y,lw,lh);
+      y+=lh+6;
+    } else y+=5;
+    line('PG & Research Department of Advanced Zoology and Biotechnology',y,14,'bold',NAVY,'times'); y+=5.5;
+    line('Loyola College (Autonomous), Chennai – 34',y,10,'normal',GREY); y+=6;
+    line('EXAM TIMETABLE',y,10,'bold',MAROON); y+=5;
+    line(pdfClean(`Year: ${yF}   |   Class: ${cF}   |   Semester: ${sF}   |   Exam: ${eF}${search?`   |   Search: ${search}`:''}`),y,9,'normal',GREY); y+=3;
+    doc.setDrawColor(...NAVY); doc.setLineWidth(0.6); doc.line(M,y,W-M,y); y+=4;
+
+    if(body.length){
+      doc.autoTable({
+        startY:y,
+        margin:{left:M,right:M,top:M,bottom:16},
+        theme:'grid',
+        head:[['Date','Sem','Class','Code','Subject Name','Type','Exam']],
+        body,
+        rowPageBreak:'avoid',
+        styles:{font:'helvetica',fontSize:9.5,cellPadding:2.5,halign:'center',valign:'middle',overflow:'linebreak',textColor:[24,36,58],lineColor:[200,208,220],lineWidth:0.2},
+        headStyles:{fillColor:NAVY,textColor:255,fontStyle:'bold',lineColor:NAVY},
+        columnStyles:{
+          0:{cellWidth:24},
+          1:{cellWidth:14,fontStyle:'bold'},
+          2:{cellWidth:24},
+          3:{cellWidth:32},
+          4:{halign:'left',fontStyle:'bold',textColor:NAVY},
+          5:{cellWidth:26},
+          6:{cellWidth:34}
+        },
+        didParseCell:d=>{
+          if(d.section==='body'&&today[d.row.index]) d.cell.styles.fillColor=[250,242,227];
+        }
+      });
+    } else {
+      line('No exams match the current filters.',y+10,11,'normal',GREY);
+    }
+
+    const stamp=pdfClean(`Generated on ${new Date().toLocaleString('en-IN')} · AZ-BT Exam Timetable Portal · Loyola College (Autonomous), Chennai`);
+    const pages=doc.getNumberOfPages();
+    for(let i=1;i<=pages;i++){
+      doc.setPage(i);
+      doc.setDrawColor(210,214,222); doc.setLineWidth(0.2); doc.line(M,H-12,W-M,H-12);
+      line(`${stamp} · Page ${i} of ${pages}`,H-7,8,'italic',GREY);
+    }
+    doc.save(`AZ-BT-ExamTimetable-${yF.replace(/\//g,'-')}-${cF}-${new Date().toLocaleDateString('en-IN').replace(/\//g,'-')}.pdf`);
+
+    toast('PDF downloaded!','ok');
+  } catch(err){
+    console.error(err);
+    toast('PDF failed — try Print instead.','err',4000);
+  } finally {
+    btn.disabled=false; spin.style.display='none'; ico.style.display='inline'; txt.textContent=' Download PDF';
+  }
+}
+
+/* Fill the printout heading, and keep the site header and footer off the paper */
+const PRINT_HIDE='site-header, site-footer, .page-content .page-title';
+window.addEventListener('beforeprint',()=>{
+  const val=id=>document.getElementById(id).value;
+  document.getElementById('ph-meta').textContent=`Exam Timetable | Year: ${val('year')} | Class: ${val('cls')} | Semester: ${val('semester')} | Exam: ${val('exam')}`;
+  document.getElementById('pf-det').textContent=`Printed on: ${new Date().toLocaleString('en-IN')}`;
+  document.querySelectorAll(PRINT_HIDE).forEach(e=>e.style.setProperty('display','none','important'));
+});
+window.addEventListener('afterprint',()=>{
+  document.querySelectorAll(PRINT_HIDE).forEach(e=>e.style.removeProperty('display'));
+});
+
+/* The HTML above calls these by name */
+Object.assign(window,{toggleFilters,updateFilters,render,setSort,doPrint,doPDF});
+
+window.addEventListener('load', init);
+})();
+</script>
 </body>
 </html>
