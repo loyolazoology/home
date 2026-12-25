@@ -1,35 +1,46 @@
-/* Greeting card in the corner. Text and picture come from theme.js. */
+/* Wish card. Title, text and image come from the list in theme.js. */
 (function () {
-  const t = window.WISH || {};
-  const key = 'wish-closed-' + t.name;
-  try { if (sessionStorage.getItem(key)) return; } catch (e) {}
+  const wish = window.WISH;
+  if (!wish || document.getElementById('wish-card')) return;
 
-  /* Original drawing: sun, sugarcane and an overflowing pot. */
-  const art = `<svg viewBox="0 0 120 100" width="120" height="100" aria-hidden="true">
-    <circle cx="60" cy="34" r="24" fill="#FFC93C"/>
-    <g stroke="#4E8B3A" stroke-width="6" stroke-linecap="round"><path d="M16 92V28M104 92V28"/></g>
-    <g stroke="#6FAE4F" stroke-width="3" fill="none" stroke-linecap="round"><path d="M16 30q-12-14-14-4M16 30q4-22 16-14M104 30q12-14 14-4M104 30q-4-22-16-14"/></g>
-    <path d="M36 56h48q10 30-12 36H48q-22-6-12-36z" fill="#A9502C"/>
-    <rect x="34" y="50" width="52" height="8" rx="4" fill="#7C3418"/>
-    <path d="M39 50q2-12 12-8q5-12 16-4q12-4 14 12z" fill="#FFF8E8"/>
-    <path d="M36 68q24 9 48 0" stroke="#FFD96A" stroke-width="3" fill="none"/>
+  const pot = `<svg viewBox="0 0 200 160" width="180" aria-hidden="true">
+    <circle cx="100" cy="62" r="55" fill="#FFE08A"/>
+    <path d="M45 135C55 85 45 45 20 20M155 135C145 85 155 45 180 20" stroke="#4C8C3A" stroke-width="7" fill="none" stroke-linecap="round"/>
+    <path d="M62 72C35 90 45 140 100 140S165 90 138 72Z" fill="#B5562B"/>
+    <rect x="58" y="62" width="84" height="12" rx="6" fill="#8E3F1E"/>
+    <path d="M62 64C55 45 75 40 82 50C85 30 112 30 116 48C128 38 148 48 138 64Z" fill="#FFFDF5" stroke="#E8D9B0"/>
+    <path d="M60 100L72 90L86 102L100 90L114 102L128 90L140 100" stroke="#FFD166" stroke-width="4" fill="none"/>
+    <path d="M70 152L82 140M130 152L118 140" stroke="#6b4a2b" stroke-width="7" stroke-linecap="round"/>
   </svg>`;
 
-  const box = document.createElement('div');
-  box.setAttribute('role', 'status');
-  box.style.cssText = 'position:fixed;right:16px;bottom:16px;z-index:99999;background:#fff;border-top:5px solid #D4A64A;border-radius:14px;box-shadow:0 14px 40px rgba(5,24,56,.3);padding:18px 20px 14px;max-width:230px;text-align:center;font-family:Poppins,sans-serif;color:#23365D';
-  const close = document.createElement('button');
-  close.type = 'button';
-  close.setAttribute('aria-label', 'Close greeting');
-  close.innerHTML = '<i class="fa-solid fa-xmark"></i>';
-  close.style.cssText = 'position:absolute;right:8px;top:6px;border:0;background:none;cursor:pointer;color:#6C232E;font-size:16px';
-  close.onclick = () => { box.remove(); try { sessionStorage.setItem(key, '1'); } catch (e) {} };
+  const back = document.createElement('div');
+  back.id = 'wish-card';
+  back.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,24,56,.55);z-index:10000';
+  back.innerHTML = `
+    <div role="dialog" aria-modal="true" style="position:relative;width:100%;max-width:340px;background:#FFF9EC;border:3px solid #D4A64A;border-radius:18px;padding:28px 22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)">
+      <button aria-label="Close" style="position:absolute;top:8px;right:12px;border:0;background:none;font-size:26px;cursor:pointer;color:#6C232E">&times;</button>
+      <div class="art"></div>
+      <h2 style="margin:12px 0 6px;color:#6C232E;font-family:'Playfair Display',serif"></h2>
+      <p style="margin:0;color:#444;font-family:Poppins,sans-serif;font-size:.9rem"></p>
+    </div>`;
 
-  let picture;
-  if (t.image) { picture = document.createElement('img'); picture.src = t.image; picture.alt = ''; picture.style.maxWidth = '100%'; }
-  else { picture = document.createElement('div'); picture.innerHTML = art; }
-  const h = document.createElement('div'); h.textContent = t.title || ''; h.style.cssText = 'font:700 19px "Playfair Display",serif;color:#6C232E';
-  const p = document.createElement('div'); p.textContent = t.text || ''; p.style.fontSize = '12px';
-  box.append(close, picture, h, p);
-  document.body.appendChild(box);
+  const art = back.querySelector('.art');
+  if (wish.image) {
+    const img = new Image();
+    img.src = wish.image;
+    img.alt = '';
+    img.style.cssText = 'max-width:100%;max-height:220px;margin:0 auto;display:block';
+    art.appendChild(img);
+  } else {
+    art.innerHTML = pot;
+  }
+  back.querySelector('h2').textContent = wish.title || 'Greetings';
+  back.querySelector('p').textContent = wish.text || '';
+
+  const close = () => back.remove();
+  back.querySelector('button').onclick = close;
+  back.onclick = e => { if (e.target === back) close(); };
+  addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+  document.body.appendChild(back);
+  setTimeout(close, 8000);
 })();
