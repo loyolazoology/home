@@ -234,6 +234,19 @@
 .page-content .swiper-button-next i, .page-content .swiper-button-prev i { font-size: 24px; }
 @keyframes azbt-cardIn { from { opacity:0; transform:scale(0.95) } to { opacity:1; transform:scale(1) } }
 .page-content .dept-badge { display: flex; width: fit-content; margin: 0 auto 16px; }
+/* Research heading: always white on maroon */
+.page-content .research-section .section-title, .page-content .research-section .section-title em { color: #fff; }
+.page-content .research-section::before { background: linear-gradient(135deg,#4e1820,var(--maroon,#7a1f2b),#8a2d3a); }
+/* Staff cards: equal header height, links lined up at the bottom */
+.page-content .staff-card { display: flex; flex-direction: column; }
+.page-content .sc-top { min-height: 240px; }
+.page-content .sc-body { flex: 1; display: flex; flex-direction: column; }
+.page-content .sc-links { margin-top: auto; }
+/* Facilities: centre the last row */
+.page-content .fac-grid { display: flex; flex-wrap: wrap; justify-content: center; }
+.page-content .fac-card { flex: 0 1 260px; flex-grow: 1; max-width: 340px; }
+/* Research areas: 3 + 3 on desktop */
+.page-content .research-areas { grid-template-columns: repeat(auto-fit,minmax(min(300px,100%),1fr)); }
 </style>
 </head>
 <body>
@@ -431,15 +444,15 @@
          <!-- Certificate -->
           <div class="prog-card" data-cat="cert">
             <div class="prog-icon"><i class="fa-solid fa-syringe"></i></div>
-            <h4>Diploma in Medical Laboratory technology</h4>
-            <p>Course Code : DMLT<br>Offered to : 10+2 (Science Stream with Phy, Chem, Bio) Passes Students</p>
+            <h4>Diploma in Medical Laboratory Technology</h4>
+            <p>Course Code : DMLT<br>Offered to : 10+2 pass students (Science stream with Physics, Chemistry and Biology)</p>
             <span class="prog-badge"><i class="fas fa-layer-group"></i>Diploma</span>
             <span class="prog-duration">1 Year (2 Semesters)</span>
           </div>
           <div class="prog-card" data-cat="cert">
             <div class="prog-icon"><i class="fas fa-certificate"></i></div>
-            <h4>Apiculture Sericulture and Lac Culture</h4>
-            <p>Course Code : PZO3VA01<br>Offered to : Post Grauduate Studets</p>
+            <h4>Apiculture, Sericulture and Lac Culture</h4>
+            <p>Course Code : PZO3VA01<br>Offered to : Postgraduate Students</p>
             <span class="prog-badge"><i class="fas fa-layer-group"></i> Value Added Courses</span>
             <span class="prog-duration">6 Months (1 Semester)</span>
           </div>
@@ -471,7 +484,7 @@
               <div class="sc-qual">Ph.D. | MBA</div>
             </div>
             <div class="sc-body">
-              <div class="sc-specialization"><i class="fas fa-heart-pulse"></i> Environmental and Biomedical Sciences.</div>
+              <div class="sc-specialization"><i class="fas fa-heart-pulse"></i> Environmental and Biomedical Sciences</div>
               <p>Dr. Pushpa Rani is the Head of the Department of Advanced Zoology and Biotechnology at Loyola College, Chennai, specializing in Environmental and Biomedical Sciences with an h-index of 6 and over 115 citations.</p>
               <div class="sc-badges">
                 <span class="sc-badge">Research Supervisor, Centre for Environmental and Medical Sciences (CEMS), LIFE</span>
@@ -520,7 +533,7 @@
             </div>
             <div class="sc-body">
               <div class="sc-specialization"><i class="fa-solid fa-seedling"></i> Environmental Sciences</div>
-              <p>Dr Thresia Mathews K is an Associate Professor in the Department of Advanced Zoology and Biotechnology at Loyola College, Chennai. She has been serving at the institution since 1995 and specializes in life sciences and biotechnology. She completed her M.Sc, M.Phil, and Ph.D from Loyola College, Chennai.</p>
+              <p>Dr. Thresia Mathews K is an Associate Professor in the Department of Advanced Zoology and Biotechnology at Loyola College, Chennai. She has been serving at the institution since 1995 and specializes in life sciences and biotechnology. She completed her M.Sc., M.Phil. and Ph.D. from Loyola College, Chennai.</p>
               <div class="sc-badges">
                 <span class="sc-badge">30+ Years of Experience</span>
               </div>
@@ -544,9 +557,9 @@
             </div>
             <div class="sc-body">
               <div class="sc-specialization"><i class="fas fa-bug"></i> Insect Molecular Biology, Biocontrol, Biopesticide</div>
-              <p>Dr Raja Malaiyappan is an Assistant Professor at Loyola College, Chennai with 14 years of academic experience. His expertise includes entomology, biocontrol, and insect molecular biology.</p>
+              <p>Dr. Raja Malaiyappan is an Assistant Professor at Loyola College, Chennai with 14 years of academic experience. His expertise includes entomology, biocontrol, and insect molecular biology.</p>
               <div class="sc-badges">
-                <span class="sc-badge">Research Supervisor, Center for Insect Molecular Studies adn Environmental Research (CIMSER)</span>
+                <span class="sc-badge">Research Supervisor, Center for Insect Molecular Studies and Environmental Research (CIMSER)</span>
               </div>
               <div class="sc-links">
                 <a href="https://www.loyolacollege.edu/profile/zoology/profile.html?file=DrRaja.pdf" class="sc-link resume"><i class="fas fa-file-alt" style="margin-right:5px;"></i>CV</a>
@@ -568,7 +581,7 @@
             </div>
             <div class="sc-body">
               <div class="sc-specialization"><i class="fa-solid fa-microchip"></i> Research interest in enzymology, biotechnology, molecular biology, bioinformatics and applied biology</div>
-              <p>Dr Mary Dorothy Anitha Sebastian is an Assistant Professor at Loyola College, Chennai with around 25 years of teaching experience. Her expertise includes biotechnology, molecular biology, and bioinformatics.</p>
+              <p>Dr. Mary Dorothy Anitha Sebastian is an Assistant Professor at Loyola College, Chennai with around 25 years of teaching experience. Her expertise includes biotechnology, molecular biology, and bioinformatics.</p>
               <div class="sc-badges">
                 <span class="sc-badge">Biotechnology Expert</span>
               </div>
@@ -592,7 +605,7 @@
             </div>
             <div class="sc-body">
               <div class="sc-specialization"><i class="fa-solid fa-bugs"></i> Biopesticides, IPM, and Insect Molecular Analysis</div>
-              <p>Dr Maria Packiam Soosaimanickam is an Assistant Professor at Loyola College, Chennai with around 9 years of teaching experience. He completed his Ph.D from the University of Madras in 2009.</p>
+              <p>Dr. Maria Packiam Soosaimanickam is an Assistant Professor at Loyola College, Chennai with around 9 years of teaching experience. He completed his Ph.D. from the University of Madras in 2009.</p>
               <div class="sc-badges">
                 <span class="sc-badge">Entomology Research Institute (ERI)</span>
               </div>
@@ -616,9 +629,9 @@
             </div>
             <div class="sc-body">
               <div class="sc-specialization"><i class="fa-solid fa-dna"></i> Animal physiology, Biochemistry, Developmental biology, Genetics and cell biology</div>
-              <p>Dr Jelin V is an Assistant Professor at Loyola College, Chennai with around 17 years of teaching experience. Her expertise includes animal physiology, biochemistry, genetics, developmental biology, and cell biology.</p>
+              <p>Dr. Jelin V is an Assistant Professor at Loyola College, Chennai with around 17 years of teaching experience. Her expertise includes animal physiology, biochemistry, genetics, developmental biology, and cell biology.</p>
               <div class="sc-badges">
-                <span class="sc-badge">Animal physiology Expert</span>
+                <span class="sc-badge">Animal Physiology Expert</span>
               </div>
               <div class="sc-links">
                 <a href="https://www.loyolacollege.edu/profile/zoology/profile.html?file=MsJelin.pdf" class="sc-link resume"><i class="fas fa-file-alt" style="margin-right:5px;"></i>CV</a>
@@ -640,7 +653,7 @@
             </div>
             <div class="sc-body">
               <div class="sc-specialization"><i class="fa-solid fa-fish-fins"></i> Animal Biotechnology, Molecular Biology, Immunology, Marine Biology and Biochemistry</div>
-              <p>Dr Robert Selvam D is the Dean of Advanced Zoology and Biotechnology at Loyola College Chennai with around 22 years of academic experience. His expertise includes animal biotechnology, molecular biology, immunology, marine biology, and biochemistry.</p>
+              <p>Dr. Robert Selvam D is the Dean of Advanced Zoology and Biotechnology at Loyola College, Chennai with around 22 years of academic experience. His expertise includes animal biotechnology, molecular biology, immunology, marine biology, and biochemistry.</p>
               <div class="sc-badges">
                 <span class="sc-badge">Marine Biology Expert</span>
               </div>
@@ -664,7 +677,7 @@
             </div>
             <div class="sc-body">
               <div class="sc-specialization"><i class="fa-solid fa-disease"></i> Cancer Biology</div>
-              <p>Dr Renilda Sophy is an Assistant Professor at Loyola College Chennai with around 7 years of academic experience. Her expertise is in Cancer Biology.</p>
+              <p>Dr. Renilda Sophy is an Assistant Professor at Loyola College, Chennai with around 7 years of academic experience. Her expertise is in Cancer Biology.</p>
               <div class="sc-badges">
                 <span class="sc-badge">Research Supervisor, Biologics and Cancer Research Unit</span>
               </div>
@@ -688,7 +701,7 @@
             </div>
             <div class="sc-body">
               <div class="sc-specialization"><i class="fa-solid fa-person"></i> Molecular Biology, Cell biology, Oncology and Evolutionary biology</div>
-              <p>Dr Balachandar M is an Assistant Professor at Loyola College Chennai with around 5 years of academic experience. His expertise includes molecular biology, cell biology, oncology, and evolutionary biology.</p>
+              <p>Dr. Balachandar M is an Assistant Professor at Loyola College, Chennai with around 5 years of academic experience. His expertise includes molecular biology, cell biology, oncology, and evolutionary biology.</p>
               <div class="sc-badges">
                 <span class="sc-badge">Expert in Evolutionary Science</span>
               </div>
@@ -712,7 +725,7 @@
             </div>
             <div class="sc-body">
               <div class="sc-specialization"><i class="fa-solid fa-person"></i> Biotechnology, Environmental Science</div>
-              <p>Dr Nallamuthu P is an Assistant Professor at Loyola College Chennai with expertise in biotechnology and environmental science. He has around 3 years of experience at Loyola College and earned his Ph.D from the University of Madras in 2023.</p>
+              <p>Dr. Nallamuthu P is an Assistant Professor at Loyola College, Chennai with expertise in biotechnology and environmental science. He has around 3 years of experience at Loyola College and earned his Ph.D. from the University of Madras in 2023.</p>
               <div class="sc-badges">
                 <span class="sc-badge">Biotechnology Expert</span>
               </div>
@@ -731,7 +744,7 @@
               </div>
               <div class="sc-name">Prof. Anne Aparna A</div>
               <div class="sc-desig">Assistant Professor</div>
-              <div class="sc-qual">M. Sc. | UGC - NET</div>
+              <div class="sc-qual">M.Sc. | UGC-NET</div>
             </div>
             <div class="sc-body">
               <div class="sc-specialization"><i class="fa-solid fa-person"></i> Zoology</div>
@@ -744,9 +757,10 @@
             </div>
         <div class="center reveal" style="width: 100%; margin-top: 60px; margin-bottom: 20px;">
              <div class="section-eyebrow"><i class="fas fa-briefcase"></i> Support Team</div>
-                <h2 class="section-title">Administrative & <em>Technical Staff</em></h2>
+                <h2 class="section-title">Administrative &amp; <em>Technical Staff</em></h2>
         </div>
           
+        <div class="staff-grid">
         <!-- Lab Staff -->
           <div class="staff-card lab-tech reveal"> 
           <div class="sc-top">
@@ -754,7 +768,7 @@
                 <img src="https://lh3.googleusercontent.com/d/1nNQHC0JS5OOGUXv73vnIZtVTnew7advH" alt="Mr. Christy Raj E.V." onerror="this.style.display='none';this.parentNode.innerHTML='<span class=\'sc-initials\'>CREV</span>'">
               </div>
               <div class="sc-name">Mr. Christy Raj E.V.</div>
-              <div class="sc-desig">Laboratory Assitant</div>
+              <div class="sc-desig">Laboratory Assistant</div>
           </div>
           <div class="sc-body">
               <p>Mr. Christy Raj E.V. serves as the Lab In-Charge for the Eco-Physiology Lab.</p>
@@ -767,10 +781,10 @@
                 <img src="https://lh3.googleusercontent.com/d/1QEPNppVrTk_CjCoj_5gFF_6O2rRnBvF3" alt="Mr. Leo Raja. S" onerror="this.style.display='none';this.parentNode.innerHTML='<span class=\'sc-initials\'>LRS</span>'">
               </div>
               <div class="sc-name">Mr. Leo Raja. S </div>
-              <div class="sc-desig">Laboratory Assitant</div>
+              <div class="sc-desig">Laboratory Assistant</div>
           </div>
           <div class="sc-body">
-              <p>Mr. Leo Raja. S serves as the Lab In-Charge for the Medical Laboratory Techology Lab.</p>
+              <p>Mr. Leo Raja. S serves as the Lab In-Charge for the Medical Laboratory Technology Lab.</p>
           </div>
         </div>
          <!-- Lab Staff -->
@@ -786,8 +800,8 @@
               <p>Mr. Vijaya Raman. K serves as the Record Clerk and Lab In-Charge for the Animal Diversity Lab.</p>
           </div>
         </div>
-      </div>
-      </div>
+        </div><!-- /staff-grid (support staff) -->
+      </div><!-- /staff-inner -->
     </section>
 
 
@@ -927,11 +941,11 @@
         <div class="wl-left reveal-left">
           <div class="section-eyebrow" style="color:var(--gold);"><i class="fas fa-microscope"></i> Research Focus</div>
           <h2 class="section-title">Advancing <em>Life Sciences</em></h2>
-          <p class="section-desc">Our department is home to the internationally recognized <strong>Entomology Research Institute (ERI)</strong>, serving as a hub for groundbreaking work in biopesticides, molecular biology, and environmental conservation. We bridge traditional zoological studies with modern biotechnological applications to address global ecological challenges.</p>
+          <p class="section-desc">Our department is home to the internationally recognised <strong>Entomology Research Institute (ERI)</strong>, serving as a hub for groundbreaking work in biopesticides, molecular biology, and environmental conservation. We bridge traditional zoological studies with modern biotechnological applications to address global ecological challenges.</p>
           <div class="wl-stats">
             <div class="wl-stat"><div class="ws-num">30+</div><div class="ws-lbl">Years of ERI Research</div></div>
             <div class="wl-stat"><div class="ws-num">TOP 1%</div><div class="ws-lbl">Global Citation Impact</div></div>
-            <div class="wl-stat"><div class="ws-num">UGC</div><div class="ws-lbl">SAP-DRS Recognized</div></div>
+            <div class="wl-stat"><div class="ws-num">UGC</div><div class="ws-lbl">SAP-DRS Recognised</div></div>
             <div class="wl-stat"><div class="ws-num">DBT</div><div class="ws-lbl">Star College Scheme</div></div>
           </div>
         </div>
@@ -946,7 +960,7 @@
                 <img src="https://lh3.googleusercontent.com/d/1jUgm5W1iDcGhywXQxMTErMw_WO8B9uTm" alt="Events" onerror="this.style.display='none';this.parentNode.innerHTML='<span class=\'sc-initials\'>Events</span>'">
           </div>
           <div class="bio-icon-card">
-                <img src="https://lh3.googleusercontent.com/d/1g2lKJiQC0wm8tLegLdmuMxtETqI-z5dr" alt="Events" onerror="this.style.display='none';this.parentNode.innerHTML='<span class=\'sc-initials\'>LRS</span>'">
+                <img src="https://lh3.googleusercontent.com/d/1g2lKJiQC0wm8tLegLdmuMxtETqI-z5dr" alt="Events" onerror="this.style.display='none';this.parentNode.innerHTML='<span class=\'sc-initials\'>Events</span>'">
           </div>
         </div>
       </div>
@@ -965,7 +979,7 @@
         <div class="fac-grid">
           <div class="fac-card reveal">
             <div class="fac-icon"><i class="fas fa-dna"></i></div>
-            <h3>Medical Laboratory Techology Lab</h3>
+            <h3>Medical Laboratory Technology Lab</h3>
             <p>Equipped with PCR systems, gel electrophoresis units, spectrophotometers, microcentrifuges and ultra-low temperature freezers for genomics and molecular biology research.</p>
           </div>
           <div class="fac-card reveal">
@@ -986,7 +1000,7 @@
           <div class="fac-card reveal">
             <div class="fac-icon"><i class="fas fa-fish"></i></div>
             <h3>Animal Diversity Lab</h3>
-            <p>Animal Diversity Lab for the practical sessions of animal dissections including ug and pg syllabus.</p>
+            <p>For practical sessions in animal dissection under the UG and PG syllabi.</p>
           </div>
           <div class="fac-card reveal">
             <div class="fac-icon"><i class="fas fa-bug"></i></div>
@@ -1011,7 +1025,7 @@
            <div class="fac-card reveal">
             <div class="fac-icon"><i class="fas fa-landmark"></i></div>
             <h3>Museum</h3>
-            <p>A preserving the wonders of biodiversity, evolution, and life sciences through education and exploration.</p>
+            <p>Preserving the wonders of biodiversity, evolution, and life sciences through education and exploration.</p>
           </div>
         </div>
       </div>
@@ -1025,7 +1039,7 @@
       <div class="events-inner" style="max-width: 1200px; margin: 0 auto;">
         <div class="center reveal">
           <div class="section-eyebrow"><i class="fas fa-calendar-alt"></i> Departmental Events</div>
-          <h2 class="section-title">Academic & <em>Outreach Events</em></h2>
+          <h2 class="section-title">Academic &amp; <em>Outreach Events</em></h2>
         </div>
 
         <div class="swiper eventSwiper reveal" style="margin-top: 40px; padding: 20px 0;">
