@@ -42,6 +42,30 @@
 
     const here = location.pathname.replace(/index\.html$/, '');
     root.querySelectorAll('.menu a').forEach(a => { if (a.getAttribute('href') === here) a.setAttribute('aria-current', 'page'); });
+    /* remove the space reserved while the header was loading */
+root.host.style.minHeight = 'auto';
+
+/* menu animations */
+const style = document.createElement('style');
+style.textContent = `
+  .menu a, .drop > :first-child {
+    background-image: linear-gradient(#D4A64A, #D4A64A);
+    background-repeat: no-repeat;
+    background-position: left bottom;
+    background-size: 0 3px;
+    transition: background-size .3s ease;
+  }
+  .menu a:hover, .menu a:focus-visible, .menu a[aria-current="page"],
+  .drop > :first-child:hover, .drop.open > :first-child {
+    background-size: 100% 3px;
+  }
+  .menu.open, .drop.open > :last-child { animation: menuIn .3s ease; }
+  @keyframes menuIn { from { opacity: 0; translate: 0 -10px; } }
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+`;
+root.appendChild(style);
   });
 
   include('site-footer', '/common/footer.html', async root => {
