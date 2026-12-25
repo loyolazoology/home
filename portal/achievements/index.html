@@ -3,24 +3,229 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Achievements | AZ-BT, Loyola College</title>
-<link rel="icon" href="https://loyolazoology.github.io/home/loyola_college_crest.svg">
+<title>Achievements Portal | AZ-BT, Loyola College</title>
+<link rel="icon" type="image/svg+xml" href="/loyola_college.svg">
 <link rel="stylesheet" href="/common/common.css">
 <script src="/common/layout.js" defer></script>
+<style>
+.page-content .ach-portal, .page-content .ach-portal :where(*) { box-sizing: border-box; }
+.page-content .ach-portal :where(label, input, select, button) { margin-top: 0; }
+.page-content .ach-portal { font-family: 'Poppins', sans-serif; background: #F4F6F9; padding: 5px; border-radius: 16px; }
+.page-content .ach-portal .archive-wrapper { background: #fff; border-radius: 16px; box-shadow: 0 10px 40px rgba(35,54,93,0.12); display: flex; flex-direction: column; overflow: hidden; min-height: 320px; border-top: 4px solid var(--maroon); }
+.page-content .ach-portal .filter-toggle { background: #f1f3f6; color: var(--blue); border: none; width: 100%; padding: 12px 20px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+.page-content .ach-portal .filter-content { max-height: 0; overflow: hidden; visibility: hidden; transition: max-height 0.4s ease, visibility 0.4s; background: #fbfbfb; }
+.page-content .ach-portal .filter-content.active { max-height: 800px; visibility: visible; border-bottom: 2px solid #eee; }
+.page-content .ach-portal .filter-grid { display: grid; padding: 15px; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.page-content .ach-portal input, .page-content .ach-portal select { padding: 8px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; width: 100%; }
+.page-content .ach-portal label { font-size: 11px; font-weight: 600; color: var(--blue); margin-bottom: 4px; display: block; }
+.page-content .ach-portal .stats-bar { padding: 8px 20px; font-size: 11px; background: #f1f3f6; color: #666; font-weight: 600; text-align: center; }
+.page-content .ach-portal .archive-content { flex: 1; padding: 15px; background: #fafafa; }
+.page-content .ach-portal .item-card { background: #fff; margin-bottom: 15px; border-radius: 14px; padding: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); transition: 0.3s; border-left: 0 solid var(--gold); }
+.page-content .ach-portal .item-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.08); border-left: 5px solid var(--gold); }
+.page-content .ach-portal .item-layout { display: flex; gap: 15px; align-items: flex-start; flex-wrap: wrap; }
+/* The image slot appears only after an image has actually loaded */
+.page-content .ach-portal .thumb-box { display: none; width: 80px; height: 80px; min-width: 80px; border-radius: 10px; overflow: hidden; cursor: pointer; background: #eee; }
+.page-content .ach-portal .has-image .thumb-box { display: block; }
+.page-content .ach-portal .thumb-box img { width: 100%; height: 100%; object-fit: cover; }
+.page-content .ach-portal .details { flex: 1; min-width: 200px; }
+.page-content .ach-portal .item-tag { font-size: 9px; font-weight: 700; color: var(--gold); text-transform: uppercase; }
+.page-content .ach-portal .item-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--blue); margin: 5px 0; font-weight: bold; white-space: pre-line; }
+.page-content .ach-portal .has-image .item-title { cursor: pointer; }
+.page-content .ach-portal .item-meta { font-size: 10px; color: #777; }
+.page-content .ach-portal .item-desc { font-size: 12px; color: #444; margin-top: 8px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.page-content .ach-portal .file-link { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--maroon); }
+.page-content .ach-portal .has-image .file-link { display: none; }
+.page-content .ach-portal .expanded-container { max-height: 0; overflow: hidden; transition: max-height 0.5s ease; margin-top: 10px; background: #111; border-radius: 12px; }
+.page-content .ach-portal .expanded-container.open { max-height: 500px; padding: 10px; border: 2px solid var(--gold); }
+.page-content .ach-portal .inner-slider { width: 100%; height: 250px; display: flex; align-items: center; justify-content: center; position: relative; }
+.page-content .ach-portal .inner-slider img { max-width: 100%; max-height: 100%; object-fit: contain; display: none; }
+.page-content .ach-portal .inner-slider img.active { display: block; }
+.page-content .ach-portal .inner-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.2); color: #fff; border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; z-index: 10; }
+.page-content .ach-portal .btn-prev { left: 10px; }
+.page-content .ach-portal .btn-next { right: 10px; }
+.page-content .ach-portal .view-link { text-align: center; padding: 10px; }
+.page-content .ach-portal .view-link a { color: var(--gold); font-size: 12px; }
+</style>
 </head>
 <body>
 <site-header></site-header>
 
 <main class="page-content">
-<div class="container">
-  <h1 class="page-title">Achievements</h1>
-  <div class="card">
-    <!-- PASTE THIS PAGE'S CONTENT HERE -->
-    <p>Content coming soon.</p>
+  <div class="container">
+    <h1 class="page-title">Achievements Portal</h1>
+    <div class="ach-portal">
+      <div class="archive-wrapper">
+        <button class="filter-toggle" type="button" onclick="toggleFilters()"><span><i class="fas fa-search"></i> Search &amp; Filters</span><span id="filterArrow"><i class="fas fa-chevron-down"></i></span></button>
+        <div class="filter-content" id="filterArea">
+          <div class="filter-grid">
+            <div><label for="searchBox">Search</label><input type="text" id="searchBox" placeholder="Title..." oninput="applyFilters()"></div>
+            <div><label for="filterCat">Category</label><select id="filterCat" onchange="applyFilters()"><option value="">All Categories</option></select></div>
+            <div><label for="dateStart">From Date</label><input type="date" id="dateStart" onchange="applyFilters()"></div>
+            <div><label for="dateEnd">To Date</label><input type="date" id="dateEnd" onchange="applyFilters()"></div>
+            <div><label for="sortOrder">Sort</label><select id="sortOrder" onchange="applyFilters()"><option value="new">Newest First</option><option value="old">Oldest First</option></select></div>
+          </div>
+        </div>
+        <div class="stats-bar" id="statsBar">Loading...</div>
+        <div class="archive-content" id="archiveBody"></div>
+      </div>
+    </div>
   </div>
-</div>
 </main>
 
 <site-footer></site-footer>
+<script>
+(function () {
+const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQhak6CKqjDSP4kcJGoLGQsFwhpa6nxR0DKMzxSbTlbbfZknIkMtp6uUfuLoWHpcU6Xr5AtODMlf4JV/pub?gid=0&single=true&output=csv";
+let allRecords = [];
+
+function toggleFilters() {
+    const active = document.getElementById("filterArea").classList.toggle("active");
+    document.getElementById("filterArrow").innerHTML = active ? '<i class="fas fa-chevron-up"></i>' : '<i class="fas fa-chevron-down"></i>';
+}
+
+function parseCSV(text) {
+    const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
+    const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+    return lines.slice(1).map(line => {
+        const values = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+        let obj = {};
+        headers.forEach((h, i) => {
+            let val = values[i] ? values[i].replace(/^"|"$/g, '').trim() : "";
+            obj[h] = val.replace(/\\n/g, '\n');
+        });
+        return obj;
+    });
+}
+
+function getDriveUrl(link, size = 'w400') {
+    if (!link || !link.includes('drive.google.com')) return link;
+    const match = link.match(/[-\w]{25,}/);
+    return match ? `https://drive.google.com/thumbnail?id=${match[0]}&sz=${size}` : link;
+}
+
+function applyFilters() {
+    const q = document.getElementById("searchBox").value.toLowerCase();
+    const cat = document.getElementById("filterCat").value;
+    const ds = document.getElementById("dateStart").value;
+    const de = document.getElementById("dateEnd").value;
+    const sort = document.getElementById("sortOrder").value;
+
+    const filtered = allRecords.filter(r => {
+        const itemDate = (r.from || "").split("-").reverse().join("-");
+        const matchQ = (r.title + r.description).toLowerCase().includes(q);
+        const matchCat = !cat || r.category === cat;
+        const matchDate = (!ds || itemDate >= ds) && (!de || itemDate <= de);
+        return matchQ && matchCat && matchDate;
+    });
+
+    filtered.sort((a, b) => {
+        const d1 = (a.from || "").split("-").reverse().join("");
+        const d2 = (b.from || "").split("-").reverse().join("");
+        return sort === "new" ? d2.localeCompare(d1) : d1.localeCompare(d2);
+    });
+
+    render(filtered);
+}
+
+function render(data) {
+    const body = document.getElementById("archiveBody");
+    body.innerHTML = "";
+    document.getElementById("statsBar").innerText = `Displaying ${data.length} Achievements`;
+    data.forEach(r => {
+        const links = (r.link || "").split("|").map(s => s.trim()).filter(s => /^https?:\/\//i.test(s));
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = `
+            <div class="item-layout">
+                ${links.length ? `<div class="thumb-box"><img alt="Achievement preview"></div>` : ''}
+                <div class="details">
+                    <div class="item-tag"><i class="fas fa-tag"></i> ${r.category || 'Achievement'}</div>
+                    <div class="item-title">${r.title}</div>
+                    <div class="item-meta"><i class="far fa-calendar-alt"></i> ${r.from}</div>
+                    <div class="item-desc">${r.description}</div>
+                    ${links.length ? `<a class="file-link" href="${links[0]}" target="_blank" rel="noopener"><i class="fas fa-paperclip"></i> View Link</a>` : ''}
+                </div>
+            </div>
+            ${links.length ? `<div class="expanded-container">
+                <div class="inner-slider"></div>
+                <div class="view-link"><a href="${links[0]}" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> View Link</a></div>
+            </div>` : ''}
+        `;
+        body.appendChild(card);
+        if (links.length) setUpImages(card, links);
+    });
+}
+
+/* Try each link for the thumbnail; if none is an image, remove the slot and keep the link */
+function setUpImages(card, links) {
+    const box = card.querySelector('.thumb-box');
+    const panel = card.querySelector('.expanded-container');
+    const thumb = box.querySelector('img');
+    let n = 0;
+    thumb.addEventListener('load', () => card.classList.add('has-image'));
+    thumb.addEventListener('error', () => {
+        n += 1;
+        if (n < links.length) thumb.src = getDriveUrl(links[n], 'w200');
+        else { box.remove(); panel.remove(); }
+    });
+    thumb.src = getDriveUrl(links[0], 'w200');
+
+    const toggle = () => {
+        if (!card.classList.contains('has-image')) return;
+        const slider = panel.querySelector('.inner-slider');
+        if (!slider.childElementCount) fillSlider(slider, links);
+        panel.classList.toggle('open');
+    };
+    box.addEventListener('click', toggle);
+    card.querySelector('.item-title').addEventListener('click', toggle);
+}
+
+/* Large images are downloaded only when the preview is first opened */
+function fillSlider(slider, links) {
+    const tidy = () => {
+        const imgs = slider.querySelectorAll('img');
+        if (imgs.length && !slider.querySelector('img.active')) imgs[0].classList.add('active');
+        if (imgs.length < 2) slider.querySelectorAll('.inner-nav').forEach(b => b.remove());
+    };
+    links.forEach(link => {
+        const img = document.createElement('img');
+        img.alt = 'Achievement';
+        img.addEventListener('error', () => { img.remove(); tidy(); });
+        img.src = getDriveUrl(link, 'w1000');
+        slider.appendChild(img);
+    });
+    [['btn-prev', -1, 'left'], ['btn-next', 1, 'right']].forEach(([cls, dir, side]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `inner-nav ${cls}`;
+        b.setAttribute('aria-label', dir < 0 ? 'Previous image' : 'Next image');
+        b.innerHTML = `<i class="fas fa-chevron-${side}"></i>`;
+        b.addEventListener('click', () => shiftImg(slider, dir));
+        slider.appendChild(b);
+    });
+    tidy();
+}
+
+function shiftImg(slider, dir) {
+    const imgs = [...slider.querySelectorAll('img')];
+    const current = imgs.findIndex(img => img.classList.contains('active'));
+    if (current < 0) return;
+    imgs[current].classList.remove('active');
+    imgs[(current + dir + imgs.length) % imgs.length].classList.add('active');
+}
+
+fetch(CSV_URL).then(res => res.text()).then(csv => {
+    allRecords = parseCSV(csv);
+    const cats = [...new Set(allRecords.map(r => r.category))].filter(Boolean).sort();
+    cats.forEach(c => document.getElementById("filterCat").innerHTML += `<option value="${c}">${c}</option>`);
+    applyFilters();
+}).catch(() => {
+    document.getElementById("statsBar").innerText = "Could not load achievements. Please refresh the page.";
+});
+
+/* The HTML above calls these by name */
+Object.assign(window, { toggleFilters, applyFilters });
+})();
+</script>
 </body>
 </html>
