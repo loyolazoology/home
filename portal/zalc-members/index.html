@@ -32,7 +32,9 @@
 .page-content .zalc-portal .view-container { flex: 1; padding: 15px; background: #fafafa; }
 .page-content .zalc-portal .group-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 15px; }
 .page-content .zalc-portal .group-card { background: #fff; border-radius: 16px; padding: 20px; text-align: center; box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05); cursor: pointer; transition: 0.3s; border-top: 4px solid var(--maroon); }
-.page-content .zalc-portal .group-card img { width: 70px; height: 70px; object-fit: contain; margin-bottom: 10px; }
+.page-content .zalc-portal .group-logo { width: 96px; height: 96px; margin: 0 auto 12px; border-radius: 50%; border: 1.5px solid rgba(35, 54, 93, 0.14); background: #fff; display: flex; align-items: center; justify-content: center; }
+.page-content .zalc-portal .group-card img { display: block; width: 62px; height: 62px; margin: 0; object-fit: contain; object-position: center; }
+.page-content .zalc-portal .group-card p { text-align: center; }
 .page-content .zalc-portal .group-card h3 { font-family: 'Playfair Display'; margin: 0; font-size: 1.3rem; }
 .page-content .zalc-portal .member-item-container { background: #fff; margin-bottom: 12px; border-radius: 12px; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03); }
 .page-content .zalc-portal .member-main-card { display: flex; gap: 12px; align-items: center; padding: 12px; cursor: pointer; }
@@ -189,7 +191,7 @@ function renderGroups(data) {
     data.forEach(a => {
         const card = document.createElement("div"); card.className = "group-card";
         card.onclick = () => openZalc(a["Academic Year"]);
-        card.innerHTML = `<img src="${getImg(a["ZALC Logo"])}"><h3>${a["ZALC Name"]}</h3><p>${a["Academic Year"]}</p>`;
+        card.innerHTML = `<div class="group-logo"><img src="${getImg(a["ZALC Logo"])}" alt="${a["ZALC Name"]} logo"></div><h3>${a["ZALC Name"]}</h3><p>${a["Academic Year"]}</p>`;
         grid.appendChild(card);
     });
     document.getElementById("mainBody").appendChild(grid);
