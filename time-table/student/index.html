@@ -3,24 +3,1144 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Student Time Table | AZ-BT, Loyola College</title>
-<link rel="icon" href="https://loyolazoology.github.io/home/loyola_college_crest.svg">
+<title>Student Timetable Portal | AZ-BT, Loyola College</title>
+<link rel="icon" type="image/svg+xml" href="/loyola_college.svg">
 <link rel="stylesheet" href="/common/common.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <script src="/common/layout.js" defer></script>
+<style>
+.page-content {
+  --tt-blue-mid:    #2D5490;
+  --tt-blue-light:  #EBF1FA;
+  --tt-maroon-light:#FDF0F2;
+  --tt-teal:        #0E7490;
+  --tt-teal-light:  #EFF9FB;
+  --tt-green:       #047857;
+  --tt-slate:       #64748B;
+  --tt-slate-light: #F8FAFC;
+  --tt-ink:         #1E293B;
+  --tt-border:      #E2E8F0;
+  --tt-white:       #FFFFFF;
+  --tt-orange:      #F97316;
+  --tt-orange-light:#FFF7ED;
+  --tt-black:       #000000;
+  --tt-sh-sm: 0 1px 3px rgba(0,0,0,0.08),0 1px 2px rgba(0,0,0,0.05);
+  --tt-sh-md: 0 4px 16px rgba(30,58,95,0.10),0 2px 6px rgba(0,0,0,0.06);
+  --tt-sh-lg: 0 12px 40px rgba(30,58,95,0.14),0 4px 12px rgba(0,0,0,0.08);
+  --tt-r-sm:6px; --tt-r-md:10px; --tt-r-lg:16px; --tt-r-xl:22px;
+  --tt-ease:0.22s cubic-bezier(0.4,0,0.2,1);
+}
+.page-content :where(.tt-portal, .tt-portal *, .twrap, .twrap *, .exam-box, .exam-box *, .hol-box, .hol-box *) { box-sizing:border-box; margin:0; padding:0; }
+.page-content .tt-portal { font-family:'Inter',sans-serif; color:var(--tt-ink); -webkit-font-smoothing:antialiased; background:linear-gradient(135deg,#EBF1FA 0%,#F4F6F9 50%,#FDF0F2 100%); border-radius:var(--tt-r-xl); padding:14px 10px 28px; }
+.page-content .wrap {  background:var(--tt-white); border-radius:var(--tt-r-xl); box-shadow:var(--tt-sh-lg); overflow:hidden; display:flex; flex-direction:column; position:relative; }
+.page-content .nav { display:flex;gap:5px;background:var(--tt-slate-light);border-bottom:1px solid var(--tt-border);padding:8px 14px; }
+.page-content .nav-btn { flex:1;padding:9px 8px; background:transparent;border:1.5px solid transparent; border-radius:var(--tt-r-md); font-family:'Inter',sans-serif;font-size:11.5px;font-weight:600;color:var(--tt-slate); cursor:pointer;transition:all var(--tt-ease); display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap; }
+.page-content .nav-btn:hover { background:var(--tt-white);color:var(--blue);border-color:var(--tt-border);box-shadow:var(--tt-sh-sm); }
+.page-content .nav-btn.active { background:var(--tt-white);color:var(--blue);border-color:var(--blue);box-shadow:var(--tt-sh-sm); }
+.page-content .nav-btn i { font-size:12px; }
+.page-content .tab { display:none;flex:1;padding:18px 20px;animation:tt-fadeUp 0.22s ease both; }
+.page-content .tab.active { display:block; }
+@keyframes tt-fadeUp { from{opacity:0;transform:translateY(7px);}to{opacity:1;transform:translateY(0);} }
+.page-content .form-ctrl { width:100%;padding:9px 12px; border:1.5px solid var(--tt-border);border-radius:var(--tt-r-sm); font-family:'Inter',sans-serif;font-size:12.5px;color:var(--tt-ink); background:var(--tt-slate-light);outline:none;transition:all var(--tt-ease); -webkit-appearance:none;appearance:none; }
+.page-content .form-ctrl:focus { border-color:var(--blue);background:var(--tt-white);box-shadow:0 0 0 3px rgba(30,58,95,0.08); }
+.page-content .flabel { display:block;font-size:10px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px; }
+.page-content .date-card { background:var(--tt-blue-light);border:1px solid #C8D8F0; border-radius:var(--tt-r-lg);padding:14px 18px;margin-bottom:16px; display:flex;align-items:center;gap:12px;flex-wrap:wrap; }
+.page-content .date-card .dicon { width:38px;height:38px;background:var(--blue);border-radius:var(--tt-r-sm); display:flex;align-items:center;justify-content:center;color:white;font-size:15px;flex-shrink:0; }
+.page-content .date-card .dfield { flex:1;min-width:130px; }
+.page-content .dnav { display:flex;align-items:center;gap:6px; }
+.page-content .dnav .form-ctrl { flex:1;min-width:0; }
+.page-content .dnbtn { width:38px;height:38px;flex-shrink:0; display:flex;align-items:center;justify-content:center; background:var(--tt-white);color:var(--blue); border:1.5px solid var(--tt-border);border-radius:var(--tt-r-sm); font-size:13px;cursor:pointer;transition:all var(--tt-ease); }
+.page-content .dnbtn:hover { background:var(--blue);color:var(--tt-white);border-color:var(--blue);box-shadow:var(--tt-sh-sm); }
+.page-content .dnbtn:active { transform:scale(0.95); }
+.page-content .tbtn { height:38px;flex-shrink:0;padding:0 12px; display:none;align-items:center;justify-content:center;gap:5px; background:var(--gold);color:var(--blue); border:1.5px solid var(--gold);border-radius:var(--tt-r-sm); font-family:'Inter',sans-serif;font-size:11.5px;font-weight:700; cursor:pointer;transition:all var(--tt-ease);white-space:nowrap; }
+.page-content .tbtn.show { display:flex; }
+.page-content .tbtn:hover { box-shadow:0 2px 8px rgba(201,150,58,0.35);transform:translateY(-1px); }
+.page-content .tbtn:active { transform:scale(0.96); }
+.page-content .wday { margin-top:7px;font-size:12.5px;font-weight:600;color:var(--blue);letter-spacing:0.01em;min-height:1em; }
+.page-content .today-badge { display:none;margin-left:6px;vertical-align:middle; background:#10B981;color:#fff;font-size:8px;font-weight:700; padding:2px 7px;border-radius:50px;letter-spacing:0.05em; }
+.page-content .today-badge.show { display:inline-block; }
+.page-content .igrid { display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:11px; }
+.page-content .icard { background:var(--tt-white);border:1px solid var(--tt-border); border-radius:var(--tt-r-md);padding:13px 15px; border-left:4px solid var(--gold); box-shadow:var(--tt-sh-sm);transition:transform var(--tt-ease),box-shadow var(--tt-ease); animation:tt-popIn 0.28s ease both; }
+.page-content .icard:hover { transform:translateY(-2px);box-shadow:var(--tt-sh-md); }
+@keyframes tt-popIn { from{opacity:0;transform:scale(0.96) translateY(5px);}to{opacity:1;transform:scale(1) translateY(0);} }
+.page-content .icard.c-red { border-left-color:var(--maroon);background:var(--tt-maroon-light); }
+.page-content .icard.c-teal { border-left-color:var(--tt-teal);background:var(--tt-teal-light); }
+.page-content .icard.c-blue { border-left-color:var(--blue);background:var(--tt-blue-light); }
+.page-content .icard.c-orange { border-left-color:var(--tt-orange);background:var(--tt-orange-light); }
+.page-content .icard.full { grid-column:1/-1; }
+.page-content .ilabel { font-size:9.5px;font-weight:700;color:var(--tt-slate);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:4px; }
+.page-content .ival { font-size:13px;font-weight:600;color:var(--tt-ink);line-height:1.4; }
+.page-content .ival.red { color:var(--maroon); }
+.page-content .ytabs { display:flex;gap:5px;margin-bottom:14px; flex-wrap:wrap;justify-content:center; }
+.page-content .ybtn { padding:7px 14px;background:var(--tt-white); border:1.5px solid var(--tt-border);border-radius:var(--tt-r-sm); font-family:'Inter',sans-serif;font-size:11px;font-weight:600;color:var(--tt-slate); cursor:pointer;transition:all var(--tt-ease);white-space:nowrap; }
+.page-content .ybtn:hover { border-color:var(--gold);color:var(--tt-ink); }
+.page-content .ybtn.active { background:var(--gold);color:var(--blue);border-color:var(--gold);box-shadow:0 2px 8px rgba(201,150,58,0.3); }
+.page-content .tt-note { font-size:11px;color:var(--tt-slate);font-style:italic;text-align:center;margin:10px 0 5px; }
+.page-content .twrap { overflow-x:auto;border-radius:var(--tt-r-md);border:1px solid var(--tt-border);box-shadow:var(--tt-sh-sm); }
+.page-content .twrap table { width:100%;min-width:580px;border-collapse:collapse; }
+.page-content .twrap thead tr { background:var(--blue); }
+.page-content .twrap th { padding:10px 11px;text-align:left;font-size:9.5px;font-weight:700;color:rgba(255,255,255,0.9);text-transform:uppercase;letter-spacing:0.07em;white-space:nowrap; }
+.page-content .twrap td { padding:10px 11px;font-size:12px;border-bottom:1px solid var(--tt-border);vertical-align:top;line-height:1.45; }
+.page-content .twrap tr:last-child td { border-bottom:none; }
+.page-content .twrap tbody tr:nth-child(even) { background:#FAFBFC; }
+.page-content .twrap tbody tr:hover { background:var(--tt-blue-light); }
+.page-content .twrap tbody tr.noclass td { color:#94A3B8;font-style:italic;background:#FCFCFD; }
+.page-content .twrap tbody tr.noclass td:first-child { font-style:normal;font-weight:600;color:var(--tt-slate); }
+.page-content .twrap tbody tr.sp-override { background:var(--tt-orange-light)!important; }
+.page-content .twrap tbody tr.sp-override:hover { background:#FFF3E0!important; }
+.page-content .twrap tbody tr.sp-holiday { background:#FFF5F5!important; }
+.page-content .twrap tbody tr.sp-holiday td { color:#9B1C2C; }
+.page-content .scode { font-family:'IBM Plex Mono';font-size:12px;color:var(--tt-black);font-weight:500; }
+.page-content .sname { font-weight:600;color:var(--blue);font-size:12px; }
+.page-content .sstaff { font-size:11px;color:var(--maroon);font-weight:600;display:block;margin-top:1px; }
+.page-content .htime { font: size 9px;px;color:var(--tt-black);white-space:nowrap; }
+.page-content .sroom { display:inline-block;background:var(--tt-blue-light);color:var(--blue);padding:2px 8px;border-radius:4px;font-size:10px;font-weight:600;white-space:nowrap; }
+.page-content .spbadge { display:inline-flex;align-items:center;gap:3px; background:var(--tt-orange);color:white; font-size:8px;font-weight:700;padding:1px 6px;border-radius:50px; margin-top:3px;letter-spacing:0.04em; }
+.page-content .spbadge.hol { background:var(--maroon); }
+.page-content .exam-box { text-align:center;padding:36px 20px; background:var(--tt-blue-light);border-radius:var(--tt-r-lg); border:1px solid #C8D8F0;animation:tt-fadeUp 0.3s ease both; }
+.page-content .exam-box .ei { font-size:38px;color:var(--blue);margin-bottom:12px; }
+.page-content .exam-box h3 { font-family:'Playfair Display',serif;font-size:1.25rem;color:var(--blue);margin-bottom:7px; }
+.page-content .exam-box p { color:var(--tt-slate);font-size:12.5px;margin-bottom:18px; }
+.page-content .exam-btn { display:inline-flex;align-items:center;gap:7px; background:var(--maroon);color:white;padding:9px 20px; border-radius:var(--tt-r-md);font-weight:600;font-size:13px; text-decoration:none;transition:all var(--tt-ease); box-shadow:0 4px 12px rgba(123,29,46,0.25); }
+.page-content .exam-btn:hover { background:#5C1520;transform:translateY(-2px); }
+.page-content .hol-box { text-align:center;padding:24px 20px; background:var(--tt-maroon-light);border-radius:var(--tt-r-lg); border:1px solid #FCA5A5;color:var(--maroon);font-weight:600;font-size:13px; }
+.page-content .abar { display:flex;gap:9px;justify-content:center;margin-top:16px;flex-wrap:wrap; }
+.page-content .abtn { display:inline-flex;align-items:center;gap:6px;padding:9px 20px; border-radius:var(--tt-r-md);font-family:'Inter',sans-serif;font-size:12px;font-weight:600; cursor:pointer;border:none;transition:all var(--tt-ease); }
+.page-content .abtn.prnt { background:var(--blue);color:white;box-shadow:0 4px 12px rgba(30,58,95,0.2); }
+.page-content .abtn.prnt:hover { background:var(--tt-blue-mid);transform:translateY(-1px);box-shadow:0 6px 16px rgba(30,58,95,0.28); }
+.page-content .abtn.pdl { background:var(--maroon);color:white;box-shadow:0 4px 12px rgba(123,29,46,0.2); }
+.page-content .abtn.pdl:hover { background:#5C1520;transform:translateY(-1px);box-shadow:0 6px 16px rgba(123,29,46,0.28); }
+.page-content .abtn:disabled { opacity:0.55;cursor:not-allowed;transform:none!important; }
+.page-content .bspinner { display:none;width:12px;height:12px;border:2px solid rgba(255,255,255,0.3);border-top-color:white;border-radius:50%;animation:tt-spin 0.7s linear infinite; }
+@keyframes tt-spin { to{transform:rotate(360deg);} }
+.page-content .sfcard { background:var(--tt-slate-light);border:1px solid var(--tt-border);border-radius:var(--tt-r-lg);padding:15px;margin-bottom:16px; }
+.page-content .fgrid { display:grid;grid-template-columns:1fr 1fr;gap:11px; }
+.page-content .fgrid .full { grid-column:1/-1; }
+.page-content .sinwrap { position:relative; }
+.page-content .sinwrap .si { position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--tt-slate);font-size:12px;pointer-events:none; }
+.page-content .sinwrap .form-ctrl { padding-left:28px; }
+.page-content .sec-title { font-size:10.5px;font-weight:700;color:var(--blue); text-transform:uppercase;letter-spacing:0.07em; padding:6px 11px;background:var(--tt-blue-light); border-radius:var(--tt-r-sm);margin:13px 0 7px; display:flex;align-items:center;gap:7px; }
+.page-content .cbadge { background:var(--blue);color:white;font-size:9px;padding:1px 7px;border-radius:50px; }
+.page-content .rcard { background:var(--tt-white);border:1px solid var(--tt-border); border-radius:var(--tt-r-md);padding:11px 14px;margin-bottom:7px; display:flex;justify-content:space-between;align-items:flex-start;gap:9px; box-shadow:var(--tt-sh-sm);transition:all var(--tt-ease); }
+.page-content .rcard:hover { border-color:#CBD5E1;transform:translateY(-1px);box-shadow:var(--tt-sh-md); }
+.page-content .rcard .rsub { font-weight:700;font-size:12.5px;color:var(--blue);margin-bottom:2px; }
+.page-content .rcard .rcode { font-family:'JetBrains Mono',monospace;font-size:9.5px;color:var(--tt-slate); }
+.page-content .rcard .rmeta { font-size:11px;color:#555;line-height:1.6;margin-top:3px; }
+.page-content .rcard .rstaff { color:var(--maroon);font-weight:600; }
+.page-content .stag { padding:3px 9px;border-radius:50px;font-size:9px;font-weight:700;text-transform:uppercase;color:white;letter-spacing:0.04em;white-space:nowrap;flex-shrink:0; }
+.page-content .t-today { background:#10B981; }
+.page-content .t-up { background:#3B82F6; }
+.page-content .t-past { background:var(--tt-slate); }
+.page-content .lstate { text-align:center;padding:38px 20px;color:var(--tt-slate);font-size:13px;font-weight:500; }
+.page-content .ldot { width:28px;height:28px;border:3px solid #E2E8F0;border-top-color:var(--maroon);border-radius:50%;animation:tt-spin 0.8s linear infinite;margin:0 auto 12px; }
+.page-content .empty { text-align:center;padding:34px 20px;color:var(--tt-slate);font-size:13px; }
+.page-content .empty .ei { font-size:28px;margin-bottom:8px;opacity:0.35; }
+.page-content .toast { position:fixed;bottom:22px;right:20px; background:var(--tt-ink);color:white;padding:10px 16px; border-radius:var(--tt-r-md);font-size:12.5px;font-weight:500; box-shadow:var(--tt-sh-lg);z-index:9999; display:flex;align-items:center;gap:7px; transform:translateY(60px);opacity:0; transition:all 0.28s cubic-bezier(0.4,0,0.2,1); max-width:290px; }
+.page-content .toast.show { transform:translateY(0);opacity:1; }
+.page-content .toast.ok { background:var(--tt-green); }
+.page-content .toast.err { background:var(--maroon); }
+.page-content #ph, .page-content #pf { display:none; }
+@media(max-width:600px) {
+  .page-content .nav-btn { font-size:10.5px;padding:8px 5px;gap:4px; }
+  .page-content .tab { padding:13px 11px; }
+  .page-content .fgrid { grid-template-columns:1fr; }
+  .page-content .fgrid .full { grid-column:1; }
+  .page-content .ybtn { padding:6px 10px;font-size:10.5px; }
+  .page-content .twrap table { min-width:520px; }
+  .page-content .twrap th, .page-content .twrap td { padding:8px 8px;font-size:11px; }
+}
+@media(max-width:380px) {
+  .page-content .nav-btn span.nl { display:none; }
+  .page-content .nav-btn i { font-size:14px; }
+}
+@media print {
+  .page-content *, .page-content *::before, .page-content *::after { transition:none!important;animation:none!important; }
+  .page-content .tt-portal { background:white!important; -webkit-print-color-adjust:exact; print-color-adjust:exact; padding:0; }
+  .page-content .nav, .page-content .ytabs, .page-content .abar, .page-content .tt-note, .page-content .date-card, .page-content .toast, .page-content #dayinfo, .page-content #search { display:none!important; }
+  .page-content .wrap { box-shadow:none!important;border-radius:0!important;min-height:auto!important;overflow:visible!important; }
+  .page-content .tab { display:none!important;overflow:visible!important;padding:0!important; }
+  .page-content #timetable { display:block!important;padding:10px 0 0!important; }
+  .page-content .twrap { overflow:visible!important;border:none!important;box-shadow:none!important; }
+  .page-content #ph { display:block!important;text-align:center;margin-bottom:18px; }
+  .page-content #ph img { height:55px;margin-bottom:6px; }
+  .page-content #ph h1 { font-size:12pt;color:#000;margin:4px 0 2px;font-family:'Playfair Display',serif; }
+  .page-content #ph h2 { font-size:10pt;color:#7B1D2E;margin-bottom:4px; }
+  .page-content #ph .pmeta { font-size:9pt;color:#333;margin-top:7px;border-top:1px solid #ccc;padding-top:7px;line-height:1.7; }
+  .page-content #pf { display:block!important;margin-top:18px;font-size:8pt;color:#555;border-top:1px solid #ccc;padding-top:8px;text-align:center;font-style:italic; }
+  .page-content .twrap table { width:100%;border-collapse:collapse; }
+  .page-content .twrap th { padding:7px 9px;text-align:left;font-size:8.5pt;font-weight:700;background:#E8EDF5!important;color:#000!important;border:1px solid #999; }
+  .page-content .twrap td { padding:7px 9px;border:1px solid #ccc;font-size:9pt;color:#000;vertical-align:top; }
+  .page-content .twrap tbody tr:nth-child(even) { background:#F7F9FC!important; }
+  .page-content .twrap tbody tr.sp-override td { background:#FFF7ED!important; }
+  .page-content .twrap tbody tr.sp-holiday td { background:#FFF5F5!important; }
+  .page-content .twrap tbody tr.noclass td { color:#999!important; }
+  .page-content .sname { color:#1E3A5F!important;font-weight:700; }
+  .page-content .sstaff { color:#7B1D2E!important; }
+  .page-content .scode { font-size:9pt!important; }
+  .page-content .htime { font-size:8pt!important; }
+  .page-content .sroom { background:#E8EDF5!important;color:#000!important;font-size:8pt!important; }
+  .page-content .spbadge { font-size:7pt!important;padding:1px 5px!important; }
+  .page-content .exam-box, .page-content .hol-box { border:1px solid #ccc!important;background:#F8F9FA!important; }
+}
+@media screen and (max-width:600px){ .page-content .tt-portal { padding:7px 5px 22px; } }
+</style>
 </head>
 <body>
 <site-header></site-header>
 
 <main class="page-content">
-<div class="container">
-  <h1 class="page-title">Student Time Table</h1>
-  <div class="card">
-    <!-- PASTE THIS PAGE'S CONTENT HERE -->
-    <p>Content coming soon.</p>
+  <div class="container">
+    <h1 class="page-title">Student Timetable Portal</h1>
+    <div class="tt-portal">
+  <div class="toast" id="toast"></div>
+
+  <!-- PRINT HEADER -->
+  <div id="ph">
+    <img src="/loyola_college.svg" alt="Loyola College Logo">
+    <h1>PG &amp; Research Department of Advanced Zoology and Biotechnology</h1>
+    <h2>Loyola College (Autonomous), Chennai – 34</h2>
+    <div class="pmeta" id="pmeta"></div>
   </div>
-</div>
+
+  <!-- PORTAL -->
+  <div class="wrap">
+
+    <!-- NAV -->
+    <nav class="nav" id="nav">
+      <button class="nav-btn active" data-tab="dayinfo">
+        <i class="fas fa-calendar-day"></i><span class="nl">Day Info</span>
+      </button>
+      <button class="nav-btn" data-tab="timetable">
+        <i class="fas fa-table-cells"></i><span class="nl">Timetable</span>
+      </button>
+      <button class="nav-btn" data-tab="search">
+        <i class="fas fa-magnifying-glass"></i><span class="nl">Search</span>
+      </button>
+    </nav>
+
+    <!-- DAY INFO -->
+    <div id="dayinfo" class="tab active">
+      <div class="date-card">
+        <div class="dicon"><i class="fas fa-calendar-alt"></i></div>
+        <div class="dfield">
+          <label class="flabel" for="dp">Select Date<span class="today-badge" id="todayBadge">Today</span></label>
+          <div class="dnav">
+            <button type="button" class="dnbtn" id="prevDay" title="Previous day (←)" aria-label="Previous day"><i class="fas fa-chevron-left"></i></button>
+            <input type="date" id="dp" class="form-ctrl">
+            <button type="button" class="dnbtn" id="nextDay" title="Next day (→)" aria-label="Next day"><i class="fas fa-chevron-right"></i></button>
+            <button type="button" class="tbtn" id="todayBtn" title="Jump to today (T)" aria-label="Jump to today"><i class="fas fa-calendar-day"></i> Today</button>
+          </div>
+          <div class="wday" id="wday" aria-live="polite"></div>
+        </div>
+      </div>
+      <div id="dayMeta">
+        <div class="lstate"><div class="ldot"></div>Fetching schedule…</div>
+      </div>
+    </div>
+
+    <!-- TIMETABLE -->
+    <div id="timetable" class="tab">
+      <div class="ytabs" id="ytabs">
+        <button class="ybtn active" data-year="1st UG">1st UG</button>
+        <button class="ybtn" data-year="2nd UG">2nd UG</button>
+        <button class="ybtn" data-year="3rd UG">3rd UG</button>
+        <button class="ybtn" data-year="1st PG">1st PG</button>
+        <button class="ybtn" data-year="2nd PG">2nd PG</button>
+      </div>
+      <div id="ttBox">
+        <div class="lstate"><div class="ldot"></div>Loading timetable…</div>
+      </div>
+      <div class="tt-note" id="ttNote"></div>
+      <div class="abar">
+        <button class="abtn prnt" id="printBtn"><i class="fas fa-print"></i> Print</button>
+        <button class="abtn pdl" id="pdfBtn">
+          <div class="bspinner" id="pdfSpin"></div>
+          <i class="fas fa-file-pdf" id="pdfIco"></i>
+          <span id="pdfTxt"> Download PDF</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- SEARCH -->
+    <div id="search" class="tab">
+      <div class="sfcard">
+        <div class="fgrid">
+          <div>
+            <label class="flabel">Class</label>
+            <select id="sYear" class="form-ctrl">
+              <option value="">All Classes</option>
+              <option>1st UG</option><option>2nd UG</option>
+              <option>3rd UG</option><option>1st PG</option><option>2nd PG</option>
+            </select>
+          </div>
+          <div>
+            <label class="flabel">Subject</label>
+            <select id="sSub" class="form-ctrl"><option value="">All Subjects</option></select>
+          </div>
+          <div class="full">
+            <label class="flabel">Staff Name</label>
+            <div class="sinwrap">
+              <i class="fas fa-search si"></i>
+              <input type="text" id="sStaff" class="form-ctrl" placeholder="Type staff name to search…">
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="srOut">
+        <div class="empty"><div class="ei"><i class="fas fa-search"></i></div>Use the filters above to find classes.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRINT FOOTER -->
+  <div id="pf">
+    <p>Generated from AZ-BT Student Timetable Portal · Loyola College (Autonomous), Chennai</p>
+    <p id="pfdet"></p>
+  </div>
+    </div>
+  </div>
 </main>
 
 <site-footer></site-footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+(function () {
+/* ============================
+   CONFIG
+   ============================ */
+const CSV = {
+  dayInfo:    "https://docs.google.com/spreadsheets/d/e/2PACX-1vTgt5H7LNGG1CB06ocZIe15CiIYT5DALF5UuTDwGXHXg2zkb13-p8lv5cnPSuIA_e2qfYnjaKuE8SaX/pub?gid=1169802535&single=true&output=csv",
+  generalTT:  "https://docs.google.com/spreadsheets/d/e/2PACX-1vTgt5H7LNGG1CB06ocZIe15CiIYT5DALF5UuTDwGXHXg2zkb13-p8lv5cnPSuIA_e2qfYnjaKuE8SaX/pub?gid=267021428&single=true&output=csv",
+  timePeriod: "https://docs.google.com/spreadsheets/d/e/2PACX-1vTgt5H7LNGG1CB06ocZIe15CiIYT5DALF5UuTDwGXHXg2zkb13-p8lv5cnPSuIA_e2qfYnjaKuE8SaX/pub?gid=628527526&single=true&output=csv",
+  special:    "https://docs.google.com/spreadsheets/d/e/2PACX-1vTgt5H7LNGG1CB06ocZIe15CiIYT5DALF5UuTDwGXHXg2zkb13-p8lv5cnPSuIA_e2qfYnjaKuE8SaX/pub?gid=1572624085&single=true&output=csv",
+  /* Staff timetable sheet (same one the staff portal reads) — used only to look up room numbers */
+  staffTT:    "https://docs.google.com/spreadsheets/d/e/2PACX-1vTgt5H7LNGG1CB06ocZIe15CiIYT5DALF5UuTDwGXHXg2zkb13-p8lv5cnPSuIA_e2qfYnjaKuE8SaX/pub?gid=729099669&single=true&output=csv",
+};
+const EXAM_LINK = "https://loyolazoology.wixsite.com/az-bt/exam-timetable";
+const HOURS = ["1st Hour","2nd Hour","3rd Hour","4th Hour","5th Hour"];
+const YEARS = ["1st UG","2nd UG","3rd UG","1st PG","2nd PG"];
+const TABS  = ["dayinfo","timetable","search"];
+
+/* STATE */
+let DI=[], TT={}, TS={}, SP={}, SUBJ={}, ROOM={};
+let todayUTC, selDate="", curYear="1st UG", curTab="dayinfo";
+let dataReady=false;
+
+/* ============================
+   HELPERS
+   ============================ */
+const $=id=>document.getElementById(id);
+
+function toIST(){
+  return new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+}
+function ymd2dmy(s){ if(!s)return""; const[y,m,d]=s.split('-'); return `${d}-${m}-${y}`; }
+function dmy2date(s){
+  if(!s||s.length!==10)return null;
+  const[d,m,y]=s.split('-');
+  return new Date(Date.UTC(+y,+m-1,+d));
+}
+function nowUTC(){
+  const n=new Date();
+  return new Date(Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()));
+}
+
+function csv(url){
+  return new Promise(ok=>{
+    Papa.parse(url,{
+      download:true, header:true, skipEmptyLines:true,
+      complete:r=>ok(r.data.filter(row=>Object.values(row).some(v=>v&&String(v).trim()!==""))),
+      error:()=>ok([])
+    });
+  });
+}
+
+/*
+ * Parse cell text: "CODE - Subject Name - Staff1, Staff2"
+ *
+ * The subject name itself may contain " - " (e.g. "Economic Zoology - Cattle Farm")
+ * and commas (e.g. "Aquaculture, Poultry, Cattle Farm Lab"), so the staff part is
+ * recognised by its title (Dr. / Prof. / Mr. / Mrs. / Ms. / Rev. / Fr. ...):
+ *   - the staff part is the LAST " - " segment, and only when it starts with a title
+ *   - staff are separated only at a comma/semicolon that is followed by another title
+ *   - everything between the code and the staff part is the subject name
+ */
+const STAFF_TITLE=/^(?:Dr|Prof|Mr|Mrs|Ms|Miss|Rev|Fr|Sr|Br)(?:\.|\s)/i;
+const STAFF_SPLIT=/\s*[,;]\s*(?=(?:Dr|Prof|Mr|Mrs|Ms|Miss|Rev|Fr|Sr|Br)(?:\.|\s))/i;
+function parseCell(txt){
+  if(!txt||!txt.trim())return{code:"-",name:"-",staff:[]};
+  const t=txt.trim();
+  // Split on " - " (space-dash-space) to preserve dashes inside names
+  const parts=t.split(' - ').map(s=>s.trim()).filter(Boolean);
+  if(parts.length<=1)return{code:"-",name:t,staff:[]};
+  const code=parts[0];
+  const rest=parts.slice(1);
+  const last=rest[rest.length-1];
+  if(rest.length>=2&&STAFF_TITLE.test(last)){
+    return{code,name:rest.slice(0,-1).join(' - '),staff:last.split(STAFF_SPLIT).map(s=>s.trim()).filter(Boolean)};
+  }
+  return{code,name:rest.join(' - '),staff:[]};
+}
+
+/* Normalize Day Order: "Day 3"->"3", "3rd"->"3", "3"->"3" */
+function normOrd(s){
+  if(!s) return "";
+  var t = s.toString().trim();
+  // plain number already
+  if(/^[0-9]+$/.test(t)) return t;
+  // "Day 3", "Day-3", "Day - 3" style
+  var m = t.match(/^Day[\s\-]*([0-9]+)/i);
+  if(m) return m[1];
+  // leading digits: "3rd", "4th" etc
+  var m2 = t.match(/^([0-9]+)/);
+  if(m2) return m2[1];
+  return t;
+}
+
+function isExam(row){
+  if(!row)return false;
+  return (row.Event||"").trim().startsWith('*')||(row.Reason||"").trim().startsWith('*');
+}
+
+/*
+ * Room lookup: "class|dayOrder|hour|code" -> Set of rooms.
+ * Built from the staff timetable sheet (skips hand-edited "Manual" rows).
+ * A slot with two subjects joined as "CODE1 / CODE2" shows "room1 / room2".
+ */
+function roomKey(yr,ord,hn,code){
+  return `${yr}|${ord}|${hn}|${String(code||"").replace(/\s+/g,"").toUpperCase()}`;
+}
+function roomFor(yr,ord,hn,codeStr){
+  if(!codeStr||codeStr==="-")return"";
+  const rooms=String(codeStr).split(/\s+\/\s+/).map(c=>{
+    const set=ROOM[roomKey(yr,ord,hn,c)];
+    return set?Array.from(set).join(', '):"";
+  });
+  if(!rooms.some(Boolean))return"";
+  return rooms.map(r=>r||"—").join(' / ');
+}
+
+/* Active hour number: "1st Hour"→"1", "2nd Hour"→"2", etc. */
+function hourNum(h){
+  const m=h.match(/(\d+)/);
+  return m?m[1]:"";
+}
+
+/* TOAST */
+function toast(msg,type='',dur=3000){
+  const el=$('toast');
+  const icons={ok:'<i class="fas fa-check-circle"></i>',err:'<i class="fas fa-times-circle"></i>','':'<i class="fas fa-info-circle"></i>'};
+  el.className=`toast ${type}`;
+  el.innerHTML=`${icons[type]||icons['']} ${msg}`;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t=setTimeout(()=>el.classList.remove('show'),dur);
+}
+
+/* ============================
+   URL PARAMETERS (date / class / tab)
+   Keeps the same view after refresh or when the link is shared
+   ============================ */
+function updateURL(){
+  try{
+    const p=new URLSearchParams();
+    const dv=$('dp').value;
+    if(dv) p.set('date',dv);
+    p.set('class',curYear);
+    p.set('tab',curTab);
+    history.replaceState(null,'',location.pathname+'?'+p.toString()+location.hash);
+  }catch(e){ /* ignore (e.g. sandboxed frames) */ }
+}
+
+function validYMD(s){
+  if(!s||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;
+  const[y,m,d]=s.split('-').map(Number);
+  const dt=new Date(Date.UTC(y,m-1,d));
+  return dt.getUTCFullYear()===y&&dt.getUTCMonth()===m-1&&dt.getUTCDate()===d;
+}
+
+function setTab(name){
+  if(!TABS.includes(name))name="dayinfo";
+  curTab=name;
+  document.querySelectorAll('#nav .nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.tab===name));
+  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id===name));
+  if(name==='search')runSearch();
+  updateURL();
+}
+
+function setYear(yr){
+  if(!YEARS.includes(yr))yr="1st UG";
+  curYear=yr;
+  document.querySelectorAll('#ytabs .ybtn').forEach(x=>x.classList.toggle('active',x.dataset.year===yr));
+}
+
+/* ============================
+   DATE NAV (previous / next day)
+   ============================ */
+function shiftDate(n){
+  const dp=$('dp');
+  const base=validYMD(dp.value)?dp.value:toIST();
+  const[y,m,d]=base.split('-').map(Number);
+  const dt=new Date(Date.UTC(y,m-1,d+n));
+  const ny=dt.getUTCFullYear();
+  const nm=String(dt.getUTCMonth()+1).padStart(2,'0');
+  const nd=String(dt.getUTCDate()).padStart(2,'0');
+  dp.value=`${ny}-${nm}-${nd}`;
+  selDate=ymd2dmy(dp.value);
+  updateURL();
+  updateDateUI();
+  if(dataReady){ renderDayInfo(); }
+}
+
+/* Jump back to today's date (IST) */
+function goToday(){
+  const dp=$('dp');
+  dp.value=toIST();
+  selDate=ymd2dmy(dp.value);
+  updateURL();
+  updateDateUI();
+  if(dataReady){ renderDayInfo(); }
+}
+
+/* Weekday name for a YYYY-MM-DD date (UTC maths, so the timezone never shifts the day) */
+const WEEKDAYS=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+function weekdayOf(ymd){
+  if(!ymd||!/^\d{4}-\d{2}-\d{2}$/.test(ymd))return"";
+  const[y,m,d]=ymd.split('-').map(Number);
+  return WEEKDAYS[new Date(Date.UTC(y,m-1,d)).getUTCDay()];
+}
+
+/* Refresh everything that depends on the selected date:
+   weekday label, Today button (only when viewing another date) and Today badge */
+function updateDateUI(){
+  const v=$('dp').value;
+  const isToday=v===toIST();
+  $('todayBtn').classList.toggle('show',!isToday);
+  $('todayBadge').classList.toggle('show',isToday);
+  $('wday').textContent=weekdayOf(v);
+}
+
+/* ============================
+   INIT
+   ============================ */
+async function init(){
+  todayUTC=nowUTC();
+
+  /* Read URL parameters */
+  const qp=new URLSearchParams(location.search);
+  const pDate=qp.get('date');
+  const pClass=qp.get('class');
+  const pTab=qp.get('tab');
+
+  /* Tab switching */
+  document.querySelectorAll('#nav .nav-btn').forEach(b=>{
+    b.addEventListener('click',()=>setTab(b.dataset.tab));
+  });
+
+  /* Year tabs */
+  document.querySelectorAll('#ytabs .ybtn').forEach(b=>{
+    b.addEventListener('click',()=>{
+      setYear(b.dataset.year);
+      updateURL();
+      renderTT();
+    });
+  });
+
+  /* Date picker — from URL if valid, otherwise today */
+  const dp=$('dp');
+  dp.value=validYMD(pDate)?pDate:toIST();
+  selDate=ymd2dmy(dp.value);
+  dp.addEventListener('change',e=>{
+    if(!validYMD(e.target.value))return;
+    selDate=ymd2dmy(e.target.value);
+    updateURL();
+    updateDateUI();
+    if(dataReady){ renderDayInfo(); }
+  });
+
+  /* Previous / Next day / Today buttons */
+  $('prevDay').addEventListener('click',()=>shiftDate(-1));
+  $('nextDay').addEventListener('click',()=>shiftDate(1));
+  $('todayBtn').addEventListener('click',goToday);
+  updateDateUI();
+
+  /* Keyboard shortcuts: ← previous day, → next day, T today
+     (ignored while typing in a field, with modifier keys, or on the Search tab) */
+  document.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    const t=e.target;
+    const tag=t&&t.tagName?t.tagName.toLowerCase():'';
+    if(tag==='input'||tag==='select'||tag==='textarea'||(t&&t.isContentEditable))return;
+    if(curTab==='search')return;
+    if(e.key==='ArrowLeft'){ e.preventDefault(); shiftDate(-1); }
+    else if(e.key==='ArrowRight'){ e.preventDefault(); shiftDate(1); }
+    else if(e.key==='t'||e.key==='T'){ e.preventDefault(); goToday(); }
+  });
+
+  /* Restore class + tab from URL (search tab is rendered after data loads) */
+  if(pClass) setYear(pClass);
+  if(pTab && TABS.includes(pTab)){
+    curTab=pTab;
+    document.querySelectorAll('#nav .nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.tab===curTab));
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id===curTab));
+  }
+
+  /* Action buttons */
+  $('printBtn').addEventListener('click',doPrint);
+  $('pdfBtn').addEventListener('click',doPDF);
+
+  /* Search listeners */
+  $('sYear').addEventListener('change',()=>{ fillSubDrop($('sYear').value); runSearch(); });
+  $('sSub').addEventListener('change',runSearch);
+  $('sStaff').addEventListener('input',runSearch);
+
+  toast('Loading data…','',6000);
+
+  /* Load all CSV sources in parallel */
+  const [di,gt,tp,sp,stt]=await Promise.all([
+    csv(CSV.dayInfo),
+    csv(CSV.generalTT),
+    csv(CSV.timePeriod),
+    csv(CSV.special),
+    csv(CSV.staffTT)
+  ]);
+
+  DI=di;
+
+  /* Rooms: "Class|DayOrder|Hour|Code" → room(s), from the staff timetable sheet */
+  stt.forEach(r=>{
+    if((r.Source||"").trim()==="Manual")return;
+    const yr=(r.Class||"").trim();
+    const ord=normOrd(r.DayOrder||r["Day Order"]||"");
+    const hn=hourNum(String(r.Hour||"").trim());
+    const code=(r.SubjectCode||r["Subject Code"]||"").trim();
+    const room=(r.RoomNo||r["Room No"]||r.Room||"").trim();
+    if(!yr||!ord||!hn||!code||!room)return;
+    const k=roomKey(yr,ord,hn,code);
+    (ROOM[k]=ROOM[k]||new Set()).add(room);
+  });
+
+  /* Time periods: Hour → Time string */
+  tp.forEach(r=>{
+    const h=(r.Hour||r.hour||"").trim();
+    if(h) TS[h]=(r.Time||r.time||"").trim();
+  });
+
+  /* General timetable: "DayOrder|Year" → row */
+  gt.forEach(r=>{
+    const ord=normOrd(r["Day Order"]||r["day order"]||r["DayOrder"]||"").trim();
+    const yr=(r["Year"]||r["year"]||"").trim();
+    if(ord&&yr) TT[`${ord}|${yr}`]=r;
+    // DEBUG remove after confirming
+    if(ord&&yr) console.log("TT key built:", `${ord}|${yr}`);
+  });
+
+  /* Special overrides: "Date|Year|Hour" → row */
+  sp.forEach(r=>{
+    const d=(r.Date||"").trim();
+    const yr=(r.Class||r.class||r.Year||"").trim();
+    const hr=(r.Hour||r.hour||"").trim();
+    if(d&&yr&&hr) SP[`${d}|${yr}|${hr}`]=r;
+  });
+
+  buildSubjectIndex();
+  fillSubDrop("");
+  dataReady=true;
+
+  renderDayInfo();
+  if(curTab==='search') runSearch();
+  toast('Portal loaded!','ok',2500);
+}
+
+/* ============================
+   SUBJECT INDEX (for search dropdown)
+   ============================ */
+function buildSubjectIndex(){
+  SUBJ={};
+  YEARS.forEach(y=>SUBJ[y]=new Set());
+  Object.entries(TT).forEach(([k,row])=>{ // keys are already normalized
+    const yr=k.split('|')[1];
+    if(!SUBJ[yr])return;
+    HOURS.forEach(h=>{
+      const c=(row[h]||"").trim();
+      if(c&&c!=="No Class"){
+        const{name}=parseCell(c);
+        if(name&&name!=="-")SUBJ[yr].add(name);
+      }
+    });
+  });
+  YEARS.forEach(y=>{ SUBJ[y]=Array.from(SUBJ[y]).sort(); });
+}
+
+function fillSubDrop(yr){
+  const sel=$('sSub');
+  sel.innerHTML='<option value="">All Subjects</option>';
+  const list=yr
+    ?SUBJ[yr]||[]
+    :YEARS.flatMap(y=>SUBJ[y]||[]).filter((v,i,a)=>a.indexOf(v)===i).sort();
+  list.forEach(s=>{
+    const o=document.createElement('option');
+    o.value=s.toLowerCase();
+    o.textContent=s;
+    sel.appendChild(o);
+  });
+}
+
+function findDay(dmy){ return DI.find(r=>r.Date===dmy)||null; }
+
+/* ============================
+   DAY INFO TAB
+   ============================ */
+function renderDayInfo(){
+  const row=findDay(selDate);
+  const el=$('dayMeta');
+
+  if(!row){
+    el.innerHTML=`<div class="igrid"><div class="icard c-red"><div class="ilabel">Status</div><div class="ival red">No data for ${selDate||"selected date"}</div></div></div>`;
+    renderTT();
+    return;
+  }
+
+  const working=(row.Working||"").toLowerCase()==="yes";
+  const exam=isExam(row);
+  const event=(row.Event||"").trim();
+  const reason=(row.Reason||"").trim();
+  const order=(row["Day Order"]||"").trim();
+  const hours=(row.Hours||"").trim();
+
+  let cards=`<div class="icard"><div class="ilabel">Date</div><div class="ival">${row.Day||""}, ${selDate}</div></div>`;
+
+  if(exam){
+    const detail=((event.startsWith('*')?event.slice(1):reason.startsWith('*')?reason.slice(1):"")).trim();
+    cards+=`<div class="icard c-blue"><div class="ilabel">Status</div><div class="ival">Examination Day</div></div>`;
+    if(detail) cards+=`<div class="icard c-blue full"><div class="ilabel">Exam Details</div><div class="ival" style="font-size:12px;">${detail}</div></div>`;
+  } else if(!working){
+    cards+=`<div class="icard c-red"><div class="ilabel">Status</div><div class="ival red">Holiday</div></div>`;
+    if(event) cards+=`<div class="icard c-orange full"><div class="ilabel">Event</div><div class="ival" style="font-size:12px;">${event}</div></div>`;
+    if(reason) cards+=`<div class="icard c-red full"><div class="ilabel">Reason</div><div class="ival" style="font-size:12px;color:var(--maroon);">${reason}</div></div>`;
+  } else {
+    let hNote="";
+    if(hours==="-") hNote=` <span style="font-size:10.5px;color:var(--maroon);font-weight:600;">(No classes today)</span>`;
+    else if(hours) hNote=` <span style="font-size:10.5px;color:var(--tt-slate);">(Hours active: ${hours})</span>`;
+    cards+=`<div class="icard"><div class="ilabel">Day Order</div><div class="ival">${order||"—"}${hNote}</div></div>`;
+    if(event) cards+=`<div class="icard c-teal full"><div class="ilabel">Event / Notes</div><div class="ival" style="font-size:12px;">${event}</div></div>`;
+    if(reason&&reason!==event) cards+=`<div class="icard c-orange full"><div class="ilabel">Notes</div><div class="ival" style="font-size:12px;">${reason}</div></div>`;
+  }
+
+  el.innerHTML=`<div class="igrid">${cards}</div>`;
+  renderTT();
+}
+
+/* ============================
+   TIMETABLE TAB
+   ============================ */
+function renderTT(){
+  const row=findDay(selDate);
+  const box=$('ttBox');
+  const note=$('ttNote');
+  box.innerHTML="";
+  note.textContent="";
+
+  if(!row){
+    box.innerHTML='<div class="empty"><div class="ei"><i class="fas fa-calendar-xmark"></i></div>No data for this date.</div>';
+    return;
+  }
+
+  /* Exam day */
+  if(isExam(row)){
+    box.innerHTML=`<div class="exam-box">
+      <div class="ei"><i class="fas fa-file-pen"></i></div>
+      <h3>Examination Day</h3>
+      <p>Regular classes are suspended. Check the Exam portal for your schedule.</p>
+      <a href="${EXAM_LINK}" target="_blank" rel="noopener" class="exam-btn">
+        <i class="fas fa-external-link-alt"></i> View Exam Timetable
+      </a></div>`;
+    note.textContent=`${curYear} · Examination Day · ${selDate}`;
+    return;
+  }
+
+  /* Holiday */
+  if((row.Working||"").toLowerCase()!=="yes"){
+    const r=(row.Reason||row.Event||"No classes scheduled").trim();
+    box.innerHTML=`<div class="hol-box"><i class="fas fa-umbrella-beach" style="margin-right:8px;"></i><strong>Holiday:</strong> ${r}</div>`;
+    return;
+  }
+
+  const order=normOrd(row["Day Order"]||"");
+  const hoursVal=(row.Hours||"").trim();
+  const noClassDay=hoursVal==="-";
+  console.log("Looking up TT key:", `${order}|${curYear}`, "Found:", !!TT[`${order}|${curYear}`]);
+
+  /* Build allowed hours set: e.g. "1,2,4" → Set{"1","2","4"} */
+  let allowedSet=new Set();
+  if(!noClassDay&&hoursVal!==""){
+    hoursVal.split(',').forEach(h=>allowedSet.add(h.trim()));
+  }
+
+  const entry=TT[`${order}|${curYear}`];
+  if(!entry){
+    box.innerHTML=`<div class="empty"><div class="ei"><i class="fas fa-circle-question"></i></div>No timetable found for Day ${order||"—"}, ${curYear}.</div>`;
+    return;
+  }
+
+  let trs="";
+  HOURS.forEach((h,idx)=>{
+    const hNum=String(idx+1);
+    /* Hour is active if: not a no-class day AND (no restriction OR this hour number is in allowed set) */
+    const isActive=!noClassDay&&(hoursVal===""||allowedSet.has(hNum));
+    const spKey=`${selDate}|${curYear}|${h}`;
+    const sp=SP[spKey];
+    const timeStr=TS[h]||"";
+
+    /* Special override row */
+    if(sp){
+      const st=(sp.Status||"").toLowerCase();
+      const cor=(sp.Correction||"").trim();
+      const rea=(sp.Reason||"").trim();
+      if(st.includes("holiday")){
+        trs+=`<tr class="sp-holiday">
+          <td><strong>${h}</strong></td>
+          <td><span class="scode">—</span></td>
+          <td><span style="font-weight:600;">No Class</span>
+            <span class="spbadge hol"><i class="fas fa-triangle-exclamation"></i> Special Holiday</span>
+            ${rea?`<br><span style="font-size:10px;color:var(--maroon);display:block;margin-top:2px;">${rea}</span>`:""}
+          </td>
+          <td>—</td>
+          <td>—</td>
+          <td class="htime">${timeStr}</td></tr>`;
+      } else {
+        trs+=`<tr class="sp-override">
+          <td><strong>${h}</strong></td>
+          <td><span class="scode">—</span></td>
+          <td><span class="sname">${cor||"See Notes"}</span>
+            <span class="spbadge"><i class="fas fa-rotate"></i> Override</span>
+            ${rea?`<br><span style="font-size:10px;color:#92400E;display:block;margin-top:2px;">${rea}</span>`:""}
+          </td>
+          <td>${sp.Staff||"—"}</td>
+          <td>—</td>
+          <td class="htime">${timeStr}</td></tr>`;
+      }
+      return;
+    }
+
+    /* Inactive hour */
+    if(!isActive){
+      trs+=`<tr class="noclass">
+        <td>${h}</td><td>—</td><td>No Class</td><td>—</td><td>—</td>
+        <td class="htime">${timeStr}</td></tr>`;
+      return;
+    }
+
+    /* Normal class hour */
+    const cell=(entry[h]||"").trim();
+    if(!cell||cell==="No Class"){
+      trs+=`<tr class="noclass">
+        <td>${h}</td><td>—</td><td>No Class</td><td>—</td><td>—</td>
+        <td class="htime">${timeStr}</td></tr>`;
+      return;
+    }
+    const{code,name,staff}=parseCell(cell);
+    const shtml=staff.length>0
+      ?staff.map(s=>`<span class="sstaff">${s}</span>`).join('')
+      :`<span style="color:#94A3B8;font-size:11px;">—</span>`;
+    const room=roomFor(curYear,order,hNum,code);
+    const rhtml=room
+      ?`<span class="sroom">${room}</span>`
+      :`<span style="color:#94A3B8;font-size:11px;">—</span>`;
+    trs+=`<tr>
+      <td><strong>${h}</strong></td>
+      <td><span class="scode">${code}</span></td>
+      <td><span class="sname">${name}</span></td>
+      <td>${shtml}</td>
+      <td>${rhtml}</td>
+      <td class="htime">${timeStr}</td></tr>`;
+  });
+
+  box.innerHTML=`<div class="twrap table-wrap"><table>
+    <thead><tr>
+      <th>Hour</th><th>Code</th><th>Subject</th><th>Staff</th><th>Room</th><th>Time</th>
+    </tr></thead>
+    <tbody>${trs}</tbody>
+  </table></div>`;
+  note.textContent=`${curYear} · Day ${order} · ${selDate}`;
+}
+
+/* ============================
+   SEARCH TAB
+   ============================ */
+function runSearch(){
+  const out=$('srOut');
+  if(!dataReady)return; /* wait until data is loaded; init() re-runs search */
+
+  const q=$('sStaff').value.trim().toLowerCase();
+  const sy=$('sYear').value;
+  const ss=$('sSub').value.toLowerCase();
+
+  /* No filter guard: with "All Classes" and no other filter, the full list is shown */
+
+  const results=[];
+
+  DI.forEach(row=>{
+    const ord=normOrd(row["Day Order"]||"");
+    const hv=(row.Hours||"").trim();
+    /* Skip non-working, no-class days, and exam days */
+    if(!ord||(row.Working||"").toLowerCase()!=="yes"||hv==="-"||isExam(row))return;
+
+    const allowedHrs=hv===""
+      ?new Set(["1","2","3","4","5"])
+      :new Set(hv.split(',').map(x=>x.trim()));
+
+    const years=sy?[sy]:YEARS;
+
+    years.forEach(yr=>{
+      const entry=TT[`${ord}|${yr}`];
+      if(!entry)return;
+
+      HOURS.forEach((h,idx)=>{
+        const hn=String(idx+1);
+        if(hv!==""&&!allowedHrs.has(hn))return;
+
+        const cell=(entry[h]||"").trim();
+        if(!cell||cell==="No Class")return;
+
+        const{code,name,staff}=parseCell(cell);
+        const staffStr=staff.join(', ');
+
+        /* Apply filters */
+        const matchName=!ss||name.toLowerCase().includes(ss);
+        const matchStaff=q.length<2||staffStr.toLowerCase().includes(q)||name.toLowerCase().includes(q);
+        if(!matchName||!matchStaff)return;
+
+        /* Find every actual date that uses this day order and has this hour active */
+        DI.filter(d=>{
+          if(normOrd(d["Day Order"]||"")!==ord)return false;
+          if((d.Working||"").toLowerCase()!=="yes")return false;
+          if(isExam(d))return false;
+          const dh=(d.Hours||"").trim();
+          if(dh==="-")return false;
+          const da=dh===""?new Set(["1","2","3","4","5"]):new Set(dh.split(',').map(x=>x.trim()));
+          return da.has(hn);
+        }).forEach(d=>{
+          results.push({
+            date:d.Date,
+            dobj:dmy2date(d.Date),
+            hour:h,
+            code,
+            name,
+            staff:staffStr,
+            yr,
+            ord,
+            room:roomFor(yr,ord,hn,code)
+          });
+        });
+      });
+    });
+  });
+
+  /* Deduplicate: same date + hour + year + subject */
+  const seen=new Set();
+  const uniq=results.filter(r=>{
+    const k=`${r.date}|${r.hour}|${r.yr}|${r.name}`;
+    if(seen.has(k))return false;
+    seen.add(k);
+    return true;
+  });
+
+  uniq.sort((a,b)=>{
+    if(!a.dobj||!b.dobj)return 0;
+    return a.dobj-b.dobj;
+  });
+
+  const tod=[],up=[],past=[];
+  uniq.forEach(r=>{
+    if(!r.dobj)return;
+    const t=r.dobj.getTime();
+    const n=todayUTC.getTime();
+    if(t===n)tod.push(r);
+    else if(t>n)up.push(r);
+    else past.push(r);
+  });
+  past.reverse(); /* Most recent past first */
+
+  let html="";
+  const sec=(label,icon,col,arr,tag)=>arr.length
+    ?`<div class="sec-title"><i class="${icon}" style="color:${col}"></i> ${label} <span class="cbadge">${arr.length}</span></div>`+arr.map(r=>rcard(r,tag)).join('')
+    :"";
+
+  html+=sec("Today's Classes","fas fa-circle-dot","#10B981",tod,"tod");
+  html+=sec("Upcoming","fas fa-arrow-right","#3B82F6",up,"up");
+  html+=sec("Past","fas fa-clock-rotate-left","var(--tt-slate)",past,"past");
+
+  out.innerHTML=html||'<div class="empty"><div class="ei"><i class="fas fa-face-meh"></i></div>No matching classes found.</div>';
+}
+
+function rcard(r,type){
+  const tcls=type==='tod'?'t-today':type==='up'?'t-up':'t-past';
+  const tlbl=type==='tod'?'Today':type==='up'?'Upcoming':'Past';
+  return `<div class="rcard">
+    <div>
+      <div class="rsub">${r.name} <span class="rcode">(${r.code})</span></div>
+      <div class="rmeta">
+        <strong>${r.date}</strong> · ${r.hour}<br>
+        <strong>Class:</strong> ${r.yr} · Day ${r.ord}${r.room?` · <strong>Room:</strong> ${r.room}`:""}<br>
+        <strong>Staff:</strong> <span class="rstaff">${r.staff||"—"}</span>
+      </div>
+    </div>
+    <span class="stag ${tcls}">${tlbl}</span>
+  </div>`;
+}
+
+/* ============================
+   PRINT
+   ============================ */
+async function doPrint(){
+  const row=findDay(selDate);
+  let meta=`<strong>Date:</strong> ${selDate} &nbsp;|&nbsp; <strong>Class:</strong> ${curYear}`;
+  if(row){
+    if(isExam(row)) meta+=` &nbsp;|&nbsp; <strong>Status:</strong> Examination Day`;
+    else if((row.Working||"").toLowerCase()==="yes") meta+=` &nbsp;|&nbsp; <strong>Day Order:</strong> ${row["Day Order"]||"—"}`;
+    else meta+=` &nbsp;|&nbsp; <strong>Status:</strong> Holiday`;
+  }
+  $('pmeta').innerHTML=meta;
+  $('pfdet').textContent=`Printed on: ${new Date().toLocaleString('en-IN')}`;
+  window.print();
+}
+
+/* ============================
+   PDF DOWNLOAD
+   ============================ */
+async function doPDF(){
+  const btn=$('pdfBtn'),spin=$('pdfSpin'),ico=$('pdfIco'),txt=$('pdfTxt');
+  btn.disabled=true;
+  spin.style.display='inline-block';
+  ico.style.display='none';
+  txt.textContent=' Generating…';
+  toast('Generating PDF…','',6000);
+
+  try{
+    const row=findDay(selDate);
+    const el=document.createElement('div');
+    el.className='page-content'; /* lets the page styles reach the PDF copy */
+    el.style.cssText='font-family:Arial,sans-serif;padding:24px 28px;max-width:780px;color:#1E293B;background:white;';
+
+    /* Status note for exam/holiday */
+    let statusNote="";
+    if(row){
+      if(isExam(row))
+        statusNote=`<p style="color:#7B1D2E;font-weight:700;text-align:center;margin-bottom:10px;font-size:10pt;">EXAMINATION DAY — Regular classes suspended</p>`;
+      else if((row.Working||"").toLowerCase()!=="yes")
+        statusNote=`<p style="color:#7B1D2E;font-weight:700;text-align:center;margin-bottom:10px;font-size:10pt;">HOLIDAY: ${row.Reason||row.Event||""}</p>`;
+    }
+
+    let metaLine=`Date: ${selDate}  |  Class: ${curYear}`;
+    if(row&&(row.Working||"").toLowerCase()==="yes"&&!isExam(row))
+      metaLine+=`  |  Day Order: ${row["Day Order"]||"—"}`;
+
+    /* Clone the rendered timetable HTML */
+    const ttHTML=$('ttBox').innerHTML;
+
+    el.innerHTML=`
+      <div style="text-align:center;border-bottom:2px solid #1E3A5F;padding-bottom:14px;margin-bottom:16px;">
+        <img src="/loyola_college.svg"
+          style="height:54px;margin-bottom:8px;display:block;margin-left:auto;margin-right:auto;" crossorigin="anonymous">
+        <h2 style="font-family:Georgia,serif;font-size:13pt;color:#1E3A5F;margin:0 0 4px;">
+          PG &amp; Research Department of Advanced Zoology and Biotechnology
+        </h2>
+        <p style="font-size:9.5pt;color:#555;margin:0;">Loyola College (Autonomous), Chennai – 34 · AZ-BT</p>
+        <p style="font-size:8.5pt;color:#777;margin:5px 0 0;font-style:italic;">Student Timetable</p>
+      </div>
+      <div style="background:#EBF1FA;border-radius:6px;padding:10px 14px;margin-bottom:14px;font-size:10pt;font-weight:600;color:#1E293B;">
+        ${metaLine}
+      </div>
+      ${statusNote}
+      ${ttHTML}
+      <p style="margin-top:18px;font-size:7.5pt;color:#888;border-top:1px solid #ddd;padding-top:8px;text-align:center;font-style:italic;">
+        Generated on ${new Date().toLocaleString('en-IN')} · AZ-BT Student Timetable Portal · Loyola College, Chennai
+      </p>`;
+
+    /* ---- Inline styles so html2pdf renders them correctly ---- */
+
+    /* Table wrapper */
+    const tw=el.querySelector('.twrap');
+    if(tw) tw.style.cssText='overflow:visible;border:none;box-shadow:none;margin-top:4px;';
+
+    /* Table itself */
+    const tbl=el.querySelector('table');
+    if(tbl){
+      tbl.style.cssText='width:100%;border-collapse:collapse;font-size:9.5pt;';
+      tbl.querySelectorAll('th').forEach(t=>
+        t.style.cssText='padding:7px 9px;text-align:left;font-size:8.5pt;font-weight:700;background:#1E3A5F;color:white;border:1px solid #1E3A5F;');
+      tbl.querySelectorAll('td').forEach(t=>
+        t.style.cssText='padding:7px 9px;border:1px solid #E2E8F0;vertical-align:top;font-size:9.5pt;');
+      /* Even rows */
+      tbl.querySelectorAll('tbody tr:nth-child(even)').forEach(tr=>
+        tr.style.background='#FAFBFC');
+    }
+
+    /* Special rows */
+    el.querySelectorAll('tr.sp-override').forEach(tr=>tr.style.background='#FFF7ED');
+    el.querySelectorAll('tr.sp-holiday').forEach(tr=>tr.style.background='#FFF5F5');
+    el.querySelectorAll('tr.noclass').forEach(tr=>tr.style.background='#FCFCFD');
+    el.querySelectorAll('tr.noclass td').forEach(td=>{
+      td.style.color='#94A3B8';
+      td.style.fontStyle='italic';
+    });
+
+    /* Cell elements */
+    el.querySelectorAll('.scode').forEach(e=>
+      e.style.cssText='font-family:monospace;font-size:9pt;color:#64748B;');
+    el.querySelectorAll('.sname').forEach(e=>
+      e.style.cssText='font-weight:700;color:#1E3A5F;font-size:9.5pt;display:block;');
+    el.querySelectorAll('.sstaff').forEach(e=>
+      e.style.cssText='font-size:9pt;color:#7B1D2E;font-weight:600;display:block;margin-top:1px;');
+    el.querySelectorAll('.sroom').forEach(e=>
+      e.style.cssText='background:#EBF1FA;color:#1E3A5F;padding:2px 7px;border-radius:4px;font-size:9pt;font-weight:600;white-space:nowrap;');
+    el.querySelectorAll('.htime').forEach(e=>
+      e.style.cssText='font-size:8.5pt;color:#64748B;font-family:monospace;white-space:nowrap;');
+    el.querySelectorAll('.spbadge').forEach(e=>
+      e.style.cssText='display:inline-flex;align-items:center;gap:3px;background:#F97316;color:white;font-size:7.5pt;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:4px;');
+    el.querySelectorAll('.spbadge.hol').forEach(e=>
+      e.style.background='#7B1D2E');
+
+    /* Exam / holiday boxes */
+    const examBox=el.querySelector('.exam-box');
+    if(examBox) examBox.style.cssText='text-align:center;padding:30px 20px;background:#EBF1FA;border-radius:8px;border:1px solid #C8D8F0;';
+    const holBox=el.querySelector('.hol-box');
+    if(holBox) holBox.style.cssText='text-align:center;padding:20px;background:#FDF0F2;border-radius:8px;border:1px solid #FCA5A5;color:#7B1D2E;font-weight:600;font-size:10pt;';
+
+    await html2pdf().from(el).set({
+      margin:[10,8,10,8],
+      filename:`AZ-BT-${curYear.replace(/\s+/g,'-')}-${selDate}.pdf`,
+      image:{type:'jpeg',quality:0.97},
+      html2canvas:{scale:2,useCORS:true,logging:false,allowTaint:true,backgroundColor:'#ffffff'},
+      jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+      pagebreak:{mode:['avoid-all','css']}
+    }).save();
+
+    toast('PDF downloaded!','ok');
+  }catch(e){
+    console.error('PDF error:',e);
+    toast('PDF failed — try Print instead.','err',4000);
+  }finally{
+    btn.disabled=false;
+    spin.style.display='none';
+    ico.style.display='inline';
+    txt.textContent=' Download PDF';
+  }
+}
+
+/* Leave the site header, footer and page title out of printouts */
+const PRINT_HIDE='site-header, site-footer, .page-content .page-title';
+window.addEventListener('beforeprint',()=>{
+  document.querySelectorAll(PRINT_HIDE).forEach(e=>e.style.setProperty('display','none','important'));
+});
+window.addEventListener('afterprint',()=>{
+  document.querySelectorAll(PRINT_HIDE).forEach(e=>e.style.removeProperty('display'));
+});
+
+init();
+})();
+</script>
 </body>
 </html>
