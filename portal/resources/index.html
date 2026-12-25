@@ -3,24 +3,240 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Resources | AZ-BT, Loyola College</title>
-<link rel="icon" href="https://loyolazoology.github.io/home/loyola_college_crest.svg">
+<title>Resource Portal | AZ-BT, Loyola College</title>
+<link rel="icon" type="image/svg+xml" href="/loyola_college.svg">
 <link rel="stylesheet" href="/common/common.css">
 <script src="/common/layout.js" defer></script>
+<style>
+.page-content .res-portal, .page-content .res-portal :where(*) { box-sizing: border-box; }
+.page-content .res-portal :where(label, input, select, button) { margin-top: 0; }
+.page-content .res-portal { font-family: 'Poppins', sans-serif; background: #F4F6F9; padding: 5px; border-radius: 16px; }
+.page-content .res-portal .archive-wrapper { background: #fff; border-radius: 16px; box-shadow: 0 10px 40px rgba(35,54,93,0.12); display: flex; flex-direction: column; overflow: hidden; min-height: 320px; border-top: 4px solid var(--maroon); }
+.page-content .res-portal .filter-toggle { background: #f1f3f6; color: var(--blue); border: none; width: 100%; padding: 12px 20px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+.page-content .res-portal .filter-content { max-height: 0; overflow: hidden; visibility: hidden; transition: max-height 0.4s ease, visibility 0.4s; background: #fbfbfb; }
+.page-content .res-portal .filter-content.active { max-height: 800px; visibility: visible; border-bottom: 2px solid #eee; }
+.page-content .res-portal .filter-grid { display: grid; padding: 15px; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.page-content .res-portal input, .page-content .res-portal select { padding: 8px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; width: 100%; }
+.page-content .res-portal label { font-size: 11px; font-weight: 600; color: var(--blue); margin-bottom: 4px; display: block; }
+.page-content .res-portal .stats-bar { padding: 8px 20px; font-size: 11px; background: #f1f3f6; color: #666; font-weight: 600; text-align: center; }
+.page-content .res-portal .archive-content { flex: 1; padding: 15px; background: #fafafa; }
+.page-content .res-portal .item-card { background: #fff; margin-bottom: 15px; border-radius: 14px; padding: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); transition: 0.3s; border-left: 0 solid var(--gold); }
+.page-content .res-portal .item-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.08); border-left: 5px solid var(--gold); }
+.page-content .res-portal .item-layout { display: flex; gap: 15px; align-items: flex-start; flex-wrap: wrap; }
+/* The image slot appears only after an image has actually loaded */
+.page-content .res-portal .thumb-box { display: none; width: 80px; height: 80px; min-width: 80px; border-radius: 10px; overflow: hidden; cursor: pointer; background: #eee; }
+.page-content .res-portal .has-image .thumb-box { display: block; }
+.page-content .res-portal .thumb-box img { width: 100%; height: 100%; object-fit: cover; }
+.page-content .res-portal .details { flex: 1; min-width: 200px; }
+.page-content .res-portal .item-tag { font-size: 9px; font-weight: 700; color: var(--gold); text-transform: uppercase; }
+.page-content .res-portal .item-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--blue); margin: 5px 0; font-weight: bold; white-space: pre-line; }
+.page-content .res-portal .has-image .item-title { cursor: pointer; }
+.page-content .res-portal .item-meta { font-size: 10px; color: #777; }
+.page-content .res-portal .item-desc { font-size: 12px; color: #444; margin-top: 8px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.page-content .res-portal .file-link { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--maroon); }
+.page-content .res-portal .has-image .file-link { display: none; }
+.page-content .res-portal .expanded-container { max-height: 0; overflow: hidden; transition: max-height 0.5s ease; margin-top: 10px; background: #111; border-radius: 12px; }
+.page-content .res-portal .expanded-container.open { max-height: 500px; padding: 10px; border: 2px solid var(--gold); }
+.page-content .res-portal .inner-slider { width: 100%; height: 250px; display: flex; align-items: center; justify-content: center; position: relative; }
+.page-content .res-portal .inner-slider img { max-width: 100%; max-height: 100%; object-fit: contain; display: none; }
+.page-content .res-portal .inner-slider img.active { display: block; }
+.page-content .res-portal .inner-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.2); color: #fff; border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; z-index: 10; }
+.page-content .res-portal .btn-prev { left: 10px; }
+.page-content .res-portal .btn-next { right: 10px; }
+.page-content .res-portal .item-cat { font-size: 12px; font-weight: 600; color: var(--maroon); }
+.page-content .res-portal .inner-nav:hover { background: var(--gold); }
+.page-content .res-portal .btn-link { display: inline-block; margin-top: 10px; font-size: 11px; text-decoration: none; color: var(--blue); border: 1px solid var(--blue); padding: 5px 12px; border-radius: 6px; }
+.page-content .res-portal .view-link { text-align: center; padding: 10px; }
+.page-content .res-portal .view-link a { color: var(--gold); font-size: 12px; }
+</style>
 </head>
 <body>
 <site-header></site-header>
 
 <main class="page-content">
-<div class="container">
-  <h1 class="page-title">Resources</h1>
-  <div class="card">
-    <!-- PASTE THIS PAGE'S CONTENT HERE -->
-    <p>Content coming soon.</p>
+  <div class="container">
+    <h1 class="page-title">Resource Portal</h1>
+    <div class="res-portal">
+      <div class="archive-wrapper">
+        <button class="filter-toggle" type="button" onclick="toggleFilters()"><span><i class="fas fa-search"></i> Search &amp; Filter</span><span id="filterArrow"><i class="fas fa-chevron-down"></i></span></button>
+        <div class="filter-content" id="filterArea">
+          <div class="filter-grid">
+            <div><label for="searchBox">Search</label><input type="text" id="searchBox" placeholder="Keywords..." oninput="applyFilters()"></div>
+            <div><label for="filterYear">Year</label><select id="filterYear" onchange="applyFilters()"><option value="">All</option></select></div>
+            <div><label for="filterCat">Category</label><select id="filterCat" onchange="applyFilters()"><option value="">All</option></select></div>
+            <div><label for="sortOrder">Sort</label><select id="sortOrder" onchange="applyFilters()"><option value="new">Latest</option><option value="old">Oldest</option></select></div>
+          </div>
+        </div>
+        <div class="stats-bar" id="statsBar">Loading...</div>
+        <div class="archive-content" id="archiveBody"></div>
+      </div>
+    </div>
   </div>
-</div>
 </main>
 
 <site-footer></site-footer>
+<script>
+(function () {
+const resSheetURL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTMKUBCvnZTKTi549o0fcPzbVBSE3oDLEyaIgf7e6U9D1YKB_kWo8D5o-i1Ea2pfBhZC2zj11iebvpZ/pub?gid=0&single=true&output=csv";
+const calSheetURL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTMKUBCvnZTKTi549o0fcPzbVBSE3oDLEyaIgf7e6U9D1YKB_kWo8D5o-i1Ea2pfBhZC2zj11iebvpZ/pub?gid=257728120&single=true&output=csv";
+let allRecords = [];
+const $ = id => document.getElementById(id);
+
+function setArrow(open) {
+    $("filterArrow").innerHTML = open ? '<i class="fas fa-chevron-up"></i>' : '<i class="fas fa-chevron-down"></i>';
+}
+
+function toggleFilters() {
+    setArrow($("filterArea").classList.toggle("active"));
+}
+
+function parseCSV(text) {
+    const lines = text.trim().split(/\r?\n/).filter(line => line.trim() !== "");
+    const headers = lines[0].split(',').map(h => h.trim());
+    return lines.slice(1).map(line => {
+        const values = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+        const obj = {};
+        headers.forEach((h, i) => obj[h] = values[i] ? values[i].replace(/^"|"$/g, "").trim().replace(/\\n/g, '\n') : "");
+        return obj;
+    });
+}
+
+function getDriveUrl(url, size = 'w800') {
+    if (!url) return "";
+    if (/^https?:/i.test(url) && !/(drive|docs)\.google\.com/.test(url)) return url;
+    const match = url.match(/[-\w]{25,}/);
+    return match ? `https://drive.google.com/thumbnail?id=${match[0]}&sz=${size}` : url;
+}
+
+/* Release date = start date of the academic year + (week number - 1) weeks */
+function toRecords(resources, calendars) {
+    const today = new Date();
+    return resources.map(r => {
+        const id = r["Resource ID"] || "";
+        const yCode = id.substring(1, 5);
+        const week = parseInt(id.split("/")[1], 10);
+        const cal = calendars.find(c => c["Year Code"] === yCode);
+        let releaseDate = null;
+        if (cal) {
+            const [d, m, y] = cal["Start Date"].split("-");
+            releaseDate = new Date(`${y}-${m}-${d}`);
+            releaseDate.setDate(releaseDate.getDate() + (week - 1) * 7);
+        }
+        return { ...r, releaseDate, week, yearLabel: `20${yCode.substring(0, 2)}–20${yCode.substring(2, 4)}` };
+    }).filter(r => r.releaseDate && r.releaseDate <= today);
+}
+
+function applyFilters() {
+    const q = $("searchBox").value.toLowerCase();
+    const yr = $("filterYear").value;
+    const cat = $("filterCat").value;
+    const sort = $("sortOrder").value;
+    const filtered = allRecords.filter(r => (r["Title"] + r["Description"]).toLowerCase().includes(q) &&
+        (!yr || r.yearLabel === yr) && (!cat || r["Category"] === cat));
+    filtered.sort((a, b) => sort === "new" ? b.releaseDate - a.releaseDate : a.releaseDate - b.releaseDate);
+    render(filtered);
+}
+
+function render(data) {
+    const body = $("archiveBody");
+    body.innerHTML = "";
+    $("statsBar").innerText = `Available Resources: ${data.length}`;
+    data.forEach(r => {
+        const links = (r["Image URL"] || "").split("|").map(s => s.trim()).filter(Boolean);
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = `
+            <div class="item-layout">
+                ${links.length ? `<div class="thumb-box"><img alt="Resource preview"></div>` : ''}
+                <div class="details">
+                    <div class="item-tag"><i class="fas fa-tag"></i> Week ${r.week} | ${r.yearLabel}</div>
+                    <div class="item-title">${r["Title"]}</div>
+                    <div class="item-cat">${r["Category"]}</div>
+                    <div class="item-meta"><i class="far fa-calendar-alt"></i> Released: ${r.releaseDate.toLocaleDateString('en-GB')}</div>
+                    <div class="item-desc">${r["Description"]}</div>
+                    ${r["Link"] ? `<a href="${r["Link"]}" target="_blank" rel="noopener" class="btn-link"><i class="fas fa-external-link-alt"></i> Open Resource</a>` : ''}
+                </div>
+            </div>
+            ${links.length ? `<div class="expanded-container"><div class="inner-slider"></div></div>` : ''}
+        `;
+        body.appendChild(card);
+        if (links.length) setUpImages(card, links);
+    });
+}
+
+/* Try each link for the thumbnail; if none is an image, remove the slot and keep the link */
+function setUpImages(card, links) {
+    const box = card.querySelector('.thumb-box');
+    const panel = card.querySelector('.expanded-container');
+    const thumb = box.querySelector('img');
+    let n = 0;
+    thumb.addEventListener('load', () => card.classList.add('has-image'));
+    thumb.addEventListener('error', () => {
+        n += 1;
+        if (n < links.length) thumb.src = getDriveUrl(links[n], 'w200');
+        else { box.remove(); panel.remove(); }
+    });
+    thumb.src = getDriveUrl(links[0], 'w200');
+
+    const toggle = () => {
+        if (!card.classList.contains('has-image')) return;
+        const slider = panel.querySelector('.inner-slider');
+        if (!slider.childElementCount) fillSlider(slider, links);
+        panel.classList.toggle('open');
+    };
+    box.addEventListener('click', toggle);
+    card.querySelector('.item-title').addEventListener('click', toggle);
+}
+
+/* Large images are downloaded only when the preview is first opened */
+function fillSlider(slider, links) {
+    const tidy = () => {
+        const imgs = slider.querySelectorAll('img');
+        if (imgs.length && !slider.querySelector('img.active')) imgs[0].classList.add('active');
+        if (imgs.length < 2) slider.querySelectorAll('.inner-nav').forEach(b => b.remove());
+    };
+    links.forEach(link => {
+        const img = document.createElement('img');
+        img.alt = 'Resource';
+        img.addEventListener('error', () => { img.remove(); tidy(); });
+        img.src = getDriveUrl(link, 'w1000');
+        slider.appendChild(img);
+    });
+    [['btn-prev', -1, 'left'], ['btn-next', 1, 'right']].forEach(([cls, dir, side]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `inner-nav ${cls}`;
+        b.setAttribute('aria-label', dir < 0 ? 'Previous image' : 'Next image');
+        b.innerHTML = `<i class="fas fa-chevron-${side}"></i>`;
+        b.addEventListener('click', () => shiftImg(slider, dir));
+        slider.appendChild(b);
+    });
+    tidy();
+}
+
+function shiftImg(slider, dir) {
+    const imgs = [...slider.querySelectorAll('img')];
+    const current = imgs.findIndex(img => img.classList.contains('active'));
+    if (current < 0) return;
+    imgs[current].classList.remove('active');
+    imgs[(current + dir + imgs.length) % imgs.length].classList.add('active');
+}
+
+async function init() {
+    const [resRes, resCal] = await Promise.all([fetch(resSheetURL), fetch(calSheetURL)]);
+    allRecords = toRecords(parseCSV(await resRes.text()), parseCSV(await resCal.text()));
+    const addOptions = (id, list) => list.forEach(v => $(id).innerHTML += `<option value="${v}">${v}</option>`);
+    addOptions("filterYear", [...new Set(allRecords.map(r => r.yearLabel))].sort().reverse());
+    addOptions("filterCat", [...new Set(allRecords.map(r => r["Category"]))].filter(Boolean).sort());
+    applyFilters();
+}
+init().catch(() => {
+    $("statsBar").innerText = "Could not load resources. Please refresh the page.";
+});
+
+/* The HTML above calls these by name */
+Object.assign(window, { toggleFilters, applyFilters });
+})();
+</script>
 </body>
 </html>
