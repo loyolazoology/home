@@ -3,24 +3,177 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Announcements | AZ-BT, Loyola College</title>
-<link rel="icon" href="https://loyolazoology.github.io/home/loyola_college_crest.svg">
+<title>Announcements Portal | AZ-BT, Loyola College</title>
+<link rel="icon" type="image/svg+xml" href="/loyola_college.svg">
 <link rel="stylesheet" href="/common/common.css">
 <script src="/common/layout.js" defer></script>
+<style>
+.page-content { --ann-white: #FFFFFF; }
+.page-content .ann-portal, .page-content .ann-portal :where(*) { box-sizing: border-box; }
+.page-content .ann-portal :where(label, input, select, button) { margin-top: 0; }
+.page-content .ann-portal { font-family: 'Poppins', sans-serif; background: #F4F6F9; padding: 5px; border-radius: 16px; }
+.page-content .ann-portal .archive-wrapper { background: var(--ann-white); border-radius: 16px; box-shadow: 0 10px 40px rgba(35,54,93,0.12); display: flex; flex-direction: column; overflow: hidden; position: relative; min-height: 320px; border-top: 4px solid var(--maroon); }
+.page-content .ann-portal .filter-toggle { background: #f1f3f6; color: var(--blue); border: none; width: 100%; padding: 12px 20px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+.page-content .ann-portal .filter-content { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; background: #fbfbfb; }
+.page-content .ann-portal .filter-content.active { max-height: 800px; border-bottom: 2px solid #eee; }
+.page-content .ann-portal .filter-grid { display: grid; padding: 15px; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.page-content .ann-portal input, .page-content .ann-portal select { padding: 8px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; width: 100%; box-sizing: border-box; }
+.page-content .ann-portal label { font-size: 11px; font-weight: 600; color: var(--blue); margin-bottom: 4px; display: block; }
+.page-content .ann-portal .stats-bar { padding: 8px 20px; font-size: 11px; background: #f1f3f6; color: #666; font-weight: 600; text-align: center; }
+.page-content .ann-portal .archive-content { flex: 1; padding: 10px; background: #fafafa; }
+.page-content .ann-portal .item-card { background: var(--ann-white); margin-bottom: 15px; border-radius: 14px; padding: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); transition: 0.3s; border-left: 0px solid var(--gold); }
+.page-content .ann-portal .item-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.08); border-left: 5px solid var(--gold); }
+.page-content .ann-portal .item-layout { display: flex; gap: 15px; align-items: flex-start; flex-wrap: wrap; }
+.page-content .ann-portal .thumb-box { width: 80px; height: 80px; min-width: 80px; border-radius: 10px; overflow: hidden; cursor: pointer; background: #eee; }
+.page-content .ann-portal .thumb-box img { width: 100%; height: 100%; object-fit: cover; }
+.page-content .ann-portal .details { flex: 1; min-width: 200px; }
+.page-content .ann-portal .item-tag { font-size: 9px; font-weight: 700; color: var(--maroon); text-transform: uppercase; }
+.page-content .ann-portal .item-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--blue); margin: 5px 0; cursor: pointer; font-weight: bold; white-space: pre-line; }
+.page-content .ann-portal .item-meta { font-size: 10px; color: #777; }
+.page-content .ann-portal .item-desc { font-size: 12px; color: #444; margin-top: 8px; line-height: 1.5; white-space: pre-line; }
+.page-content .ann-portal .expanded-container { max-height: 0; overflow: hidden; transition: max-height 0.5s ease; margin-top: 10px; background: #111; border-radius: 12px; }
+.page-content .ann-portal .expanded-container.open { max-height: 500px; padding: 10px; border: 2px solid var(--gold); }
+.page-content .ann-portal .inner-slider { width: 100%; height: 250px; display: flex; align-items: center; justify-content: center; }
+.page-content .ann-portal .inner-slider img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.page-content .ann-portal .ann-loader { position: absolute; inset: 0; background: #fff; border-radius: 12px; z-index: 100; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.page-content .ann-portal .ann-spinner { width: 50px; height: 50px; border: 3px solid #F4F6F9; border-top: 3px solid var(--maroon); border-radius: 50%; animation: ann-rotate 1s linear infinite; }
+.page-content .ann-portal .ann-loader-text { margin-top: 15px; font-family: 'Playfair Display', serif; font-weight: 700; letter-spacing: 2px; color: var(--blue); animation: ann-pulse 1.5s infinite; }
+@keyframes ann-rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes ann-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+</style>
 </head>
 <body>
 <site-header></site-header>
 
 <main class="page-content">
-<div class="container">
-  <h1 class="page-title">Announcements</h1>
-  <div class="card">
-    <!-- PASTE THIS PAGE'S CONTENT HERE -->
-    <p>Content coming soon.</p>
+  <div class="container">
+    <h1 class="page-title">Announcements Portal</h1>
+    <div class="ann-portal">
+  <div class="archive-wrapper">
+      <div class="ann-loader" id="annLoader">
+          <div class="ann-spinner"></div>
+          <div class="ann-loader-text">AZ-BT</div>
+      </div>
+      <button class="filter-toggle" onclick="toggleFilters()"><span><i class="fas fa-search"></i> Search & Filters</span><span id="filterArrow"><i class="fas fa-chevron-down"></i></span></button>
+      <div class="filter-content" id="filterArea">
+          <div class="filter-grid">
+              <div><label>Search</label><input type="text" id="searchBox" placeholder="Keywords..." oninput="applyFilters()"></div>
+              <div><label>Label</label><select id="filterLabel" onchange="applyFilters()"><option value="">All Labels</option></select></div>
+              <div><label>From Date</label><input type="date" id="dateStart" onchange="applyFilters()"></div>
+              <div><label>To Date</label><input type="date" id="dateEnd" onchange="applyFilters()"></div>
+              <div><label>Sort By</label><select id="sortOrder" onchange="applyFilters()"><option value="new">Newest First</option><option value="old">Oldest First</option></select></div>
+          </div>
+      </div>
+      <div class="stats-bar" id="statsBar">Accessing...</div>
+      <div class="archive-content" id="archiveBody"></div>
   </div>
-</div>
+    </div>
+  </div>
 </main>
 
 <site-footer></site-footer>
+<script>
+(function () {
+const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT3BhuYxngzXTFssQ6lteUEYUpdfbdGs1bhLkEX3_SAqHpC3wKOQfbmb47tEoTBVdC9EXa8t2kl01qM/pub?gid=0&single=true&output=csv";
+let allRecords = [];
+
+function toggleFilters() {
+    const area = document.getElementById("filterArea");
+    const active = area.classList.toggle("active");
+    document.getElementById("filterArrow").innerHTML = active ? '<i class="fas fa-chevron-up"></i>' : '<i class="fas fa-chevron-down"></i>';
+}
+
+function parseCSV(text) {
+    const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
+    const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
+    return lines.slice(1).map(line => {
+        const values = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+        let obj = {};
+        headers.forEach((h, i) => {
+            let val = values[i] ? values[i].replace(/^"|"$/g, '').trim() : "";
+            obj[h] = val.replace(/\\n/g, '\n');
+        });
+        return obj;
+    });
+}
+
+function getDriveUrl(link, size = 'w400') {
+    if(!link || !link.includes('drive.google.com')) return link;
+    const match = link.match(/[-\w]{25,}/);
+    return match ? `https://drive.google.com/thumbnail?id=${match[0]}&sz=${size}` : link;
+}
+
+fetch(CSV_URL).then(res => res.text()).then(csv => {
+    allRecords = parseCSV(csv);
+    const labs = [...new Set(allRecords.map(r => r.label))].filter(Boolean).sort();
+    labs.forEach(l => document.getElementById("filterLabel").innerHTML += `<option value="${l}">${l}</option>`);
+    applyFilters();
+}).then(() => {
+    document.getElementById("annLoader").style.display = "none";
+}).catch(() => {
+    document.getElementById("annLoader").style.display = "none";
+    document.getElementById("statsBar").innerText = "Could not load announcements. Please refresh the page.";
+});
+
+function applyFilters() {
+    const q = document.getElementById("searchBox").value.toLowerCase();
+    const lab = document.getElementById("filterLabel").value;
+    const ds = document.getElementById("dateStart").value;
+    const de = document.getElementById("dateEnd").value;
+    const sort = document.getElementById("sortOrder").value;
+
+    let filtered = allRecords.filter(r => {
+        const itemDate = r.from.split("-").reverse().join("-");
+        const matchQ = (r.title + r.description).toLowerCase().includes(q);
+        const matchLab = !lab || r.label === lab;
+        const matchDate = (!ds || itemDate >= ds) && (!de || itemDate <= de);
+        return matchQ && matchLab && matchDate;
+    });
+
+    filtered.sort((a, b) => {
+        const d1 = a.from.split("-").reverse().join("");
+        const d2 = b.from.split("-").reverse().join("");
+        return sort === "new" ? d2.localeCompare(d1) : d1.localeCompare(d2);
+    });
+
+    render(filtered);
+}
+
+function render(data) {
+    const body = document.getElementById("archiveBody");
+    body.innerHTML = "";
+    document.getElementById("statsBar").innerText = `Showing ${data.length} Announcements`;
+    data.forEach((r, idx) => {
+        const img = getDriveUrl(r.attachment, 'w200');
+        const card = document.createElement("div");
+        card.className = "item-card";
+        card.innerHTML = `
+            <div class="item-layout">
+                ${r.attachment ? `<div class="thumb-box" onclick="toggleExpand(${idx})"><img src="${img}"></div>` : ''}
+                <div class="details">
+                    <div class="item-tag"><i class="fas fa-tag"></i> ${r.label || 'Announcement'}</div>
+                    <div class="item-title" onclick="toggleExpand(${idx})">${r.title}</div>
+                    <div class="item-meta"><i class="far fa-calendar-alt"></i> ${r.from}</div>
+                    <div class="item-desc">${r.description}</div>
+                </div>
+            </div>
+            <div class="expanded-container" id="expand-${idx}">
+                <div class="inner-slider"><img src="${getDriveUrl(r.attachment, 'w1000')}"></div>
+                <div style="text-align:center; padding:10px;"><a href="${r.attachment}" target="_blank" style="color:var(--gold); font-size:12px;"><i class="fas fa-external-link-alt"></i> Open Full Document</a></div>
+            </div>
+        `;
+        body.appendChild(card);
+    });
+}
+
+function toggleExpand(idx) {
+    const el = document.getElementById(`expand-${idx}`);
+    if(el) el.classList.toggle("open");
+}
+
+/* The HTML above calls these by name */
+Object.assign(window, { toggleFilters, applyFilters, toggleExpand });
+})();
+</script>
 </body>
 </html>
