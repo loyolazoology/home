@@ -44,7 +44,7 @@ section.wrap{margin-top:46px}
 .cols>*{min-width:0}
 @media(min-width:860px){.two{grid-template-columns:1fr 1fr}}
 @media(min-width:1040px){.three{grid-template-columns:repeat(3,1fr)}}
-.banner{height:clamp(200px,42vw,480px);border-radius:18px}
+.banner{height:auto;aspect-ratio:16/6;border-radius:18px}
 .video{height:640px}
 .news{height:640px}
 .resource{height:720px}
