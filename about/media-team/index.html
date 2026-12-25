@@ -3,24 +3,521 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Media and Digital Innovation Team | AZ-BT, Loyola College</title>
-<link rel="icon" href="https://loyolazoology.github.io/home/loyola_college_crest.svg">
+<title>About ZEN-DNA | AZ-BT, Loyola College</title>
+<link rel="icon" type="image/svg+xml" href="/loyola_college.svg">
 <link rel="stylesheet" href="/common/common.css">
 <script src="/common/layout.js" defer></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Raleway:wght@300;400;500;600;700;800&display=swap');
+
+.page-content .zd { --zd-light:#F4F6F9; --zd-white:#FFFFFF; --zd-blue-dark:#1a2845; --zd-gold-light:#f0c96a; --zd-gold-dim:#b8893a; --zd-maroon-dark:#4e1820; --zd-green:#2e8b57; --zd-pale:#e8f5ee; --zd-teal:#0d7377; --zd-soft:0 8px 40px rgba(35,54,93,0.10); --zd-lift:0 20px 60px rgba(35,54,93,0.16); --zd-glow:0 8px 32px rgba(26,92,58,0.18); font-family:'Raleway',sans-serif; background:var(--zd-white); color:var(--blue); line-height:normal; }
+.page-content .zd [class] { box-sizing:border-box; }
+.page-content .zd :where(h2,h3,h4,p) { margin:0; padding:0; color:inherit; }
+.page-content .zd > section, .page-content .public-note { border-radius:18px; overflow:hidden; margin-bottom:20px; position:relative; }
+.page-content .zd > section { padding:clamp(36px,6vw,72px) clamp(16px,4vw,48px); }
+
+.page-content .section-eyebrow { font-size:12px; font-weight:800; letter-spacing:3.5px; text-transform:uppercase; color:var(--zd-gold-dim); margin-bottom:14px; display:flex; align-items:center; gap:12px; }
+.page-content .section-title { font-family:'Playfair Display',serif; font-size:clamp(26px,4vw,48px); font-weight:700; line-height:1.12; margin-bottom:18px; }
+.page-content .section-title em { color:var(--zd-gold-dim); font-style:normal; }
+.page-content .section-desc { font-family:'Cormorant Garamond',serif; font-size:clamp(15px,1.7vw,19px); line-height:1.8; }
+.page-content .center { text-align:center; }
+.page-content .center .section-eyebrow { justify-content:center; }
+.page-content .intro { color:#556680; max-width:660px; margin:0 auto; }
+.page-content .reveal { opacity:0; transform:translateY(30px); transition:opacity 0.7s ease, transform 0.7s ease; }
+.page-content .reveal-left { opacity:0; transform:translateX(-36px); transition:opacity 0.7s ease, transform 0.7s ease; }
+.page-content .reveal-right { opacity:0; transform:translateX(36px); transition:opacity 0.7s ease, transform 0.7s ease; }
+.page-content .reveal.visible, .page-content .reveal-left.visible, .page-content .reveal-right.visible { opacity:1; transform:none; }
+
+/* Public note */
+.page-content .public-note { background:linear-gradient(135deg,#fff8e1,#fffdf0); border-bottom:2px solid rgba(212,166,74,0.4); padding:14px clamp(16px,4vw,40px); display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+.page-content .pn-icon { width:36px; height:36px; border-radius:9px; background:var(--gold); display:flex; align-items:center; justify-content:center; font-size:14px; color:var(--zd-blue-dark); flex-shrink:0; }
+.page-content .pn-text { flex:1; min-width:200px; }
+.page-content .pn-label { font-size:9px; font-weight:800; letter-spacing:2.5px; text-transform:uppercase; color:var(--zd-gold-dim); margin-bottom:3px; }
+.page-content .pn-msg { font-size:13px; font-weight:600; line-height:1.5; }
+.page-content .pn-msg em { font-style:normal; font-weight:800; }
+.page-content .pn-badge { background:var(--blue); color:var(--zd-white); font-size:9.5px; font-weight:800; letter-spacing:1px; padding:5px 14px; border-radius:100px; }
+
+/* Hero */
+.page-content .zd > .hero-banner { background:linear-gradient(135deg,#001A33 0%,#003366 50%,#004D99 80%,#00264D 100%); text-align:center; }
+.page-content .hero-banner::before { content:''; position:absolute; inset:0; background-image:radial-gradient(circle,rgba(212,166,74,0.08) 1px,transparent 1px); background-size:40px 40px; pointer-events:none; }
+.page-content .hero-banner::after { content:''; position:absolute; inset:0; background:radial-gradient(circle at 50% 60%,rgba(26,92,58,0) 0%,rgba(15,61,37,0.6) 100%); pointer-events:none; }
+.page-content .dna-bg, .page-content .bio-wrap { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+.page-content .dna-bg svg { position:absolute; opacity:0.07; top:0; height:100%; }
+.page-content .dna-bg svg.left { left:-30px; }
+.page-content .dna-bg svg.right { right:-30px; transform:scaleX(-1); }
+.page-content .hero-shapes .hs { position:absolute; border-radius:50%; opacity:0.06; animation:zd-float 9s ease-in-out infinite; pointer-events:none; }
+.page-content .hero-shapes .hs:nth-child(1) { width:320px; height:320px; background:var(--gold); top:-100px; right:4%; }
+.page-content .hero-shapes .hs:nth-child(2) { width:200px; height:200px; background:var(--zd-teal); bottom:-60px; left:3%; animation-delay:2.5s; }
+.page-content .hero-shapes .hs:nth-child(3) { width:140px; height:140px; background:var(--zd-gold-light); top:35%; left:0; animation-delay:5s; }
+.page-content .bio-float { position:absolute; font-size:20px; opacity:0.15; animation:zd-bob 7s ease-in-out infinite; color:var(--gold); }
+.page-content .bio-float:nth-child(1) { top:12%; left:3%; }
+.page-content .bio-float:nth-child(2) { top:65%; left:2%; animation-delay:1.2s; font-size:16px; }
+.page-content .bio-float:nth-child(3) { top:22%; right:3%; animation-delay:2s; }
+.page-content .bio-float:nth-child(4) { top:72%; right:4%; animation-delay:3s; font-size:18px; }
+.page-content .bio-float:nth-child(5) { top:45%; left:5%; animation-delay:1.8s; font-size:14px; }
+.page-content .bio-float:nth-child(6) { top:50%; right:6%; animation-delay:4s; font-size:15px; }
+@keyframes zd-float { 0%,100%{transform:translateY(0) rotate(0deg)} 50%{transform:translateY(-28px) rotate(14deg)} }
+@keyframes zd-bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-20px)} }
+.page-content .hero-inner { position:relative; z-index:3; max-width:860px; margin:0 auto; }
+.page-content .hero-college { font-family:'Playfair Display',serif; font-size:clamp(13px,1.8vw,17px); font-weight:600; color:rgba(255,255,255,0.75); margin-bottom:4px; }
+.page-content .hero-dept { font-size:clamp(11px,1.3vw,13px); color:rgba(255,255,255,0.45); font-weight:700; letter-spacing:1px; margin-bottom:36px; }
+.page-content .zen-wordmark { font-family:'Playfair Display',serif; font-size:clamp(46px,10vw,110px); font-weight:900; line-height:1; letter-spacing:-2px; margin-bottom:6px; color:var(--zd-white); }
+.page-content .zen-tagline { font-family:'Cormorant Garamond',serif; font-size:clamp(13px,1.8vw,17px); font-style:italic; color:rgba(255,255,255,0.65); letter-spacing:2px; margin-bottom:28px; }
+.page-content .launch-strip { display:flex; justify-content:center; flex-wrap:wrap; border:1.5px solid rgba(212,166,74,0.25); border-radius:14px; overflow:hidden; background:rgba(0,0,0,0.25); backdrop-filter:blur(8px); }
+.page-content .ls-item { padding:20px 26px; text-align:center; flex:1 1 120px; border-right:1px solid rgba(212,166,74,0.15); transition:background 0.3s; }
+.page-content .ls-item:last-child { border-right:none; }
+.page-content .ls-item:hover { background:rgba(212,166,74,0.08); }
+.page-content .ls-val { font-family:'Playfair Display',serif; font-size:clamp(14px,2vw,20px); font-weight:700; color:var(--zd-gold-light); line-height:1.2; margin-bottom:5px; }
+.page-content .ls-lbl { font-size:8.5px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:rgba(255,255,255,0.35); }
+
+/* About */
+.page-content .about-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(36px,5vw,64px); align-items:center; margin-top:52px; }
+.page-content .about-text .section-desc { color:#556680; margin-bottom:16px; }
+.page-content .about-text .section-title { font-size:clamp(22px,3vw,34px); }
+.page-content .about-img-frame { background:var(--zd-light); border-radius:20px; border:2px dashed rgba(26,92,58,0.25); overflow:hidden; min-height:200px; display:flex; align-items:center; justify-content:center; }
+.page-content .about-img-frame img.actual-img { width:100%; height:auto; border-radius:18px; display:none; }
+.page-content .about-img-frame img.actual-img.loaded { display:block; }
+.page-content .about-img-caption { margin-top:12px; font-weight:600; color:#778899; text-align:center; font-style:italic; font-family:'Cormorant Garamond',serif; font-size:14px; }
+
+/* Pillars and features */
+.page-content .zd > .pillars-section, .page-content .zd > .transition-section, .page-content .zd > .gallery-section { background:var(--zd-light); }
+.page-content .pillars-grid, .page-content .features-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:22px; margin-top:48px; }
+.page-content .pillar-card, .page-content .feat-card { background:var(--zd-white); border-radius:18px; padding:32px 26px; border:1.5px solid rgba(35,54,93,0.09); position:relative; overflow:hidden; transition:all 0.3s; }
+.page-content .pillar-card::before, .page-content .feat-card::before { content:''; position:absolute; top:0; left:0; right:0; height:4px; background:linear-gradient(90deg,var(--blue),var(--zd-teal),var(--gold)); }
+.page-content .feat-card::before { height:5px; background:linear-gradient(90deg,var(--blue),var(--zd-teal)); }
+.page-content .pillar-card:hover, .page-content .feat-card:hover { transform:translateY(-7px); box-shadow:var(--zd-lift); border-color:rgba(26,92,58,0.25); }
+.page-content .pillar-icon, .page-content .feat-icon { width:56px; height:56px; border-radius:13px; background:linear-gradient(135deg,var(--blue),var(--zd-green)); display:flex; align-items:center; justify-content:center; margin-bottom:20px; font-size:21px; color:var(--gold); box-shadow:var(--zd-glow); }
+.page-content .feat-icon { border-radius:50%; }
+.page-content .pillar-card h3, .page-content .feat-card h3 { font-family:'Playfair Display',serif; font-size:19px; font-weight:700; color:var(--blue); margin-bottom:10px; }
+.page-content .pillar-card p, .page-content .feat-card p { font-size:13px; line-height:1.83; color:#556680; }
+
+/* Launch event */
+.page-content .zd > .launch-section { background:linear-gradient(135deg,var(--zd-blue-dark) 0%,var(--blue) 60%,#2a3f70 100%); }
+.page-content .launch-watermark { position:absolute; right:-40px; top:50%; transform:translateY(-50%); font-family:'Playfair Display',serif; font-size:clamp(160px,22vw,280px); font-weight:900; color:rgba(212,166,74,0.04); line-height:1; pointer-events:none; user-select:none; }
+.page-content .launch-inner { position:relative; }
+.page-content .launch-inner .section-eyebrow { color:var(--gold); }
+.page-content .launch-inner .section-title { color:var(--zd-white); }
+.page-content .launch-inner .section-desc { color:rgba(255,255,255,0.65); max-width:660px; margin:0 auto; }
+.page-content .event-details-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr)); gap:18px; margin-top:48px; }
+.page-content .evd-card { background:rgba(255,255,255,0.07); border:1px solid rgba(212,166,74,0.22); border-radius:16px; padding:26px 20px; text-align:center; transition:all 0.3s; }
+.page-content .evd-card:hover { background:rgba(212,166,74,0.1); border-color:rgba(212,166,74,0.45); transform:translateY(-4px); }
+.page-content .evd-icon { font-size:28px; color:var(--gold); margin-bottom:12px; }
+.page-content .evd-label { font-size:9px; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:rgba(255,255,255,0.4); margin-bottom:8px; }
+.page-content .evd-val { font-family:'Playfair Display',serif; font-size:clamp(14px,1.8vw,18px); font-weight:700; color:var(--zd-white); line-height:1.3; }
+.page-content .evd-sub { font-size:11px; color:rgba(255,255,255,0.45); margin-top:5px; font-style:italic; }
+.page-content .launch-img-wrap { margin-top:48px; background:rgba(255,255,255,0.07); border:1.5px dashed rgba(212,166,74,0.3); border-radius:20px; overflow:hidden; aspect-ratio:16/7; min-height:180px; max-height:420px; position:relative; transition:all 0.3s; }
+.page-content .launch-img-wrap:hover { border-color:rgba(212,166,74,0.6); background:rgba(212,166,74,0.05); }
+.page-content .launch-img-wrap img.actual-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; border-radius:18px; display:none; }
+.page-content .launch-img-wrap img.actual-img.loaded { display:block; }
+
+/* Team */
+.page-content .launcher-card { background:linear-gradient(135deg,#f8f9ff,#fffdf5); border-radius:24px; overflow:hidden; border:1.5px solid rgba(212,166,74,0.25); box-shadow:var(--zd-lift); margin-bottom:52px; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+.page-content .lnc-visual { background:linear-gradient(135deg,var(--zd-blue-dark),var(--blue)); padding:clamp(32px,5vw,60px) clamp(20px,3vw,40px); display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; position:relative; overflow:hidden; }
+.page-content .lnc-visual::before { content:''; position:absolute; inset:0; background-image:radial-gradient(circle,rgba(212,166,74,0.07) 1px,transparent 1px); background-size:30px 30px; }
+.page-content .lnc-visual > div { position:relative; z-index:1; }
+.page-content .lnc-crown { background:var(--gold); color:var(--zd-blue-dark); font-size:9px; font-weight:800; letter-spacing:2px; padding:5px 14px; border-radius:100px; margin-bottom:20px; }
+.page-content .lnc-avatar { width:120px; height:120px; border-radius:50%; margin:0 auto 18px; border:4px solid var(--gold); overflow:hidden; background:rgba(212,166,74,0.15); display:flex; align-items:center; justify-content:center; }
+.page-content .lnc-avatar img { width:100%; height:100%; object-fit:cover; object-position:top; }
+.page-content .lnc-initials { font-family:'Playfair Display',serif; font-size:38px; font-weight:900; color:var(--gold); }
+.page-content .lnc-name { font-family:'Playfair Display',serif; font-size:clamp(17px,2.2vw,22px); font-weight:700; color:var(--zd-white); margin-bottom:5px; }
+.page-content .lnc-role { font-size:10px; color:var(--zd-gold-light); font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:4px; }
+.page-content .lnc-org { font-size:11.5px; color:rgba(255,255,255,0.5); font-style:italic; }
+.page-content .lnc-content { padding:clamp(24px,4vw,50px) clamp(20px,3vw,40px); display:flex; flex-direction:column; justify-content:center; }
+.page-content .role-tag { display:inline-flex; align-items:center; gap:7px; background:rgba(35,54,93,0.07); border-radius:8px; padding:6px 14px; font-size:10px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:18px; width:fit-content; }
+.page-content .lnc-content h2 { font-family:'Playfair Display',serif; font-size:clamp(20px,2.8vw,30px); font-weight:700; color:var(--blue); margin-bottom:14px; }
+.page-content .lnc-content p { color:#556680; line-height:1.8; font-family:'Cormorant Garamond',serif; font-size:16.5px; }
+.page-content .team-category-label { font-size:10px; font-weight:800; letter-spacing:3px; text-transform:uppercase; margin:48px 0 24px; display:flex; align-items:center; gap:14px; }
+.page-content .team-category-label::after { content:''; flex:1; height:1px; background:linear-gradient(to right,rgba(26,92,58,0.2),transparent); }
+.page-content .team-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:24px; }
+.page-content .team-card { width:100%; max-width:360px; margin:0 auto; background:var(--zd-white); border-radius:22px; overflow:hidden; border:1.5px solid rgba(35,54,93,0.08); box-shadow:var(--zd-soft); transition:all 0.35s; display:flex; flex-direction:column; }
+.page-content .team-card:hover { transform:translateY(-8px); box-shadow:var(--zd-lift); }
+.page-content .tc-top { padding:40px 22px 26px; text-align:center; position:relative; }
+.page-content .tc-top::after { content:''; position:absolute; bottom:-1px; left:0; right:0; height:22px; background:var(--zd-white); clip-path:ellipse(55% 100% at 50% 100%); }
+.page-content .team-card.advisor .tc-top { background:linear-gradient(135deg,var(--blue),#1e7a4a); }
+.page-content .team-card.creator .tc-top { background:linear-gradient(135deg,#1a3a5c,#23365D); }
+.page-content .team-card.tech .tc-top { background:linear-gradient(135deg,var(--zd-teal),#0f8a90); }
+.page-content .team-card.review .tc-top { background:linear-gradient(135deg,var(--zd-maroon-dark),var(--maroon)); }
+.page-content .tc-role-badge { position:absolute; top:12px; right:12px; background:rgba(212,166,74,0.2); border:1px solid rgba(212,166,74,0.4); border-radius:100px; padding:3px 10px; font-size:8px; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--zd-gold-light); }
+.page-content .tc-avatar { width:88px; height:88px; border-radius:50%; margin:0 auto 14px; border:3px solid var(--gold); overflow:hidden; background:rgba(212,166,74,0.15); display:flex; align-items:center; justify-content:center; position:relative; }
+.page-content .tc-avatar img { width:100%; height:100%; object-fit:cover; object-position:top; }
+.page-content .av-placeholder { position:absolute; inset:0; flex-direction:column; align-items:center; justify-content:center; gap:2px; color:rgba(212,166,74,0.5); }
+.page-content .av-placeholder i { font-size:26px; }
+.page-content .av-placeholder span { font-size:7px; font-weight:700; text-transform:uppercase; }
+.page-content .tc-name { font-family:'Playfair Display',serif; font-size:17px; font-weight:700; color:var(--zd-white); margin-bottom:3px; line-height:1.2; }
+.page-content .tc-desig { font-size:9.5px; color:var(--zd-gold-light); font-weight:700; letter-spacing:1.5px; text-transform:uppercase; }
+.page-content .tc-id { font-size:10.5px; color:rgba(255,255,255,0.45); margin-top:3px; }
+.page-content .tc-body { padding:26px 20px 22px; flex-grow:1; display:flex; flex-direction:column; }
+.page-content .tc-body p { font-size:13px; line-height:1.78; color:#556680; margin-bottom:12px; }
+.page-content .tc-badges { display:flex; flex-wrap:wrap; gap:5px; margin-bottom:14px; }
+.page-content .tc-badge { padding:3px 9px; border-radius:100px; font-size:9px; font-weight:700; background:rgba(35,54,93,0.07); color:var(--blue); }
+.page-content .tc-links { display:flex; gap:8px; flex-wrap:wrap; margin-top:auto; }
+.page-content .tc-link { display:inline-flex; align-items:center; gap:5px; padding:7px 13px; border-radius:8px; font-size:10.5px; font-weight:700; text-decoration:none; transition:all 0.25s; }
+.page-content .tc-link.primary { background:var(--blue); color:var(--zd-white); }
+.page-content .tc-link.primary:hover { background:#0f3d25; transform:translateY(-1px); }
+.page-content .tc-link.secondary { background:rgba(35,54,93,0.07); color:var(--blue); }
+.page-content .tc-link.secondary:hover { background:var(--blue); color:var(--zd-white); }
+.page-content .tc-link.gold { background:rgba(212,166,74,0.12); color:var(--zd-gold-dim); }
+.page-content .tc-link.gold:hover { background:var(--zd-gold-dim); color:var(--zd-white); }
+
+/* Transition */
+.page-content .transition-card { background:var(--zd-white); border-radius:24px; padding:clamp(24px,5vw,56px); border:1.5px solid rgba(26,92,58,0.15); box-shadow:var(--zd-soft); position:relative; overflow:hidden; margin-top:44px; }
+.page-content .transition-card::before { content:''; position:absolute; top:0; left:0; right:0; height:5px; background:linear-gradient(90deg,var(--blue),var(--gold),var(--zd-teal),var(--blue)); }
+.page-content .tc-layout { display:grid; grid-template-columns:auto minmax(0,1fr); gap:40px; align-items:center; }
+.page-content .from-to { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.page-content .from-badge { background:rgba(26,92,58,0.1); border:1px solid rgba(26,92,58,0.2); border-radius:10px; padding:8px 16px; font-family:'Playfair Display',serif; font-size:17px; font-weight:700; }
+.page-content .to-arrow { font-size:20px; color:var(--gold); }
+.page-content .to-badge { background:linear-gradient(135deg,var(--blue),#2d4a7a); border-radius:10px; padding:8px 16px; font-family:'Playfair Display',serif; font-size:14px; font-weight:700; color:var(--zd-white); text-align:center; line-height:1.3; }
+.page-content .tc-text h2 { font-family:'Playfair Display',serif; font-size:clamp(20px,2.8vw,30px); font-weight:700; color:var(--blue); margin-bottom:14px; }
+.page-content .tc-text p { color:#556680; line-height:1.8; font-family:'Cormorant Garamond',serif; font-size:16px; margin-bottom:12px; }
+
+/* Gallery */
+.page-content .gallery-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px; margin-top:48px; }
+.page-content .gallery-item { border-radius:16px; overflow:hidden; min-height:220px; background:var(--zd-white); border:2px dashed rgba(35,54,93,0.15); display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.page-content .gallery-item.wide { grid-column:span 2; }
+.page-content .gallery-item img.actual-img { width:100%; height:auto; display:none; border-radius:14px; }
+.page-content .gallery-item img.actual-img.loaded { display:block; }
+.page-content .gallery-caption { margin-top:18px; font-size:13px; color:#889aaa; text-align:center; font-style:italic; font-family:'Cormorant Garamond',serif; }
+
+/* Contact */
+.page-content .contact-inner { max-width:860px; margin:0 auto; }
+.page-content .ci-card { background:var(--zd-light); border-radius:20px; border:1.5px solid rgba(26,92,58,0.12); box-shadow:var(--zd-soft); padding:clamp(20px,4vw,40px); margin:48px 0 24px; }
+.page-content .ci-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px 40px; }
+.page-content .ci-item { display:flex; align-items:flex-start; gap:14px; min-width:0; }
+.page-content .ci-icon { width:44px; height:44px; border-radius:11px; flex-shrink:0; background:var(--blue); display:flex; align-items:center; justify-content:center; font-size:16px; color:var(--gold); }
+.page-content .ci-text { min-width:0; }
+.page-content .ci-item h4 { font-size:9.5px; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:var(--blue); margin-bottom:5px; }
+.page-content .ci-item p, .page-content .ci-item a { font-size:13px; color:#445566; text-decoration:none; line-height:1.7; display:block; word-break:break-word; }
+.page-content .ci-item a:hover { color:var(--blue); }
+.page-content .map-embed { border-radius:14px; overflow:hidden; border:1.5px solid rgba(26,92,58,0.15); box-shadow:var(--zd-soft); }
+.page-content .map-embed iframe { width:100%; height:280px; border:none; display:block; }
+
+@media (max-width:1024px) {
+  .page-content .about-grid, .page-content .launcher-card, .page-content .tc-layout { grid-template-columns:minmax(0,1fr); }
+  .page-content .gallery-grid { grid-template-columns:1fr 1fr; }
+}
+@media (max-width:768px) {
+  .page-content .gallery-grid { grid-template-columns:minmax(0,1fr); }
+  .page-content .gallery-item.wide { grid-column:span 1; }
+}
+@media (max-width:600px) {
+  .page-content .ci-grid { grid-template-columns:minmax(0,1fr); gap:18px; }
+  .page-content .tc-icon-block { display:none; }
+}
+@media (max-width:480px) {
+  .page-content .launch-strip { flex-direction:column; }
+  .page-content .ls-item { flex:none; border-right:none; border-bottom:1px solid rgba(212,166,74,0.15); }
+  .page-content .ls-item:last-child { border-bottom:none; }
+}
+</style>
 </head>
 <body>
 <site-header></site-header>
 
 <main class="page-content">
-<div class="container">
-  <h1 class="page-title">Media and Digital Innovation Team</h1>
-  <div class="card">
-    <!-- PASTE THIS PAGE'S CONTENT HERE -->
-    <p>Content coming soon.</p>
+  <div class="container">
+    <h1 class="page-title">About ZEN-DNA</h1>
+    <div class="zd">
+
+<div class="public-note">
+  <div class="pn-icon"><i class="fas fa-info"></i></div>
+  <div class="pn-text">
+    <div class="pn-label"><i class="fas fa-bullhorn" style="margin-right:5px;"></i>Public Note</div>
+    <p class="pn-msg">Originally launched as <em>ZEN - DNA</em> (Zoology E-Learning Network – Departmental Nurturing Academics), this platform is now integrated as the <em>Official Website</em> for the Department of Advanced Zoology &amp; Biotechnology.</p>
   </div>
+  <span class="pn-badge"><i class="fas fa-check-circle" style="margin-right:5px;"></i>Now Official Dept. Website</span>
 </div>
+
+<section class="hero-banner">
+  <div class="hero-shapes"><div class="hs"></div><div class="hs"></div><div class="hs"></div></div>
+  <div class="bio-wrap">
+    <div class="bio-float"><i class="fas fa-dna"></i></div>
+    <div class="bio-float"><i class="fas fa-frog"></i></div>
+    <div class="bio-float"><i class="fas fa-microscope"></i></div>
+    <div class="bio-float"><i class="fas fa-leaf"></i></div>
+    <div class="bio-float"><i class="fas fa-bug"></i></div>
+    <div class="bio-float"><i class="fas fa-flask"></i></div>
+  </div>
+  <div class="dna-bg">
+    <svg class="left" viewBox="0 0 80 600" xmlns="http://www.w3.org/2000/svg" fill="none">
+      <g stroke="#D4A64A" stroke-width="1.5" stroke-dasharray="4 4">
+        <path d="M20 0 Q60 50 20 100 Q-20 150 20 200 Q60 250 20 300 Q-20 350 20 400 Q60 450 20 500 Q-20 550 20 600"/>
+        <path d="M60 0 Q20 50 60 100 Q100 150 60 200 Q20 250 60 300 Q100 350 60 400 Q20 450 60 500 Q100 550 60 600"/>
+      </g>
+      <path stroke="#D4A64A" stroke-width="1" opacity="0.5" d="M20 25H60M20 75H60M20 125H60M20 175H60M20 225H60M20 275H60M20 325H60M20 375H60M20 425H60M20 475H60M20 525H60M20 575H60"/>
+    </svg>
+    <svg class="right" viewBox="0 0 80 600" xmlns="http://www.w3.org/2000/svg" fill="none">
+      <g stroke="#D4A64A" stroke-width="1.5" stroke-dasharray="4 4">
+        <path d="M20 0 Q60 50 20 100 Q-20 150 20 200 Q60 250 20 300 Q-20 350 20 400 Q60 450 20 500 Q-20 550 20 600"/>
+        <path d="M60 0 Q20 50 60 100 Q100 150 60 200 Q20 250 60 300 Q100 350 60 400 Q20 450 60 500 Q100 550 60 600"/>
+      </g>
+      <path stroke="#D4A64A" stroke-width="1" opacity="0.5" d="M20 25H60M20 75H60M20 125H60M20 175H60M20 225H60M20 275H60M20 325H60M20 375H60M20 425H60M20 475H60M20 525H60M20 575H60"/>
+    </svg>
+  </div>
+  <div class="hero-inner">
+    <div class="hero-college">Loyola College (Autonomous), Chennai – 34</div>
+    <div class="hero-dept">PG &amp; Research Dept. of Advanced Zoology &amp; Biotechnology</div>
+    <div class="zen-wordmark">ZEN-DNA</div>
+    <div class="zen-tagline">Zoology E-Learning Network , Departmental Nurturing Academics</div>
+    <div class="launch-strip">
+      <div class="ls-item"><div class="ls-val">12.12.2025</div><div class="ls-lbl"><i class="fas fa-calendar-check" style="margin-right:3px;"></i>Launch Date</div></div>
+      <div class="ls-item"><div class="ls-val">JF02</div><div class="ls-lbl"><i class="fas fa-door-open" style="margin-right:3px;"></i>Zoology Smart Room</div></div>
+      <div class="ls-item"><div class="ls-val">ZEN - DNA</div><div class="ls-lbl"><i class="fas fa-dna" style="margin-right:3px;"></i>Original Platform Name</div></div>
+      <div class="ls-item"><div class="ls-val">Dept. Website</div><div class="ls-lbl"><i class="fas fa-globe" style="margin-right:3px;"></i>Current Integration</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="about-section" id="about">
+  <div class="center reveal">
+    <div class="section-eyebrow"><i class="fas fa-info-circle"></i> About This Platform</div>
+    <h2 class="section-title">What is <em>ZEN - DNA</em>?</h2>
+    <p class="section-desc intro">Born from student initiative and departmental vision, ZEN - DNA was designed as a one-stop digital home for the life science community at Loyola — and has since grown into the department's official online presence.</p>
+  </div>
+  <div class="about-grid">
+    <div class="about-text reveal-left">
+      <div class="section-eyebrow" style="margin-bottom:12px;"><i class="fas fa-history"></i> The Story</div>
+      <h3 class="section-title">From <em>E-Learning Platform</em> to Departmental Home</h3>
+      <p class="section-desc">ZEN - DNA — Zoology E-Learning Network: Departmental Nurturing Academics — was conceived as a digital learning ecosystem for students of the PG &amp; Research Department of Advanced Zoology and Biotechnology at Loyola College, Chennai.</p>
+      <p class="section-desc">The platform was envisioned to bridge classroom learning with digital resources — offering study materials, research insights, departmental news, faculty profiles and academic guidance in one cohesive online environment rooted in the Jesuit tradition of holistic education.</p>
+      <p class="section-desc">What began as an innovative student-led e-learning initiative has now been elevated and integrated as the <strong style="color:var(--blue);">Official Website of the Department</strong> — a testament to the quality and vision of its creators.</p>
+    </div>
+    <div class="about-img-block reveal-right">
+      <div class="about-img-frame"><img class="actual-img" src="https://lh3.googleusercontent.com/d/14N6LOBCvxlfuLDlF1mumlzGJAQrKAW3B" alt="ZEN-DNA Launch Ceremony" onerror="this.style.display='none'"></div>
+      <div class="about-img-caption">ZEN - DNA Launch Event — 12 December 2025 · JF02, Zoology Smart Room</div>
+    </div>
+  </div>
+</section>
+
+<section class="pillars-section">
+  <div class="center reveal">
+    <div class="section-eyebrow"><i class="fas fa-layer-group"></i> Our Purpose</div>
+    <h2 class="section-title">The Four <em>Pillars</em> of ZEN - DNA</h2>
+    <p class="section-desc intro">Every feature and page of this platform is built around four core commitments that define our department's digital identity.</p>
+  </div>
+  <div class="pillars-grid">
+    <div class="pillar-card reveal"><div class="pillar-icon"><i class="fas fa-laptop"></i></div><h3>E-Learning</h3><p>Providing accessible digital resources — study materials, lecture notes, video references and research links — to support UG, PG and Ph.D. students in their academic journey at any time, from anywhere.</p></div>
+    <div class="pillar-card reveal"><div class="pillar-icon"><i class="fas fa-users"></i></div><h3>Nurturing Community</h3><p>Building a connected community of students, faculty, researchers and alumni — fostering collaboration, mentorship and a shared passion for life sciences rooted in the Jesuit value of cura personalis.</p></div>
+    <div class="pillar-card reveal"><div class="pillar-icon"><i class="fas fa-flask"></i></div><h3>Academic Showcase</h3><p>Presenting the department's full academic profile — programmes, faculty expertise, research outputs, publications, achievements and facilities — to prospective students, collaborators and the public.</p></div>
+    <div class="pillar-card reveal"><div class="pillar-icon"><i class="fas fa-star"></i></div><h3>Excellence &amp; Magis</h3><p>Embodying the Jesuit call to Magis — always doing more — by using technology to extend the department's reach, visibility and impact beyond the classroom and into the digital world.</p></div>
+  </div>
+</section>
+
+<section class="launch-section" id="launch">
+  <div class="launch-watermark">12·12</div>
+  <div class="launch-inner">
+    <div class="center reveal">
+      <div class="section-eyebrow"><i class="fas fa-calendar-alt"></i> The Launch Event</div>
+      <h2 class="section-title">A Historic <em>Milestone</em></h2>
+      <p class="section-desc">On 12 December 2025, ZEN - DNA was formally inaugurated in the Zoology Smart Room (JF02) — a proud day for the department, the students who built it, and the Loyola community.</p>
+    </div>
+    <div class="event-details-grid">
+      <div class="evd-card reveal"><div class="evd-icon"><i class="fas fa-calendar-check"></i></div><div class="evd-label">Launch Date</div><div class="evd-val">12 · 12 · 2025</div><div class="evd-sub">December 12, 2025</div></div>
+      <div class="evd-card reveal"><div class="evd-icon"><i class="fas fa-map-marker-alt"></i></div><div class="evd-label">Venue</div><div class="evd-val">JF02</div><div class="evd-sub">Zoology Smart Room, Loyola College</div></div>
+      <div class="evd-card reveal"><div class="evd-icon"><i class="fas fa-university"></i></div><div class="evd-label">Launched By</div><div class="evd-val">Rev. Dr. D. Thomas Alexander, SJ</div><div class="evd-sub">Secretary &amp; Correspondent, Loyola College</div></div>
+      <div class="evd-card reveal"><div class="evd-icon"><i class="fas fa-chalkboard-teacher"></i></div><div class="evd-label">Academic Guidance</div><div class="evd-val">Dr. V. Pushpa Rani</div><div class="evd-sub">Head of Dept., Advanced Zoology &amp; Biotechnology</div></div>
+      <div class="evd-card reveal"><div class="evd-icon"><i class="fas fa-code"></i></div><div class="evd-label">Creator &amp; Architect</div><div class="evd-val">Mr. Mounish D</div><div class="evd-sub">25-UAZ-016 · Student</div></div>
+      <div class="evd-card reveal"><div class="evd-icon"><i class="fas fa-tools"></i></div><div class="evd-label">Technical Lead</div><div class="evd-val">Mr. Jackwin S</div><div class="evd-sub">25-UAZ-014 · Student</div></div>
+    </div>
+    <div class="launch-img-wrap reveal"><img class="actual-img" src="https://lh3.googleusercontent.com/d/1EJac-av2OUkdaiKCncJqh-k9B8rmg6_m" alt="Launch Event Wide Photo" onerror="this.style.display='none'"></div>
+  </div>
+</section>
+
+<section class="team-section" id="team">
+  <div class="center reveal">
+    <div class="section-eyebrow"><i class="fas fa-users"></i> The People Behind ZEN - DNA</div>
+    <h2 class="section-title">Our <em>Team</em></h2>
+    <p class="section-desc intro">This platform was built through faith, vision, and student initiative — guided by distinguished faculty and brought to life by passionate young scientists.</p>
+  </div>
+
+  <div class="team-category-label reveal"><i class="fas fa-star" style="color:var(--gold);"></i> Launched By</div>
+  <div class="launcher-card reveal">
+    <div class="lnc-visual">
+      <div class="lnc-crown"><i class="fas fa-star" style="margin-right:4px;font-size:8px;"></i>Inaugurated By</div>
+      <div class="lnc-avatar"><img src="https://lh3.googleusercontent.com/d/12--dnP2bkubF5IfuHnALMJrIsvme9klM" alt="Rev. Dr. D. Thomas Alexander SJ" onerror="this.style.display='none';this.parentNode.innerHTML='<span class=\'lnc-initials\'>TA</span>'"></div>
+      <div class="lnc-name">Rev. Dr. D. Thomas Alexander, SJ</div>
+      <div class="lnc-role">Secretary &amp; Correspondent</div>
+      <div class="lnc-org">Loyola College (Autonomous), Chennai – 34</div>
+    </div>
+    <div class="lnc-content">
+      <div class="role-tag"><i class="fas fa-ribbon" style="margin-right:6px;color:var(--zd-gold-dim);"></i>Formal Launch &amp; Inauguration</div>
+      <h2>The Visionary Who <em>Lit the Lamp</em></h2>
+      <p>Rev. Dr. D. Thomas Alexander SJ, the Secretary and Correspondent of Loyola College (Autonomous), Chennai, formally inaugurated ZEN - DNA on 12 December 2025 in the Zoology Smart Room (JF02). A distinguished Jesuit administrator and educator, his blessing and support elevated this student initiative into an officially recognised departmental platform, embodying the Jesuit spirit of encouraging bold, purposeful innovation.</p>
+    </div>
+  </div>
+
+  <div class="team-category-label reveal"><i class="fas fa-chalkboard-teacher"></i> Academic Guidance</div>
+  <div class="team-grid" style="grid-template-columns:1fr;">
+    <div class="team-card advisor reveal" style="max-width:420px;">
+      <div class="tc-top">
+        <div class="tc-role-badge">Academic Guide</div>
+        <div class="tc-avatar">
+          <img src="https://lh3.googleusercontent.com/d/1_DZ9RULfQgKZV8vQOMcIPWnskFEO8G1F" alt="Dr. V. Pushpa Rani" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="av-placeholder" style="display:none;"><i class="fas fa-user-circle"></i><span>Photo Here</span></div>
+        </div>
+        <div class="tc-name">Dr. V. Pushpa Rani</div>
+        <div class="tc-desig">Head of the Department</div>
+        <div class="tc-id">Dept. of Advanced Zoology &amp; Biotechnology · Loyola College</div>
+      </div>
+      <div class="tc-body">
+        <p>Dr. V. Pushpa Rani, Head of the Department of Advanced Zoology and Biotechnology, provided the academic vision, mentorship and institutional support that made ZEN - DNA possible. Her guidance shaped the platform's content, purpose and academic integrity — ensuring it truly serves as a resource worthy of the department's century-old legacy.</p>
+        <div class="tc-links">
+          <a href="mailto:pushparani@loyolcollege.edu" class="tc-link primary"><i class="fas fa-envelope" style="margin-right:5px;"></i>Contact</a>
+          <a href="https://loyolacollege.irins.org/profile/273332" class="tc-link gold"><i class="fas fa-graduation-cap" style="margin-right:5px;"></i>Faculty Profile</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="team-category-label reveal"><i class="fas fa-laptop-code"></i> Student Creators</div>
+  <div class="team-grid">
+    <div class="team-card creator reveal">
+      <div class="tc-top">
+        <div class="tc-role-badge">Creator &amp; Architect</div>
+        <div class="tc-avatar">
+          <img src="https://lh3.googleusercontent.com/d/1n43Ne3m3JGDymDtjAr8UYSlCNvANstTv" alt="Mounish D" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="av-placeholder" style="display:none;"><i class="fas fa-user-circle"></i><span>Photo Here</span></div>
+        </div>
+        <div class="tc-name">Mr. Mounish D</div>
+        <div class="tc-desig">Creator &amp; Architect · ZEN - DNA</div>
+        <div class="tc-id">25-UAZ-016 <br> B.Sc. Advanced Zoology &amp; Biotechnology</div>
+      </div>
+      <div class="tc-body">
+        <p>The visionary mind behind ZEN - DNA, Mounish conceptualised, designed and architected the entire platform — from its information structure to its visual identity and content framework. A student of the 2025 batch, he demonstrated extraordinary initiative by transforming a departmental need into a living digital product, now officially recognised as the department's website.</p>
+        <div class="tc-badges"><span class="tc-badge">2025 Batch</span></div>
+        <div class="tc-links">
+          <a href="mailto:25uaz016@loyolacolleg.edu" class="tc-link secondary"><i class="fas fa-envelope" style="margin-right:5px;"></i>Email</a>
+          <a href="https://www.linkedin.com/in/mounishd2127" class="tc-link gold"><i class="fab fa-linkedin" style="margin-right:5px;"></i>LinkedIn</a>
+        </div>
+      </div>
+    </div>
+    <div class="team-card tech reveal">
+      <div class="tc-top">
+        <div class="tc-role-badge">Technical Lead</div>
+        <div class="tc-avatar">
+          <img src="https://lh3.googleusercontent.com/d/1kAlcEXZB8HAQgXVUbaeMwNGbBV6aXpDZ" alt="Jackwin S" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="av-placeholder" style="display:none;"><i class="fas fa-user-circle"></i><span>Photo Here</span></div>
+        </div>
+        <div class="tc-name">Mr. Jackwin S</div>
+        <div class="tc-desig">Technical Lead · ZEN - DNA</div>
+        <div class="tc-id">25-UAZ-014 <br> B.Sc. Advanced Zoology &amp; Biotechnology</div>
+      </div>
+      <div class="tc-body">
+        <p>Jackwin served as the technical backbone of the ZEN - DNA platform — handling the development, deployment and technical infrastructure that brought Mounish's vision to life. His expertise in web technologies ensured the platform is robust, responsive and accessible across devices, making it a truly modern departmental website.</p>
+        <div class="tc-badges"><span class="tc-badge">2025 Batch</span></div>
+        <div class="tc-links"><a href="mailto:25uaz014@loyolacollege.edu" class="tc-link secondary"><i class="fas fa-envelope" style="margin-right:5px;"></i>Email</a></div>
+      </div>
+    </div>
+    <div class="team-card review reveal">
+      <div class="tc-top">
+        <div class="tc-role-badge">Review &amp; QC</div>
+        <div class="tc-avatar">
+          <img src="https://lh3.googleusercontent.com/d/1aTktyecg7LgRU9qaCpiKE8zrKbFZpa38" alt="Bhawanthi Shrinithi R" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+          <div class="av-placeholder" style="display:none;"><i class="fas fa-user-circle"></i><span>Photo Here</span></div>
+        </div>
+        <div class="tc-name">Ms. Bhawanthi Shrinithi R</div>
+        <div class="tc-desig">Review &amp; Quality Check</div>
+        <div class="tc-id">25-UAZ-027 <br> B.Sc. Advanced Zoology &amp; Biotechnology</div>
+      </div>
+      <div class="tc-body">
+        <p>Bhawanthi Shrinithi led the review and quality check process for ZEN - DNA — meticulously evaluating content accuracy, academic integrity, design consistency and user experience. Her careful attention to detail ensured the platform meets the high standards expected of Loyola College and the Department of Advanced Zoology &amp; Biotechnology.</p>
+        <div class="tc-badges"><span class="tc-badge">2025 Batch</span></div>
+        <div class="tc-links"><a href="mailto:25uaz027@loyolacollege.edu" class="tc-link secondary"><i class="fas fa-envelope" style="margin-right:5px;"></i>Email</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="transition-section" id="transition">
+  <div class="center reveal">
+    <div class="section-eyebrow"><i class="fas fa-exchange-alt"></i> Evolution of the Platform</div>
+    <h2 class="section-title">From Initiative <em>to Institution</em></h2>
+  </div>
+  <div class="transition-card reveal">
+    <div class="tc-layout">
+      <div class="tc-icon-block">
+        <div class="from-to">
+          <div class="from-badge"><i class="fas fa-dna" style="margin-right:7px;"></i>ZEN - DNA</div>
+          <div class="to-arrow"><i class="fas fa-arrow-down"></i></div>
+          <div class="to-badge"><i class="fas fa-globe" style="margin-right:6px;"></i>Official<br>Dept. Website</div>
+        </div>
+      </div>
+      <div class="tc-text">
+        <h2>A Student Dream, Now <em>Officially Recognised</em></h2>
+        <p>What began as ZEN - DNA — Zoology E-Learning Network: Departmental Nurturing Academics — a student-led digital initiative to serve the academic community of the PG &amp; Research Department of Advanced Zoology and Biotechnology, has evolved into something far greater.</p>
+        <p>Following its successful launch on 12 December 2025, inaugurated by Rev. Dr. D. Thomas Alexander SJ himself, the platform demonstrated such quality, vision and utility that it has now been formally integrated as the <strong style="color:var(--blue);">Official Website of the Department</strong>.</p>
+        <p>This transition is a remarkable achievement — a testament to the creators' dedication, the guidance of Dr. V. Pushpa Rani, and the Loyola College tradition of empowering students to lead with courage, creativity and competence.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features-section">
+  <div class="center reveal">
+    <div class="section-eyebrow"><i class="fas fa-star"></i> Platform Features</div>
+    <h2 class="section-title">What This <em>Website Offers</em></h2>
+    <p class="section-desc intro">A comprehensive digital gateway to everything the department has to offer — for students, researchers, faculty and visitors.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feat-card reveal"><div class="feat-icon"><i class="fas fa-book-open"></i></div><h3>Academic Resources</h3><p>Study materials, syllabi, question banks, lecture notes and reference links for all UG, PG and Ph.D. programmes offered by the department.</p></div>
+    <div class="feat-card reveal"><div class="feat-icon"><i class="fas fa-users"></i></div><h3>Faculty Profiles</h3><p>Detailed profiles of every faculty member — their qualifications, specialisations, publications, funded projects and contact information.</p></div>
+    <div class="feat-card reveal"><div class="feat-icon"><i class="fas fa-flask"></i></div><h3>Research Showcase</h3><p>Highlighting the department's active research areas, publications, Ph.D. scholars, funded projects and national/international collaborations.</p></div>
+    <div class="feat-card reveal"><div class="feat-icon"><i class="fas fa-calendar-alt"></i></div><h3>Events &amp; News</h3><p>Up-to-date information on departmental seminars, workshops, field trips, symposia and other academic events and announcements.</p></div>
+    <div class="feat-card reveal"><div class="feat-icon"><i class="fas fa-graduation-cap"></i></div><h3>Admissions Info</h3><p>Programme details, eligibility criteria, fee structure and admission procedures for prospective students joining the department.</p></div>
+    <div class="feat-card reveal"><div class="feat-icon"><i class="fas fa-trophy"></i></div><h3>Achievements &amp; Rankings</h3><p>A showcase of the department's accolades — NAAC, DBT Star College, UGC SAP, national rankings and individual faculty recognitions.</p></div>
+  </div>
+</section>
+
+<section class="gallery-section" id="gallery">
+  <div class="center reveal">
+    <div class="section-eyebrow"><i class="fas fa-images"></i> Photo Gallery</div>
+    <h2 class="section-title">Launch <em>Moments</em></h2>
+    <p class="section-desc intro">Memories from the ZEN - DNA launch event — a historic moment for the department and its student community.</p>
+  </div>
+  <div class="gallery-grid">
+    <div class="gallery-item wide reveal"><img class="actual-img" src="https://lh3.googleusercontent.com/d/16XlQCeYs_RI8I6Ajga4oi1C5UR-ZwqrD" alt="Launch Event" onerror="this.style.display='none'"></div>
+  </div>
+  <p class="gallery-caption">ZEN - DNA Launch Event — 12 December 2025 · JF02, Zoology Smart Room, Loyola College, Chennai</p>
+</section>
+
+<section class="contact-section" id="contact">
+  <div class="contact-inner">
+    <div class="center reveal">
+      <div class="section-eyebrow"><i class="fas fa-envelope"></i> Get In Touch</div>
+      <h2 class="section-title">Contact the <em>Department</em></h2>
+      <p class="section-desc intro">Reach out to the Department of Advanced Zoology &amp; Biotechnology or the ZEN - DNA team for enquiries, admissions or collaborations.</p>
+    </div>
+    <div class="ci-card reveal">
+      <div class="ci-grid">
+        <div class="ci-item"><div class="ci-icon"><i class="fas fa-map-marker-alt"></i></div><div class="ci-text"><h4>Address</h4><p>Dept. of Advanced Zoology &amp; Biotechnology<br>Loyola College (Autonomous)<br>Sterling Road, Nungambakkam<br>Chennai – 600 034, Tamil Nadu</p></div></div>
+        <div class="ci-item"><div class="ci-icon"><i class="fas fa-phone"></i></div><div class="ci-text"><h4>Phone</h4><a href="tel:+914428178200">+91 - 44 - 28178200</a><p>Extn. 331 (Dept. Office)</p></div></div>
+        <div class="ci-item"><div class="ci-icon"><i class="fas fa-envelope"></i></div><div class="ci-text"><h4>Email</h4><a href="mailto:zoology@loyolacollege.edu">hodzoology@loyolacollege.edu</a></div></div>
+        <div class="ci-item"><div class="ci-icon"><i class="fas fa-globe"></i></div><div class="ci-text"><h4>Website</h4><a href="https://www.loyolacollege.edu" target="_blank" rel="noopener">www.loyolacollege.edu</a><a href="mailto:zendna@loyolacollege.edu">loyolcollegezoology@gmail.com</a></div></div>
+      </div>
+    </div>
+    <div class="map-embed reveal">
+      <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3886.6025642646394!2d80.2312674757342!3d13.061033213000632!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a52668542b9ca6b%3A0xfe3d86401c60ec27!2sLoyola%20College!5e0!3m2!1sen!2sin!4v1715331000000!5m2!1sen!2sin" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Loyola College Location"></iframe>
+    </div>
+  </div>
+</section>
+
+    </div>
+  </div>
 </main>
 
 <site-footer></site-footer>
+<script>
+(function () {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => { if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 80); });
+  }, { threshold: 0.06, rootMargin: '0px 0px -20px 0px' });
+  document.querySelectorAll('.page-content .reveal, .page-content .reveal-left, .page-content .reveal-right').forEach(el => observer.observe(el));
+
+  /* Show each photo once it has loaded */
+  document.querySelectorAll('.page-content img.actual-img').forEach(img => {
+    img.addEventListener('load', () => img.classList.add('loaded'));
+    if (img.complete && img.naturalWidth > 0) img.classList.add('loaded');
+  });
+})();
+</script>
 </body>
 </html>
