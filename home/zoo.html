@@ -220,12 +220,13 @@ function animateCounter(id, target) {
     let current = 0;
     const duration = 1500;
     const el = document.getElementById(id);
-    const start = performance.now();
+    let start = null;
 
     el.classList.add('pulse-active');
 
     function step(timestamp) {
-        const progress = Math.min((timestamp - start) / duration, 1);
+        if (start === null) start = timestamp; // count from the first frame
+        const progress = Math.max(0, Math.min((timestamp - start) / duration, 1));
         const currentVal = Math.floor(progress * target);
         
         // Preserve icon if it exists in the summary bar
