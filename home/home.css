@@ -1,0 +1,63 @@
+:root{--blue:#23365D;--navy:#051838;--maroon:#6C232E;--gold:#D4A64A}
+.page-content iframe{display:block;width:100%;border:0;background:transparent}
+/* hero */
+.hero{position:relative;overflow:hidden;background:linear-gradient(120deg,var(--navy),#0A2A5E,#0C3170,var(--navy));background-size:300% 300%;animation:flow 14s ease infinite;color:#F6F2E8;text-align:center;padding:64px 20px}
+.hero>*{position:relative;animation:rise .9s both}
+.hero .floating{position:absolute;inset:0;animation:none}
+.floating i{position:absolute;left:var(--x);top:var(--y);color:var(--gold);opacity:.2;font-size:1.7rem;animation:float var(--d) ease-in-out infinite}
+.motto{color:#F0D48A;font-family:'Playfair Display',serif;font-size:1.1rem}
+.hero h1{font-size:clamp(1.6rem,4.6vw,2.8rem);max-width:860px;margin:8px auto 14px;animation-delay:.2s}
+.intro{max-width:720px;margin:0 auto;animation-delay:.4s}
+
+.wrap{max-width:1200px;margin:0 auto;padding:0 16px}
+section.wrap{margin-top:46px}
+.reveal{opacity:0;transform:translateY(36px);transition:opacity .8s ease,transform .8s ease}
+.reveal.in{opacity:1;transform:none}
+
+.photo{position:relative;overflow:hidden;border-radius:22px;border:4px solid #fff;box-shadow:0 18px 45px rgba(35,54,93,.2);background:var(--blue)}
+.photo img{width:100%;height:clamp(220px,45vw,500px);object-fit:cover;animation:zoom 18s ease-in-out infinite alternate}
+.photo figcaption{position:absolute;left:0;bottom:0;right:0;padding:36px 22px 14px;background:linear-gradient(transparent,rgba(5,24,56,.85));color:#fff;font-family:'Playfair Display',serif}
+
+/* HOD */
+.hod{display:grid;grid-template-columns:300px 1fr;gap:28px;align-items:center}
+.hod-photo{position:relative;justify-self:center;width:270px;height:270px;border-radius:50%;padding:7px;background:conic-gradient(var(--gold),var(--maroon),var(--blue),var(--gold))}
+.hod-photo img{width:100%;height:100%;object-fit:cover;border-radius:50%;border:5px solid #fff;background:#fff}
+.hod-card{background:#fff;border-left:8px solid var(--maroon);padding:28px 30px;box-shadow:0 20px 50px rgba(108,35,46,.12)}
+.label{color:var(--gold);font-size:.72rem;font-weight:700;letter-spacing:4px;text-transform:uppercase}
+.hod-card h2{color:var(--maroon);font-size:clamp(1.7rem,4vw,2.7rem)}
+.hod-card h2::after{content:"";display:block;width:0;height:3px;background:var(--gold);margin-top:8px;transition:width 1s .5s}
+.in .hod-card h2::after{width:90px}
+.desig{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin-top:18px}
+.desig h3{color:var(--blue);font-family:'Playfair Display',serif;font-size:1.05rem}
+.desig h3 i{color:var(--gold)}
+.desig p{color:#8a6a1f;font-size:.76rem;font-weight:600;text-transform:uppercase;letter-spacing:.8px}
+.hod-bio{grid-column:1/-1;background:#fff;border-radius:14px;padding:26px 30px;border-top:3px solid var(--gold);box-shadow:0 14px 34px rgba(35,54,93,.08)}
+.hod-bio p{text-align:justify;color:#4a5568;margin-bottom:18px}
+.btn{display:inline-flex;gap:9px;align-items:center;background:var(--maroon);color:#fff;text-decoration:none;padding:11px 20px;border-radius:6px;font-size:.83rem;font-weight:600;margin:0 8px 8px 0;transition:.3s;overflow-wrap:anywhere}
+.btn:hover{transform:translateY(-3px);background:var(--blue)}
+.btn.alt{background:#fff;color:var(--blue);border:1.5px solid #d8dfea}
+.btn.alt:hover{border-color:var(--gold)}
+@media(max-width:760px){.hod{grid-template-columns:1fr}.hod-photo{width:220px;height:220px}}
+
+/* your widgets */
+.cols{display:grid;gap:20px;align-items:start}
+.cols>*{min-width:0}
+@media(min-width:860px){.two{grid-template-columns:1fr 1fr}}
+@media(min-width:1040px){.three{grid-template-columns:repeat(3,1fr)}}
+.banner{height:clamp(200px,42vw,480px);border-radius:18px}
+.video{height:640px}
+.news{height:640px}
+.resource{height:720px}
+.events{height:620px}
+.zalc{height:600px}
+.spot{height:700px}
+.gallery{height:clamp(320px,55vw,580px)}
+.calendar{height:900px}
+.strength{height:860px}
+@media(max-width:700px){.strength{height:940px}.video{height:540px}}
+
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@keyframes flow{0%,100%{background-position:0 50%}50%{background-position:100% 50%}}
+@keyframes float{50%{transform:translateY(-22px) rotate(8deg)}}
+@keyframes zoom{to{transform:scale(1.09)}}

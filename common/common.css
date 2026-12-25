@@ -1,0 +1,24 @@
+/* COMMON STYLE for every page. Change colours and spacing here. */
+:root{--blue:#23365D;--navy:#051838;--maroon:#6C232E;--gold:#D4A64A;--bg:#F4F6F9;--text:#2d2d2d}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{display:block;margin:0;padding:0;background:var(--bg);color:var(--text);font-family:Poppins,sans-serif;line-height:1.7;overflow-x:hidden}
+h1,h2,h3{font-family:'Playfair Display',serif;line-height:1.25}
+img{max-width:100%;display:block}
+/* keeps space while header and footer load */
+site-header{display:block;min-height:190px}
+site-footer{display:block}
+.page-content{min-height:55vh}
+.container{max-width:1200px;margin:0 auto;padding:32px 16px}
+.page-title{color:var(--blue);text-align:center;margin:0 0 26px;font-size:clamp(1.5rem,4vw,2.3rem)}
+.page-title::after{content:"";display:block;width:80px;height:3px;background:var(--gold);margin:10px auto 0}
+.card{background:#fff;border-radius:16px;border-top:4px solid var(--maroon);box-shadow:0 12px 32px rgba(35,54,93,.1);padding:24px}
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.button{display:inline-flex;gap:8px;align-items:center;background:var(--maroon);color:#fff;border:0;border-radius:8px;padding:11px 20px;font:600 .85rem Poppins,sans-serif;text-decoration:none;cursor:pointer}
+.button:hover{background:var(--blue)}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;background:#fff}
+th{background:var(--blue);color:#fff}
+th,td{border:1px solid #dde3ee;padding:10px 12px;text-align:left}
+@media print{site-header,site-footer,canvas{display:none!important}body{background:#fff}}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}

@@ -1,0 +1,84 @@
+<!-- COMMON HEADER. Edit the menu or name here once; every page changes. -->
+<style>
+:host{display:block;position:relative;z-index:1000;font-family:Poppins,sans-serif;line-height:1.7;text-align:left;--blue:#23365D;--navy:#051838;--maroon:#6C232E;--gold:#D4A64A}
+*{box-sizing:border-box;margin:0;padding:0}
+/* header */
+.head{position:relative;background:#fff;box-shadow:0 4px 18px rgba(5,24,56,.12)}
+.topbar{background:var(--navy);color:#F0D48A;display:flex;justify-content:center;gap:26px;flex-wrap:wrap;font-size:.78rem;padding:6px 10px;font-weight:500;font-variant-numeric:tabular-nums}
+.masthead{display:flex;align-items:center;justify-content:center;gap:16px;padding:14px 16px;text-align:left}
+.masthead img{width:76px;height:76px;object-fit:contain;animation:pop .9s cubic-bezier(.2,.8,.2,1) both}
+.masthead b{display:block;font-family:'Playfair Display',serif;color:var(--blue);font-size:clamp(.95rem,2.4vw,1.55rem);line-height:1.3;animation:rise .8s .15s both}
+.masthead span{color:var(--maroon);font-size:.82rem;font-weight:600;animation:rise .8s .3s both;display:block}
+.burger{display:none;background:var(--blue);color:#fff;border:0;border-radius:8px;width:40px;height:40px;flex-shrink:0;cursor:pointer}
+.menu{background:linear-gradient(90deg,var(--blue),#2D5490,var(--blue));border-bottom:3px solid var(--gold)}
+.menu ul{list-style:none}
+.menu>ul{display:flex;justify-content:center;flex-wrap:wrap}
+.menu li{position:relative}
+.menu>ul>li>a,.menu>ul>li>button{display:flex;align-items:center;gap:8px;color:#fff;background:none;border:0;font:600 .86rem Poppins,sans-serif;padding:13px 18px;text-decoration:none;cursor:pointer;width:100%}
+.menu>ul>li:hover{background:var(--maroon)}
+.drop .fa-chevron-down{font-size:.6rem}
+.drop>ul{position:absolute;top:100%;left:0;min-width:290px;background:#fff;border-top:3px solid var(--maroon);border-radius:0 0 12px 12px;box-shadow:0 18px 40px rgba(5,24,56,.25);opacity:0;visibility:hidden;transform:translateY(12px);transition:.25s;z-index:60}
+.drop.open>ul{opacity:1;visibility:visible;transform:none}
+@media(hover:hover) and (min-width:901px){.drop:hover>ul{opacity:1;visibility:visible;transform:none}}
+.drop>ul a{display:flex;align-items:center;gap:12px;padding:11px 18px;color:var(--blue);text-decoration:none;font-size:.84rem;font-weight:500;transition:.2s}
+.drop>ul a i{width:18px;color:var(--gold)}
+.drop>ul a:hover{background:#FFF7E6;padding-left:25px;color:var(--maroon)}
+@media(max-width:900px){
+  .burger{display:block}
+  .masthead{justify-content:flex-start;gap:10px}.masthead img{width:54px;height:54px}.masthead>div{flex:1}
+  .menu{display:none}.menu.open{display:block}
+  .menu>ul{display:block}
+  .drop>ul{position:static;display:none;opacity:1;visibility:visible;transform:none;box-shadow:none;border-radius:0;min-width:0}
+  .drop.open>ul{display:block;animation:rise .3s both}
+}
+
+
+.menu a[aria-current=page]{box-shadow:inset 0 -3px 0 var(--gold)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes pop{from{opacity:0;transform:scale(.6)}to{opacity:1;transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<div class="head">
+<div class="topbar"><span><i class="fa-solid fa-calendar-day"></i> <span id="date"></span></span><span><i class="fa-solid fa-clock"></i> <span id="time"></span></span></div>
+<div class="masthead">
+  <img src="https://loyolazoology.github.io/home/loyola_college_crest.svg" alt="Loyola College crest">
+  <div><b>PG &amp; Research Department of Advanced Zoology and Biotechnology</b><span>Loyola College (Autonomous), Chennai - 34</span></div>
+  <button class="burger" type="button" aria-label="Menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
+</div>
+<nav class="menu"><ul>
+  <li><a href="/"><i class="fa-solid fa-house"></i> Home</a></li>
+  <li class="drop"><button type="button" aria-expanded="false"><i class="fa-solid fa-circle-info"></i> About Us <i class="fa-solid fa-chevron-down"></i></button>
+    <ul>
+      <li><a href="/about/loyola-college/"><i class="fa-solid fa-building-columns"></i> Loyola College</a></li>
+      <li><a href="/about/department/"><i class="fa-solid fa-microscope"></i> Department</a></li>
+      <li><a href="/about/zalc/"><i class="fa-solid fa-people-group"></i> ZALC</a></li>
+      <li><a href="/about/media-team/"><i class="fa-solid fa-photo-film"></i> Media and Digital Innovation Team</a></li>
+    </ul>
+  </li>
+  <li class="drop"><button type="button" aria-expanded="false"><i class="fa-solid fa-table-cells-large"></i> Portal <i class="fa-solid fa-chevron-down"></i></button>
+    <ul>
+      <li><a href="/portal/achievements/"><i class="fa-solid fa-trophy"></i> Achievements</a></li>
+      <li><a href="/portal/alumni/"><i class="fa-solid fa-user-graduate"></i> Alumni</a></li>
+      <li><a href="/portal/announcements/"><i class="fa-solid fa-bullhorn"></i> Announcements</a></li>
+      <li><a href="/portal/events/"><i class="fa-solid fa-calendar-check"></i> Events</a></li>
+      <li><a href="/portal/resources/"><i class="fa-solid fa-book-open"></i> Resources</a></li>
+      <li><a href="/portal/student-spotlight/"><i class="fa-solid fa-star"></i> Student Spotlight</a></li>
+      <li><a href="/portal/zalc-members/"><i class="fa-solid fa-id-badge"></i> ZALC Members</a></li>
+    </ul>
+  </li>
+  <li class="drop"><button type="button" aria-expanded="false"><i class="fa-solid fa-calendar-days"></i> Time Table <i class="fa-solid fa-chevron-down"></i></button>
+    <ul>
+      <li><a href="/time-table/student/"><i class="fa-solid fa-user-graduate"></i> Student</a></li>
+      <li><a href="/time-table/exam/"><i class="fa-solid fa-file-pen"></i> Exam</a></li>
+      <li><a href="/time-table/staff/"><i class="fa-solid fa-chalkboard-user"></i> Staff</a></li>
+    </ul>
+  </li>
+  <li class="drop"><button type="button" aria-expanded="false"><i class="fa-solid fa-screwdriver-wrench"></i> Service <i class="fa-solid fa-chevron-down"></i></button>
+    <ul>
+      <li><a href="/service/exam-print/"><i class="fa-solid fa-print"></i> Exam Time Table Print</a></li>
+      <li><a href="/service/physical-attendance/"><i class="fa-solid fa-clipboard-user"></i> Physical Attendance Request</a></li>
+    </ul>
+  </li>
+  <li><a href="/contact/"><i class="fa-solid fa-envelope"></i> Contact</a></li>
+</ul></nav>
+</div>
