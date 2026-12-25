@@ -60,4 +60,12 @@
   const theme = document.createElement('script');
   theme.src = '/common/theme.js';
   document.head.appendChild(theme);
+
+  const up = document.createElement('button');
+up.textContent = '↑';
+up.setAttribute('aria-label', 'Return to top');
+up.style.cssText = 'position:fixed;right:20px;bottom:20px;width:44px;height:44px;border:0;border-radius:50%;background:#0b3d2e;color:#fff;font-size:20px;cursor:pointer;z-index:9999;display:none;box-shadow:0 4px 12px rgba(0,0,0,.3)';
+up.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+document.body.appendChild(up);
+window.addEventListener('scroll', () => up.style.display = window.scrollY > 300 ? 'block' : 'none');
 })();
