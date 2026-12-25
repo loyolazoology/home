@@ -779,6 +779,27 @@
 @media (max-width: 500px){.f-public-note .footer-actions{ gap: 8px; }
 .f-public-note .action-link{ padding: 8px 15px; font-size: 9px; flex: 1; justify-content: center; }
 }
+/* ===== ALIGNMENT: keep this block last ===== */
+.foot .master-card{border-left:0;border-top:4px solid #6C232E;border-radius:16px}
+.foot .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.foot .grid>div{display:flex;max-width:none;min-width:0}
+.foot .grid>div>div{width:100%;max-width:none;margin:0;background:#fff;border:0;border-top:4px solid #6C232E;border-radius:16px;box-shadow:0 10px 30px rgba(35,54,93,.1);padding:24px}
+.foot .grid>.f-contact>div,.foot .grid>.f-visitors>div,.foot .grid>.f-phd>div{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.foot .f-contact{order:1}
+.foot .f-visitors{order:2}
+.foot .f-phd{order:3}
+.foot .f-address{order:4}
+.foot .f-launch{order:5}
+.foot .f-legal-note{order:6}
+.foot .f-members{order:7;grid-column:1/-1}
+.foot .f-members .credits-card{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+.foot .f-members .section{margin:0}
+.foot .f-legal-note .pro-card::before{color:#f2f2f2}
+@media(max-width:900px){
+  .foot .grid{grid-template-columns:minmax(0,520px);justify-content:center}
+  .foot .f-members .credits-card{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:480px){.foot .f-members .credits-card{grid-template-columns:1fr}}
 </style>
 <div class="foot">
 <div class="wrap">
