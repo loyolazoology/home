@@ -1,174 +1,183 @@
+/* Christmas theme: replaces common/theme.js */
 (function () {
-  if (document.getElementById("winter-canvas")) return;
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  // ===== CHANGE THESE (India time) =====
+  const START = new Date('2026-12-20T00:00:00+05:30');
+  const END = new Date('2027-01-01T23:59:00+05:30');
+  const GREETING = 'Merry Christmas from AZ-BT, Loyola College';
+  // =====================================
 
-  const canvas = document.createElement("canvas");
-  canvas.id = "winter-canvas";
-  Object.assign(canvas.style, {
-    position: "fixed",
-    inset: "0",
-    width: "100vw",
-    height: "100vh",
-    pointerEvents: "none",
-    zIndex: "99999",
-  });
+  const now = Date.now();
+  if (now < START || now >= END) return;
+  if (document.getElementById('xmas-canvas')) return;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  const canvas = document.createElement('canvas');
+  canvas.id = 'xmas-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  canvas.style.cssText = 'position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:9998';
   document.body.appendChild(canvas);
+  const ctx = canvas.getContext('2d');
+  const events = new AbortController();
+  const listen = (type, fn) => addEventListener(type, fn, { passive: true, signal: events.signal });
 
-  const ctx = canvas.getContext("2d");
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  let w = 0;
-  let h = 0;
-
+  let w, h, small, pile;
   function resize() {
-    w = window.innerWidth;
-    h = window.innerHeight;
-    canvas.width = Math.floor(w * dpr);
-    canvas.height = Math.floor(h * dpr);
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    w = canvas.clientWidth;
+    h = canvas.clientHeight;
+    small = w < 700;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    pile = new Array(Math.ceil(w / 8) + 1).fill(0);
   }
   resize();
-  window.addEventListener("resize", resize);
+  listen('resize', resize);
 
-  const pointer = { x: -9999, y: -9999 };
-  window.addEventListener(
-    "mousemove",
-    (e) => {
-      pointer.x = e.clientX;
-      pointer.y = e.clientY;
-    },
-    { passive: true }
-  );
-  window.addEventListener("mouseleave", () => {
-    pointer.x = -9999;
-    pointer.y = -9999;
+  const rand = (a, b) => a + Math.random() * (b - a);
+  const makeFlake = anywhere => ({
+    x: rand(0, w), y: anywhere ? rand(0, h) : -12,
+    r: rand(1.5, 6), phase: rand(0, 6.3), spin: rand(-0.02, 0.02), a: 0
+  });
+  const flakes = Array.from({ length: small ? 55 : 110 }, () => makeFlake(true));
+  let gifts = [], sparks = [], sleigh = null, nextSleigh = 2000, nextGift = 0;
+
+  // tap or click anywhere: burst of stars
+  listen('pointerdown', e => {
+    for (let i = 0; i < 14; i++) {
+      const angle = i / 14 * Math.PI * 2, speed = rand(1.5, 3.5);
+      sparks.push({ x: e.clientX, y: e.clientY, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, life: 1,
+                    color: ['#D4A64A', '#e53935', '#2e9e5b', '#ffffff'][i % 4] });
+    }
   });
 
-  // 3 depth layers: 0 = far dust, 1 = mid snow, 2 = soft close bokeh
-  const count = Math.min(130, Math.max(65, Math.floor((w * h) / 11000)));
-  const flakes = Array.from({ length: count }, () => makeFlake(true));
-
-  function makeFlake(randomY) {
-    const roll = Math.random();
-    const layer = roll < 0.5 ? 0 : roll < 0.85 ? 1 : 2;
-    const radius =
-      layer === 0
-        ? 0.9 + Math.random() * 1.1
-        : layer === 1
-        ? 2.0 + Math.random() * 1.8
-        : 4.2 + Math.random() * 3.6;
-
-    return {
-      layer,
-      x: Math.random() * w,
-      y: randomY ? Math.random() * h : -radius * 3,
-      r: radius,
-      speedY:
-        layer === 0
-          ? 0.25 + Math.random() * 0.3
-          : layer === 1
-          ? 0.65 + Math.random() * 0.55
-          : 1.2 + Math.random() * 0.75,
-      swayAmp: 0.25 + layer * 0.28 + Math.random() * 0.25,
-      swayFreq: 0.004 + Math.random() * 0.006,
-      phase: Math.random() * Math.PI * 2,
-      alpha:
-        layer === 0
-          ? 0.28 + Math.random() * 0.25
-          : layer === 1
-          ? 0.5 + Math.random() * 0.3
-          : 0.35 + Math.random() * 0.25,
-      vx: 0,
-    };
+  function emoji(char, x, y, size) {
+    ctx.font = size + 'px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#000';
+    ctx.fillText(char, x, y);
   }
 
-  // Soft pre-rendered radial glow sprite (smooth & fast at 60fps)
-  const spriteSize = 64;
-  const sprite = document.createElement("canvas");
-  sprite.width = spriteSize;
-  sprite.height = spriteSize;
-  const sctx = sprite.getContext("2d");
-  const grad = sctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  grad.addColorStop(0, "rgba(255, 255, 255, 1)");
-  grad.addColorStop(0.35, "rgba(235, 245, 255, 0.78)");
-  grad.addColorStop(0.7, "rgba(210, 232, 255, 0.2)");
-  grad.addColorStop(1, "rgba(210, 232, 255, 0)");
-  sctx.fillStyle = grad;
-  sctx.fillRect(0, 0, spriteSize, spriteSize);
-
-  // Subtle warm fairy lights along the very top edge
-  const bulbColors = ["#ffd98a", "#ff8a80", "#9be7b5", "#fff3cc"];
-  function drawTopLights(t) {
-    const gap = 58;
+  // six-arm crystal for big flakes, soft dot for small ones
+  function drawFlake(f) {
     ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(0, 2);
-    for (let x = 0; x <= w + gap; x += gap) {
-      ctx.quadraticCurveTo(x + gap / 2, 16, x + gap, 2);
-    }
-    ctx.strokeStyle = "rgba(40, 50, 45, 0.38)";
+    ctx.translate(f.x, f.y);
+    ctx.rotate(f.a);
+    ctx.strokeStyle = ctx.fillStyle = '#a9d4f5';
     ctx.lineWidth = 1.2;
-    ctx.stroke();
-
-    let idx = 0;
-    for (let x = gap / 2; x < w; x += gap) {
-      const twinkle = 0.62 + 0.38 * Math.sin(t * 0.0022 + idx * 1.7);
-      const color = bulbColors[idx % bulbColors.length];
-      const glow = ctx.createRadialGradient(x, 10, 0, x, 10, 14);
-      glow.addColorStop(0, color);
-      glow.addColorStop(1, "rgba(255, 220, 150, 0)");
-      ctx.globalAlpha = twinkle * 0.55;
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(x, 10, 14, 0, Math.PI * 2);
+    ctx.beginPath();
+    if (f.r > 3.5) {
+      for (let i = 0; i < 6; i++) {
+        ctx.rotate(Math.PI / 3);
+        ctx.moveTo(0, 0); ctx.lineTo(0, f.r * 1.6);
+        ctx.moveTo(0, f.r); ctx.lineTo(f.r * 0.45, f.r * 1.4);
+        ctx.moveTo(0, f.r); ctx.lineTo(-f.r * 0.45, f.r * 1.4);
+      }
+      ctx.stroke();
+    } else {
+      ctx.arc(0, 0, f.r, 0, Math.PI * 2);
       ctx.fill();
-
-      ctx.globalAlpha = twinkle;
-      ctx.fillStyle = color;
-      ctx.beginPath();
-      ctx.arc(x, 10, 2.4, 0, Math.PI * 2);
-      ctx.fill();
-      idx++;
     }
     ctx.restore();
   }
 
-  function frame(t) {
-    ctx.clearRect(0, 0, w, h);
-    const wind = Math.sin(t * 0.00025) * 0.35;
-
-    for (let i = 0; i < flakes.length; i++) {
-      const f = flakes[i];
-      const sway = Math.sin(t * f.swayFreq + f.phase) * f.swayAmp;
-
-      // Gentle breeze push when cursor passes near a flake
-      const dx = f.x - pointer.x;
-      const dy = f.y - pointer.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist < 110 && dist > 0.1) {
-        const push = (1 - dist / 110) * 0.35;
-        f.vx += (dx / dist) * push;
-      }
-      f.vx *= 0.94;
-
-      f.x += sway + wind + f.vx;
-      f.y += f.speedY;
-
-      if (f.y > h + f.r * 3) {
-        flakes[i] = makeFlake(false);
-        continue;
-      }
-      if (f.x > w + f.r * 3) f.x = -f.r * 3;
-      if (f.x < -f.r * 3) f.x = w + f.r * 3;
-
-      ctx.globalAlpha = f.alpha;
-      const drawSize = f.r * 4.2;
-      ctx.drawImage(sprite, f.x - drawSize / 2, f.y - drawSize / 2, drawSize, drawSize);
+  function drawLights(t) {
+    const gap = 50, colors = ['#e53935', '#D4A64A', '#2e9e5b', '#1e88e5'];
+    ctx.strokeStyle = '#1f4d32';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    for (let x = 0; x < w; x += gap) ctx.quadraticCurveTo(x + gap / 2, 18, x + gap, 0);
+    ctx.stroke();
+    for (let i = 0, x = gap / 2; x < w; x += gap, i++) {
+      ctx.fillStyle = ctx.shadowColor = colors[i % 4];
+      ctx.shadowBlur = (Math.floor(t / 500) + i) % 2 ? 14 : 2;
+      ctx.beginPath();
+      ctx.ellipse(x, 14, 4, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
     }
-
-    ctx.globalAlpha = 1;
-    drawTopLights(t);
-    requestAnimationFrame(frame);
+    ctx.shadowBlur = 0;
   }
 
+  // greeting card that fades away
+  const card = document.createElement('div');
+  card.textContent = '🎄 ' + GREETING + ' 🎄';
+  card.style.cssText = 'position:fixed;left:50%;bottom:80px;transform:translateX(-50%);width:max-content;max-width:90%;background:#6C232E;color:#fff;border:2px solid #D4A64A;border-radius:30px;padding:10px 22px;font:600 14px Poppins,sans-serif;text-align:center;z-index:9998;pointer-events:none;transition:opacity 1s';
+  document.body.appendChild(card);
+  setTimeout(() => card.style.opacity = '0', 6000);
+  setTimeout(() => card.remove(), 7500);
+
+  function stop() {
+    events.abort();
+    canvas.remove();
+    card.remove();
+  }
+
+  let last = performance.now();
+  function frame(t) {
+    if (Date.now() >= END) return stop();
+    const dt = Math.min((t - last) / 16.7, 3);
+    last = t;
+    ctx.clearRect(0, 0, w, h);
+
+    // snow that settles at the bottom, then slowly melts
+    flakes.forEach((f, i) => {
+      f.y += (0.35 + f.r * 0.18) * dt;
+      f.x += Math.sin(t / 900 + f.phase) * 0.5 * dt;
+      f.a += f.spin * dt;
+      const col = Math.max(0, Math.min(pile.length - 1, Math.round(f.x / 8)));
+      if (f.y >= h - pile[col]) {
+        if (pile[col] < 22) pile[col] += f.r * 0.5;
+        flakes[i] = makeFlake(false);
+      } else drawFlake(f);
+    });
+    for (let i = 1; i < pile.length - 1; i++) {
+      pile[i] = Math.max(0, (pile[i - 1] + pile[i] * 2 + pile[i + 1]) / 4 - 0.003 * dt);
+    }
+    ctx.fillStyle = 'rgba(214,234,250,.95)';
+    ctx.beginPath();
+    ctx.moveTo(0, h);
+    pile.forEach((p, i) => ctx.lineTo(i * 8, h - p));
+    ctx.lineTo(w, h);
+    ctx.fill();
+
+    emoji('🎄', small ? 24 : 42, h - (small ? 28 : 46), small ? 40 : 72);
+
+    // Santa flies across every so often and drops gifts
+    nextSleigh -= dt * 16.7;
+    if (!sleigh && nextSleigh <= 0) sleigh = { x: w + 40, y: rand(70, h * 0.3) };
+    if (sleigh) {
+      const size = small ? 26 : 38;
+      sleigh.x -= (small ? 2 : 3) * dt;
+      const y = sleigh.y + Math.sin(t / 250) * 8;
+      ['🦌', '🦌', '🛷', '🎅'].forEach((c, i) => emoji(c, sleigh.x + i * size * 1.05, y - (i === 3 ? size * 0.35 : 0), size));
+      nextGift -= dt * 16.7;
+      if (nextGift <= 0 && sleigh.x > 0 && sleigh.x < w) {
+        gifts.push({ x: sleigh.x + size * 2, y, vy: 0 });
+        nextGift = 700;
+      }
+      if (sleigh.x < -size * 5) { sleigh = null; nextSleigh = 18000; }
+    }
+    gifts = gifts.filter(g => g.y < h + 20);
+    gifts.forEach(g => {
+      g.vy += 0.05 * dt;
+      g.y += g.vy * dt;
+      emoji('🎁', g.x, g.y, small ? 18 : 24);
+    });
+
+    sparks = sparks.filter(s => s.life > 0);
+    sparks.forEach(s => {
+      s.x += s.vx * dt; s.y += s.vy * dt; s.vy += 0.06 * dt; s.life -= 0.02 * dt;
+      ctx.globalAlpha = Math.max(0, s.life);
+      ctx.fillStyle = s.color;
+      ctx.font = '16px sans-serif';
+      ctx.fillText('★', s.x, s.y);
+    });
+    ctx.globalAlpha = 1;
+
+    drawLights(t);
+    requestAnimationFrame(frame);
+  }
   requestAnimationFrame(frame);
 })();
