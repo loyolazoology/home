@@ -303,7 +303,8 @@
 
 <site-footer></site-footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script>
 (function () {
 /* ============================
@@ -1009,7 +1010,38 @@ async function doPrint(){
 
 /* ============================
    PDF DOWNLOAD
+   Drawn directly with jsPDF (real text), from the timetable shown on screen
    ============================ */
+function pdfClean(s){
+  return String(s==null?"":s).replace(/[\u00a0\u2009\u202f]/g,' ').replace(/[ \t]+/g,' ').trim();
+}
+
+/* The logo is turned into a PNG first; the PDF is still made if it cannot load */
+function loadLogo(){
+  return new Promise(ok=>{
+    const img=new Image();
+    img.onload=()=>{
+      try{
+        const w=img.naturalWidth||300,h=img.naturalHeight||300,k=400/Math.max(w,h);
+        const c=document.createElement('canvas');
+        c.width=Math.round(w*k); c.height=Math.round(h*k);
+        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+        ok({data:c.toDataURL('image/png'),ratio:w/h});
+      }catch(e){ ok(null); }
+    };
+    img.onerror=()=>ok(null);
+    img.src='/loyola_college.svg';
+  });
+}
+
+/* Text of one table cell, one line per staff name / badge / reason */
+function cellText(td){
+  return Array.from(td.childNodes).map(n=>{
+    const t=pdfClean(n.textContent);
+    return t&&n.classList&&n.classList.contains('spbadge')?`[${t}]`:t;
+  }).filter(Boolean).join('\n');
+}
+
 async function doPDF(){
   const btn=$('pdfBtn'),spin=$('pdfSpin'),ico=$('pdfIco'),txt=$('pdfTxt');
   btn.disabled=true;
@@ -1019,104 +1051,93 @@ async function doPDF(){
   toast('Generating PDF…','',6000);
 
   try{
-    const row=findDay(selDate);
-    const el=document.createElement('div');
-    el.className='page-content'; /* lets the page styles reach the PDF copy */
-    el.style.cssText='font-family:Arial,sans-serif;padding:24px 28px;max-width:780px;color:#1E293B;background:white;';
+    /* Read everything before waiting, so a tab change cannot mix two classes */
+    const cls=curYear, date=selDate, row=findDay(date);
+    const table=$('ttBox').querySelector('table');
+    const box=$('ttBox').firstElementChild;
+    const rows=table?Array.from(table.tBodies[0].rows).map(tr=>({
+      type:tr.className,
+      cells:Array.from(tr.cells).map(cellText)
+    })):[];
+    const message=table||!box?[]:(box.classList.contains('exam-box')
+      ?[box.querySelector('h3').textContent,box.querySelector('p').textContent]
+      :[box.textContent]).map(pdfClean);
+    const exam=!!(box&&box.classList.contains('exam-box'));
+    const logo=await loadLogo();
 
-    /* Status note for exam/holiday */
-    let statusNote="";
-    if(row){
-      if(isExam(row))
-        statusNote=`<p style="color:#7B1D2E;font-weight:700;text-align:center;margin-bottom:10px;font-size:10pt;">EXAMINATION DAY — Regular classes suspended</p>`;
-      else if((row.Working||"").toLowerCase()!=="yes")
-        statusNote=`<p style="color:#7B1D2E;font-weight:700;text-align:center;margin-bottom:10px;font-size:10pt;">HOLIDAY: ${row.Reason||row.Event||""}</p>`;
+    const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'});
+    const W=doc.internal.pageSize.getWidth(), H=doc.internal.pageSize.getHeight(), M=12, mid=W/2;
+    const BLUE=[30,58,95], MAROON=[123,29,46], GREY=[110,116,128], LIGHT=[235,241,250];
+    const line=(text,y,size,style,color,font='helvetica')=>{
+      doc.setFont(font,style); doc.setFontSize(size); doc.setTextColor(...color);
+      doc.text(text,mid,y,{align:'center'});
+    };
+
+    let y=M;
+    if(logo){
+      const lh=20, lw=Math.min(lh*logo.ratio,50);
+      doc.addImage(logo.data,'PNG',mid-lw/2,y,lw,lh);
+      y+=lh+6;
+    } else y+=5;
+    line('PG & Research Department of Advanced Zoology and Biotechnology',y,15,'bold',BLUE,'times'); y+=6;
+    line('Loyola College (Autonomous), Chennai – 34 · AZ-BT',y,10,'normal',GREY); y+=5;
+    line('Student Timetable',y,9,'italic',GREY); y+=4;
+    doc.setDrawColor(...BLUE); doc.setLineWidth(0.6); doc.line(M,y,W-M,y); y+=4;
+
+    const info=[`Date: ${date}${row&&row.Day?` (${pdfClean(row.Day)})`:''}`,`Class: ${cls}`];
+    if(row&&!exam&&(row.Working||"").toLowerCase()==="yes") info.push(`Day Order: ${pdfClean(row["Day Order"])||"—"}`);
+    doc.setFillColor(...LIGHT); doc.roundedRect(M,y,W-2*M,10,1.5,1.5,'F');
+    line(info.join('     |     '),y+6.5,11,'bold',[30,41,59]);
+    y+=14;
+
+    if(table){
+      doc.autoTable({
+        startY:y,
+        margin:{left:M,right:M,top:M,bottom:16},
+        theme:'grid',
+        head:[['Hour','Code','Subject','Staff','Room','Time']],
+        body:rows.map(r=>r.cells),
+        rowPageBreak:'avoid',
+        styles:{font:'helvetica',fontSize:10,cellPadding:3,valign:'middle',overflow:'linebreak',textColor:[30,41,59],lineColor:[200,208,220],lineWidth:0.2},
+        headStyles:{fillColor:BLUE,textColor:255,fontStyle:'bold',lineColor:BLUE},
+        columnStyles:{
+          0:{cellWidth:25,fontStyle:'bold'},
+          1:{cellWidth:28},
+          2:{fontStyle:'bold',textColor:BLUE},
+          3:{cellWidth:68,textColor:MAROON},
+          4:{cellWidth:28},
+          5:{cellWidth:34}
+        },
+        didParseCell:d=>{
+          if(d.section!=='body')return;
+          const type=rows[d.row.index].type;
+          if(type==='noclass'){
+            d.cell.styles.fillColor=[248,249,251];
+            if(d.column.index>0&&d.column.index<5){ d.cell.styles.textColor=[140,150,165]; d.cell.styles.fontStyle='italic'; }
+          } else if(type==='sp-override') d.cell.styles.fillColor=[255,244,230];
+          else if(type==='sp-holiday'){ d.cell.styles.fillColor=[254,238,238]; d.cell.styles.textColor=MAROON; }
+        }
+      });
+    } else if(message.length){
+      doc.setFont('helvetica','normal'); doc.setFontSize(11);
+      const lines=message.flatMap(m=>doc.splitTextToSize(m,W-2*M-20));
+      const bh=lines.length*7+(exam?19:12);
+      doc.setFillColor(...(exam?LIGHT:[253,240,242])); doc.roundedRect(M,y,W-2*M,bh,2,2,'F');
+      lines.forEach((t,i)=>line(t,y+10+i*7,i?11:13,i?'normal':'bold',exam?BLUE:MAROON));
+      if(exam){
+        doc.setTextColor(...MAROON); doc.setFontSize(11);
+        doc.textWithLink('View Exam Timetable',mid-doc.getTextWidth('View Exam Timetable')/2,y+bh-5,{url:EXAM_LINK});
+      }
     }
 
-    let metaLine=`Date: ${selDate}  |  Class: ${curYear}`;
-    if(row&&(row.Working||"").toLowerCase()==="yes"&&!isExam(row))
-      metaLine+=`  |  Day Order: ${row["Day Order"]||"—"}`;
-
-    /* Clone the rendered timetable HTML */
-    const ttHTML=$('ttBox').innerHTML;
-
-    el.innerHTML=`
-      <div style="text-align:center;border-bottom:2px solid #1E3A5F;padding-bottom:14px;margin-bottom:16px;">
-        <img src="/loyola_college.svg"
-          style="height:54px;margin-bottom:8px;display:block;margin-left:auto;margin-right:auto;" crossorigin="anonymous">
-        <h2 style="font-family:Georgia,serif;font-size:13pt;color:#1E3A5F;margin:0 0 4px;">
-          PG &amp; Research Department of Advanced Zoology and Biotechnology
-        </h2>
-        <p style="font-size:9.5pt;color:#555;margin:0;">Loyola College (Autonomous), Chennai – 34 · AZ-BT</p>
-        <p style="font-size:8.5pt;color:#777;margin:5px 0 0;font-style:italic;">Student Timetable</p>
-      </div>
-      <div style="background:#EBF1FA;border-radius:6px;padding:10px 14px;margin-bottom:14px;font-size:10pt;font-weight:600;color:#1E293B;">
-        ${metaLine}
-      </div>
-      ${statusNote}
-      ${ttHTML}
-      <p style="margin-top:18px;font-size:7.5pt;color:#888;border-top:1px solid #ddd;padding-top:8px;text-align:center;font-style:italic;">
-        Generated on ${new Date().toLocaleString('en-IN')} · AZ-BT Student Timetable Portal · Loyola College, Chennai
-      </p>`;
-
-    /* ---- Inline styles so html2pdf renders them correctly ---- */
-
-    /* Table wrapper */
-    const tw=el.querySelector('.twrap');
-    if(tw) tw.style.cssText='overflow:visible;border:none;box-shadow:none;margin-top:4px;';
-
-    /* Table itself */
-    const tbl=el.querySelector('table');
-    if(tbl){
-      tbl.style.cssText='width:100%;border-collapse:collapse;font-size:9.5pt;';
-      tbl.querySelectorAll('th').forEach(t=>
-        t.style.cssText='padding:7px 9px;text-align:left;font-size:8.5pt;font-weight:700;background:#1E3A5F;color:white;border:1px solid #1E3A5F;');
-      tbl.querySelectorAll('td').forEach(t=>
-        t.style.cssText='padding:7px 9px;border:1px solid #E2E8F0;vertical-align:top;font-size:9.5pt;');
-      /* Even rows */
-      tbl.querySelectorAll('tbody tr:nth-child(even)').forEach(tr=>
-        tr.style.background='#FAFBFC');
+    const stamp=pdfClean(`Generated on ${new Date().toLocaleString('en-IN')} · AZ-BT Student Timetable Portal · Loyola College, Chennai`);
+    const pages=doc.getNumberOfPages();
+    for(let i=1;i<=pages;i++){
+      doc.setPage(i);
+      doc.setDrawColor(210,214,222); doc.setLineWidth(0.2); doc.line(M,H-12,W-M,H-12);
+      line(stamp,H-7,8,'italic',GREY);
     }
-
-    /* Special rows */
-    el.querySelectorAll('tr.sp-override').forEach(tr=>tr.style.background='#FFF7ED');
-    el.querySelectorAll('tr.sp-holiday').forEach(tr=>tr.style.background='#FFF5F5');
-    el.querySelectorAll('tr.noclass').forEach(tr=>tr.style.background='#FCFCFD');
-    el.querySelectorAll('tr.noclass td').forEach(td=>{
-      td.style.color='#94A3B8';
-      td.style.fontStyle='italic';
-    });
-
-    /* Cell elements */
-    el.querySelectorAll('.scode').forEach(e=>
-      e.style.cssText='font-family:monospace;font-size:9pt;color:#64748B;');
-    el.querySelectorAll('.sname').forEach(e=>
-      e.style.cssText='font-weight:700;color:#1E3A5F;font-size:9.5pt;display:block;');
-    el.querySelectorAll('.sstaff').forEach(e=>
-      e.style.cssText='font-size:9pt;color:#7B1D2E;font-weight:600;display:block;margin-top:1px;');
-    el.querySelectorAll('.sroom').forEach(e=>
-      e.style.cssText='background:#EBF1FA;color:#1E3A5F;padding:2px 7px;border-radius:4px;font-size:9pt;font-weight:600;white-space:nowrap;');
-    el.querySelectorAll('.htime').forEach(e=>
-      e.style.cssText='font-size:8.5pt;color:#64748B;font-family:monospace;white-space:nowrap;');
-    el.querySelectorAll('.spbadge').forEach(e=>
-      e.style.cssText='display:inline-flex;align-items:center;gap:3px;background:#F97316;color:white;font-size:7.5pt;font-weight:700;padding:2px 7px;border-radius:20px;margin-left:4px;');
-    el.querySelectorAll('.spbadge.hol').forEach(e=>
-      e.style.background='#7B1D2E');
-
-    /* Exam / holiday boxes */
-    const examBox=el.querySelector('.exam-box');
-    if(examBox) examBox.style.cssText='text-align:center;padding:30px 20px;background:#EBF1FA;border-radius:8px;border:1px solid #C8D8F0;';
-    const holBox=el.querySelector('.hol-box');
-    if(holBox) holBox.style.cssText='text-align:center;padding:20px;background:#FDF0F2;border-radius:8px;border:1px solid #FCA5A5;color:#7B1D2E;font-weight:600;font-size:10pt;';
-
-    await html2pdf().from(el).set({
-      margin:[10,8,10,8],
-      filename:`AZ-BT-${curYear.replace(/\s+/g,'-')}-${selDate}.pdf`,
-      image:{type:'jpeg',quality:0.97},
-      html2canvas:{scale:2,useCORS:true,logging:false,allowTaint:true,backgroundColor:'#ffffff'},
-      jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
-      pagebreak:{mode:['avoid-all','css']}
-    }).save();
+    doc.save(`AZ-BT-${cls.replace(/\s+/g,'-')}-${date}.pdf`);
 
     toast('PDF downloaded!','ok');
   }catch(e){
