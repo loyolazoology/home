@@ -38,6 +38,12 @@
 .page-content .anim { opacity:0; transform:translateY(30px); transition:opacity 0.65s ease, transform 0.65s ease; }
 .page-content .anim.in { opacity:1; transform:none; }
 .page-content .person.anim.in:hover { transform:translateY(-6px); }
+.page-content .facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); gap:12px; margin-top:24px; }
+.page-content .fact { background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); border-radius:14px; padding:16px 12px; font-size:13px; font-weight:700; }
+.page-content .fact i { display:block; font-size:22px; color:var(--gold); margin-bottom:8px; }
+.page-content .fact span { display:block; font-size:10px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; opacity:0.6; margin-bottom:4px; }
+.page-content .photos { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:14px; margin-top:20px; align-items:center; }
+.page-content .photos img { display:block; width:100%; height:auto; border-radius:14px; border:1px solid rgba(255,255,255,0.18); }
 </style>
 </head>
 <body>
@@ -89,7 +95,18 @@
 
       <section class="zen anim">
         <h2><i class="fas fa-dna"></i> ZEN-DNA</h2>
-        <p>Zoology E-Learning Network: Departmental Nurturing Academics. Launched on 12 December 2025 in the Zoology Smart Room (JF02), it is now integrated as the official website of the department.</p>
+        <p>Zoology E-Learning Network: Departmental Nurturing Academics. Started as a student-led e-learning platform for the department, it is now integrated as the official website of the department.</p>
+        <div class="facts">
+          <div class="fact"><i class="fas fa-calendar-check"></i><span>Launch Date</span>12 December 2025</div>
+          <div class="fact"><i class="fas fa-map-marker-alt"></i><span>Venue</span>JF02, Zoology Smart Room, Loyola College, Chennai</div>
+          <div class="fact"><i class="fas fa-university"></i><span>Launched By</span>Rev. Dr. D. Thomas Alexander, SJ</div>
+          <div class="fact"><i class="fas fa-chalkboard-teacher"></i><span>Academic Guidance</span>Dr. V. Pushpa Rani</div>
+        </div>
+        <div class="photos">
+          <img src="https://lh3.googleusercontent.com/d/14N6LOBCvxlfuLDlF1mumlzGJAQrKAW3B" alt="ZEN-DNA launch ceremony" loading="lazy" onerror="this.style.display='none'">
+          <img src="https://lh3.googleusercontent.com/d/1EJac-av2OUkdaiKCncJqh-k9B8rmg6_m" alt="ZEN-DNA launch event" loading="lazy" onerror="this.style.display='none'">
+          <img src="https://lh3.googleusercontent.com/d/16XlQCeYs_RI8I6Ajga4oi1C5UR-ZwqrD" alt="ZEN-DNA launch moments" loading="lazy" onerror="this.style.display='none'">
+        </div>
         <div class="patrons">
           <div class="patron">
             <div class="av"><img src="https://lh3.googleusercontent.com/d/12--dnP2bkubF5IfuHnALMJrIsvme9klM" alt="Rev. Dr. D. Thomas Alexander, SJ" data-initials="TA"></div>
