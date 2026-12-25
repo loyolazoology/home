@@ -40,6 +40,12 @@
 .page-content .ann-portal .ann-loader-text { margin-top: 15px; font-family: 'Playfair Display', serif; font-weight: 700; letter-spacing: 2px; color: var(--blue); animation: ann-pulse 1.5s infinite; }
 @keyframes ann-rotate { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @keyframes ann-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+/* The image slot appears only after an image has actually loaded */
+.page-content .ann-portal .thumb-box { display: none; }
+.page-content .ann-portal .item-card.has-image .thumb-box { display: block; }
+.page-content .ann-portal .item-card:not(.has-image) .item-title { cursor: default; }
+.page-content .ann-portal .file-link { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--maroon); }
+.page-content .ann-portal .item-card.has-image .file-link { display: none; }
 </style>
 </head>
 <body>
@@ -144,31 +150,46 @@ function render(data) {
     body.innerHTML = "";
     document.getElementById("statsBar").innerText = `Showing ${data.length} Announcements`;
     data.forEach((r, idx) => {
-        const img = getDriveUrl(r.attachment, 'w200');
+        const link = (r.attachment || '').trim();
+        const hasLink = /^https?:\/\//i.test(link);
         const card = document.createElement("div");
         card.className = "item-card";
         card.innerHTML = `
             <div class="item-layout">
-                ${r.attachment ? `<div class="thumb-box" onclick="toggleExpand(${idx})"><img src="${img}"></div>` : ''}
+                ${hasLink ? `<div class="thumb-box" onclick="toggleExpand(${idx})"><img src="${getDriveUrl(link, 'w200')}" alt="Attachment preview"></div>` : ''}
                 <div class="details">
                     <div class="item-tag"><i class="fas fa-tag"></i> ${r.label || 'Announcement'}</div>
                     <div class="item-title" onclick="toggleExpand(${idx})">${r.title}</div>
                     <div class="item-meta"><i class="far fa-calendar-alt"></i> ${r.from}</div>
                     <div class="item-desc">${r.description}</div>
+                    ${hasLink ? `<a class="file-link" href="${link}" target="_blank" rel="noopener"><i class="fas fa-paperclip"></i> Open Attachment</a>` : ''}
                 </div>
             </div>
-            <div class="expanded-container" id="expand-${idx}">
-                <div class="inner-slider"><img src="${getDriveUrl(r.attachment, 'w1000')}"></div>
-                <div style="text-align:center; padding:10px;"><a href="${r.attachment}" target="_blank" style="color:var(--gold); font-size:12px;"><i class="fas fa-external-link-alt"></i> Open Full Document</a></div>
-            </div>
+            ${hasLink ? `<div class="expanded-container" id="expand-${idx}">
+                <div class="inner-slider"><img alt="Attachment"></div>
+                <div style="text-align:center; padding:10px;"><a href="${link}" target="_blank" rel="noopener" style="color:var(--gold); font-size:12px;"><i class="fas fa-external-link-alt"></i> Open Full Document</a></div>
+            </div>` : ''}
         `;
+        const thumb = card.querySelector('.thumb-box img');
+        if (thumb) {
+            thumb.addEventListener('load', () => card.classList.add('has-image'));
+            /* Not an image (or not reachable): remove the slot, keep the link */
+            thumb.addEventListener('error', () => {
+                card.querySelector('.thumb-box').remove();
+                card.querySelector('.expanded-container').remove();
+            });
+        }
         body.appendChild(card);
     });
 }
 
 function toggleExpand(idx) {
     const el = document.getElementById(`expand-${idx}`);
-    if(el) el.classList.toggle("open");
+    if(!el) return;
+    const big = el.querySelector('.inner-slider img');
+    /* The large image is downloaded only when the preview is first opened */
+    if(!big.getAttribute('src')) big.src = getDriveUrl(el.querySelector('a').getAttribute('href'), 'w1000');
+    el.classList.toggle("open");
 }
 
 /* The HTML above calls these by name */
