@@ -3,24 +3,531 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Loyola College | AZ-BT, Loyola College</title>
-<link rel="icon" href="https://loyolazoology.github.io/home/loyola_college_crest.svg">
+<title>About Us | AZ-BT, Loyola College</title>
+<link rel="icon" type="image/svg+xml" href="/loyola_college.svg">
 <link rel="stylesheet" href="/common/common.css">
 <script src="/common/layout.js" defer></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Raleway:wght@300;400;500;600;700;800&display=swap');
+
+.page-content .about { --ab-light:#F4F6F9; --ab-white:#FFFFFF; --ab-blue-dark:#1a2845; --ab-gold-light:#f0c96a; --ab-gold-dim:#b8893a; --ab-maroon-dark:#4e1820; --ab-soft:0 8px 40px rgba(35,54,93,0.10); --ab-lift:0 20px 60px rgba(35,54,93,0.16); font-family:'Raleway',sans-serif; background:var(--ab-white); color:var(--blue); line-height:normal; }
+.page-content .about [class] { box-sizing:border-box; }
+.page-content .about :where(h2,h3,h4,p,ul) { margin:0; padding:0; color:inherit; }
+.page-content .about > section { padding:clamp(36px,6vw,72px) clamp(16px,4vw,48px); border-radius:18px; overflow:hidden; margin-bottom:20px; position:relative; }
+
+.page-content .section-eyebrow { font-size:12px; font-weight:800; letter-spacing:3.5px; text-transform:uppercase; color:var(--ab-gold-dim); margin-bottom:14px; display:flex; align-items:center; gap:12px; }
+.page-content .section-title { font-family:'Playfair Display',serif; font-size:clamp(26px,4vw,48px); font-weight:700; line-height:1.12; margin-bottom:18px; }
+.page-content .section-title em { color:var(--ab-gold-dim); font-style:normal; }
+.page-content .section-desc { font-family:'Cormorant Garamond',serif; font-size:clamp(15px,1.7vw,19px); line-height:1.8; }
+.page-content .center { text-align:center; }
+.page-content .center .section-eyebrow { justify-content:center; }
+.page-content .intro { color:#556680; max-width:640px; margin:0 auto; }
+
+.page-content .reveal { opacity:0; transform:translateY(30px); transition:opacity 0.7s ease, transform 0.7s ease; }
+.page-content .reveal-left { opacity:0; transform:translateX(-36px); transition:opacity 0.7s ease, transform 0.7s ease; }
+.page-content .reveal-right { opacity:0; transform:translateX(36px); transition:opacity 0.7s ease, transform 0.7s ease; }
+.page-content .reveal.visible, .page-content .reveal-left.visible, .page-content .reveal-right.visible { opacity:1; transform:none; }
+
+/* Hero */
+.page-content .about > .hero-banner { background:linear-gradient(135deg,#f8f9ff 0%,#fffaf3 50%,#fff5f5 100%); text-align:center; }
+.page-content .hero-banner::before { content:''; position:absolute; inset:0; background:radial-gradient(circle at 8% 20%,rgba(212,166,74,0.13) 0%,transparent 35%),radial-gradient(circle at 92% 80%,rgba(108,35,46,0.07) 0%,transparent 35%); pointer-events:none; }
+.page-content .hero-shapes .hs { position:absolute; border-radius:50%; opacity:0.06; animation:ab-float 8s ease-in-out infinite; pointer-events:none; }
+.page-content .hero-shapes .hs:nth-child(1) { width:260px; height:260px; background:var(--gold); top:-80px; right:8%; }
+.page-content .hero-shapes .hs:nth-child(2) { width:180px; height:180px; background:var(--maroon); bottom:-40px; left:4%; animation-delay:2s; }
+.page-content .hero-shapes .hs:nth-child(3) { width:120px; height:120px; background:var(--blue); top:30%; left:1%; animation-delay:4s; }
+@keyframes ab-float { 0%,100%{transform:translateY(0) rotate(0deg)} 50%{transform:translateY(-24px) rotate(12deg)} }
+@keyframes ab-pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(1.5)} }
+@keyframes ab-card { from{opacity:0;transform:scale(0.95)} to{opacity:1;transform:scale(1)} }
+.page-content .hero-inner { position:relative; z-index:2; max-width:820px; margin:0 auto; }
+.page-content .centenary-pill { display:inline-flex; align-items:center; gap:10px; background:linear-gradient(135deg,var(--blue),#2d4a7a); border-radius:100px; padding:9px 22px; margin-bottom:28px; box-shadow:0 8px 28px rgba(35,54,93,0.2); }
+.page-content .centenary-pill span { color:var(--ab-gold-light); font-size:11px; font-weight:700; letter-spacing:2px; text-transform:uppercase; }
+.page-content .centenary-pill .cpill-dot { flex-shrink:0; width:6px; height:6px; border-radius:50%; background:var(--gold); animation:ab-pulse 1.8s ease infinite; }
+.page-content .hero-h1 { font-family:'Playfair Display',serif; font-size:clamp(30px,5.5vw,66px); font-weight:900; color:var(--blue); line-height:1.05; letter-spacing:-0.5px; margin-bottom:10px; }
+.page-content .hero-h1 em { color:var(--ab-gold-dim); font-style:normal; }
+.page-content .hero-addr { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:clamp(14px,1.9vw,18px); color:#6679a0; margin-bottom:24px; }
+.page-content .motto-box { display:inline-block; border:1.5px solid rgba(212,166,74,0.5); border-radius:12px; padding:14px 36px; margin-bottom:36px; background:rgba(212,166,74,0.05); }
+.page-content .motto-latin { font-family:'Playfair Display',serif; font-size:clamp(16px,2.2vw,22px); font-style:italic; color:var(--ab-gold-dim); letter-spacing:2px; margin-bottom:5px; }
+.page-content .motto-eng { font-size:9.5px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:#8899bb; }
+.page-content .hero-stats { display:flex; justify-content:center; flex-wrap:wrap; border:1.5px solid rgba(35,54,93,0.1); border-radius:14px; overflow:hidden; background:var(--ab-white); box-shadow:var(--ab-soft); }
+.page-content .hero-stat { padding:22px 28px; text-align:center; flex:1 1 110px; border-right:1px solid rgba(35,54,93,0.07); transition:background 0.3s; }
+.page-content .hero-stat:last-child { border-right:none; }
+.page-content .hero-stat:hover { background:rgba(212,166,74,0.05); }
+.page-content .hero-stat .num { font-family:'Playfair Display',serif; font-size:clamp(24px,3.5vw,38px); font-weight:900; line-height:1; margin-bottom:5px; }
+.page-content .hero-stat .num em { color:var(--ab-gold-dim); font-style:normal; font-size:60%; }
+.page-content .hero-stat .lbl { font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:#8899bb; }
+
+/* Identity and values */
+.page-content .identity-grid, .page-content .values-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:22px; margin-top:48px; }
+.page-content .id-card, .page-content .val-card { background:var(--ab-white); border-radius:18px; padding:32px 26px; border:1.5px solid rgba(35,54,93,0.09); position:relative; overflow:hidden; transition:all 0.3s; }
+.page-content .id-card:hover, .page-content .val-card:hover { transform:translateY(-7px); box-shadow:var(--ab-lift); border-color:rgba(212,166,74,0.3); }
+.page-content .val-card { text-align:center; }
+.page-content .val-card::before { content:''; position:absolute; top:0; left:0; right:0; height:5px; background:linear-gradient(90deg,var(--blue),var(--gold),var(--maroon)); }
+.page-content .id-icon, .page-content .val-icon { width:56px; height:56px; border-radius:13px; background:linear-gradient(135deg,var(--blue),#2d4a7a); display:flex; align-items:center; justify-content:center; margin-bottom:20px; font-size:21px; color:var(--gold); box-shadow:0 8px 22px rgba(35,54,93,0.2); }
+.page-content .val-icon { border-radius:50%; margin:0 auto 18px; }
+.page-content .id-card h3, .page-content .val-card h3 { font-family:'Playfair Display',serif; font-size:19px; font-weight:700; color:var(--blue); margin-bottom:10px; }
+.page-content .id-card p, .page-content .val-card p { font-size:13px; line-height:1.83; color:#556680; }
+
+/* Centenary */
+.page-content .about > .centenary-section { background:linear-gradient(135deg,var(--ab-blue-dark) 0%,var(--blue) 60%,#2a3f70 100%); }
+.page-content .cent-watermark { position:absolute; right:-60px; top:50%; transform:translateY(-50%); font-family:'Playfair Display',serif; font-size:clamp(180px,26vw,340px); font-weight:900; color:rgba(212,166,74,0.05); line-height:1; pointer-events:none; user-select:none; }
+.page-content .centenary-inner, .page-content .community-inner { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(36px,5vw,72px); align-items:center; position:relative; }
+.page-content .cent-left .section-title, .page-content .comm-left .section-title { color:var(--ab-white); }
+.page-content .cent-left .section-desc, .page-content .comm-left .section-desc { color:rgba(255,255,255,0.7); }
+.page-content .cent-left .section-desc.small { margin-top:14px; font-size:clamp(13px,1.5vw,16px); }
+.page-content .cent-image-wrap { margin:26px 0; background:#fff; padding:12px; border-radius:18px; border:1px solid rgba(212,166,74,0.3); box-shadow:0 12px 30px rgba(0,0,0,0.1); position:relative; overflow:hidden; display:inline-block; max-width:100%; }
+.page-content .cent-image-wrap::before { content:''; position:absolute; top:0; left:0; width:4px; height:100%; background:var(--gold); }
+.page-content .cent-image-wrap img { display:block; width:100%; height:auto; border-radius:10px; transition:transform 0.5s ease; }
+.page-content .cent-image-wrap:hover img { transform:scale(1.03); }
+.page-content .theme-tag { display:inline-block; background:rgba(212,166,74,0.18); border:1px solid rgba(212,166,74,0.4); border-radius:8px; padding:7px 16px; margin-top:18px; font-size:12.5px; font-weight:700; color:var(--ab-gold-light); letter-spacing:1px; }
+.page-content .timeline { position:relative; padding-left:50px; }
+.page-content .timeline::before { content:''; position:absolute; left:18px; top:0; bottom:0; width:2px; background:linear-gradient(to bottom,var(--gold),rgba(212,166,74,0.1)); }
+.page-content .tl-item { position:relative; margin-bottom:28px; }
+.page-content .tl-item:last-child { margin-bottom:0; }
+.page-content .tl-dot { position:absolute; left:-50px; top:3px; width:38px; height:38px; border-radius:50%; background:var(--blue); border:2px solid var(--gold); display:flex; align-items:center; justify-content:center; font-family:'Playfair Display',serif; font-size:9px; font-weight:700; color:var(--gold); z-index:1; }
+.page-content .tl-year { font-size:10px; font-weight:800; color:var(--gold); letter-spacing:2px; margin-bottom:4px; }
+.page-content .tl-text { font-size:13px; color:rgba(255,255,255,0.65); line-height:1.65; }
+
+/* Leadership */
+.page-content .about > .leadership-section, .page-content .about > .events-section, .page-content .about > .contact-section { background:var(--ab-light); }
+.page-content .org-image-container { display:flex; justify-content:center; padding:clamp(20px,4vw,50px) 0; }
+.page-content .org-image-frame { max-width:960px; width:100%; background:var(--ab-white); padding:clamp(10px,2vw,22px); border-radius:22px; border:1.5px solid rgba(212,166,74,0.2); box-shadow:var(--ab-lift); position:relative; transition:transform 0.4s; }
+.page-content .org-image-frame:hover { transform:translateY(-4px); border-color:var(--gold); }
+.page-content .org-image-frame img { width:100%; height:auto; display:block; border-radius:10px; }
+.page-content .org-image-frame::before { content:''; position:absolute; left:0; top:20%; bottom:20%; width:4px; background:var(--gold); border-radius:0 4px 4px 0; }
+.page-content .leaders-grid { display:flex; flex-wrap:wrap; justify-content:center; gap:22px; margin-top:48px; }
+.page-content .leader-card { flex:0 1 300px; max-width:320px; background:var(--ab-white); border-radius:20px; overflow:hidden; border:1.5px solid rgba(35,54,93,0.08); box-shadow:var(--ab-soft); transition:all 0.3s; }
+.page-content .leader-card:hover { transform:translateY(-7px); box-shadow:var(--ab-lift); }
+.page-content .lc-top { background:linear-gradient(135deg,var(--blue),#2d4a7a); padding:30px 22px 26px; text-align:center; position:relative; }
+.page-content .lc-top::after { content:''; position:absolute; bottom:-1px; left:0; right:0; height:22px; background:var(--ab-white); clip-path:ellipse(55% 100% at 50% 100%); }
+.page-content .lc-avatar { width:82px; height:82px; border-radius:50%; margin:0 auto 14px; border:3px solid var(--gold); overflow:hidden; background:rgba(212,166,74,0.15); display:flex; align-items:center; justify-content:center; }
+.page-content .lc-avatar img { width:100%; height:100%; object-fit:cover; object-position:top; }
+.page-content .lc-initials { font-family:'Playfair Display',serif; font-size:28px; font-weight:900; color:var(--gold); }
+.page-content .lc-name { font-family:'Playfair Display',serif; font-size:17px; font-weight:700; color:var(--ab-white); margin-bottom:3px; }
+.page-content .lc-role { font-size:9.5px; color:var(--ab-gold-light); font-weight:700; letter-spacing:1.5px; text-transform:uppercase; }
+.page-content .lc-body { padding:26px 22px 22px; }
+.page-content .lc-body p { font-size:13px; line-height:1.76; color:#556680; }
+.page-content .lc-badges { display:flex; flex-wrap:wrap; gap:5px; margin-top:12px; }
+.page-content .lc-badge { padding:3px 9px; border-radius:100px; font-size:9px; font-weight:700; letter-spacing:0.5px; background:rgba(35,54,93,0.07); color:var(--blue); }
+
+/* Academics */
+.page-content .school-tabs { display:flex; flex-wrap:wrap; gap:7px; margin:36px 0 28px; }
+.page-content .s-tab { padding:8px 18px; border-radius:100px; font-family:inherit; font-size:11.5px; font-weight:700; letter-spacing:0.5px; cursor:pointer; border:1.5px solid rgba(35,54,93,0.15); color:var(--blue); background:transparent; transition:all 0.25s; }
+.page-content .s-tab:hover, .page-content .s-tab.active { background:var(--blue); color:var(--ab-white); border-color:var(--blue); }
+.page-content .schools-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr)); gap:18px; }
+.page-content .school-card { background:var(--ab-light); border-radius:15px; padding:24px 20px; border:1.5px solid rgba(35,54,93,0.07); transition:all 0.3s; display:none; overflow:hidden; }
+.page-content .school-card.vis { display:block; animation:ab-card 0.4s ease both; }
+.page-content .school-card:hover { background:var(--ab-white); border-color:rgba(212,166,74,0.3); transform:translateY(-4px); box-shadow:var(--ab-soft); }
+.page-content .school-card-icon { font-size:26px; color:var(--blue); margin-bottom:12px; }
+.page-content .school-card h4 { font-family:'Playfair Display',serif; font-size:15px; font-weight:700; color:var(--blue); margin-bottom:6px; }
+.page-content .school-card p { font-size:12px; color:#778899; line-height:1.7; }
+.page-content .school-badge { display:inline-block; margin-top:10px; padding:3px 9px; border-radius:100px; font-size:9px; font-weight:700; letter-spacing:1px; background:rgba(35,54,93,0.08); color:var(--blue); }
+
+/* Achievements */
+.page-content .about > .ach-section { background:linear-gradient(135deg,var(--ab-maroon-dark),var(--maroon),#8a2d3a); }
+.page-content .ach-section .section-eyebrow { color:var(--gold); }
+.page-content .ach-section .section-title { color:var(--ab-white); }
+.page-content .ach-section .section-desc { color:rgba(255,255,255,0.6); max-width:620px; margin:0 auto; }
+.page-content .ach-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr)); gap:18px; margin-top:48px; }
+.page-content .ach-card { text-align:center; padding:clamp(24px,3.5vw,38px) 18px; background:rgba(255,255,255,0.06); border:1px solid rgba(212,166,74,0.2); border-radius:18px; transition:all 0.3s; }
+.page-content .ach-card:hover { background:rgba(212,166,74,0.12); transform:scale(1.04); border-color:rgba(212,166,74,0.5); }
+.page-content .ach-num { font-family:'Playfair Display',serif; font-size:clamp(34px,4.5vw,50px); font-weight:900; color:var(--gold); line-height:1; }
+.page-content .ach-num sup { font-size:50%; vertical-align:super; }
+.page-content .ach-lbl { font-size:10.5px; font-weight:700; letter-spacing:1px; color:rgba(255,255,255,0.55); margin-top:8px; }
+.page-content .ach-icon { font-size:18px; color:rgba(212,166,74,0.5); margin-bottom:8px; }
+.page-content .rankings-row { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr)); gap:18px; margin-top:22px; }
+.page-content .rank-card { background:rgba(255,255,255,0.06); border:1px solid rgba(212,166,74,0.2); border-radius:14px; padding:24px 20px; text-align:center; transition:all 0.3s; }
+.page-content .rank-card:hover { border-color:rgba(212,166,74,0.5); background:rgba(212,166,74,0.08); }
+.page-content .rank-title { font-size:10px; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:var(--gold); margin-bottom:8px; }
+.page-content .rank-val { font-family:'Playfair Display',serif; font-size:clamp(24px,3.5vw,36px); font-weight:900; color:var(--ab-white); }
+.page-content .rank-val em { color:var(--gold); font-style:normal; font-size:70%; }
+.page-content .rank-sub { font-size:10.5px; color:rgba(255,255,255,0.4); margin-top:5px; }
+
+/* Events */
+.page-content .events-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr)); gap:22px; margin-top:48px; }
+.page-content .event-card { background:var(--ab-white); border-radius:18px; padding:clamp(20px,2.5vw,32px); border:1.5px solid rgba(35,54,93,0.08); display:flex; gap:20px; box-shadow:var(--ab-soft); transition:all 0.3s; }
+.page-content .event-card:hover { transform:translateY(-5px); box-shadow:var(--ab-lift); border-color:rgba(212,166,74,0.25); }
+.page-content .event-date { flex-shrink:0; width:60px; height:66px; background:linear-gradient(135deg,var(--blue),#2d4a7a); border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.page-content .event-day { font-family:'Playfair Display',serif; font-size:20px; font-weight:900; color:var(--gold); line-height:1; }
+.page-content .event-month { font-size:8.5px; font-weight:700; letter-spacing:1.5px; color:rgba(255,255,255,0.5); text-transform:uppercase; margin-top:2px; }
+.page-content .event-tag { display:inline-block; padding:2px 9px; border-radius:100px; font-size:8.5px; font-weight:800; letter-spacing:1.5px; text-transform:uppercase; background:rgba(212,166,74,0.12); color:var(--ab-gold-dim); margin-bottom:7px; }
+.page-content .event-title { font-family:'Playfair Display',serif; font-size:15px; font-weight:700; color:var(--blue); margin-bottom:6px; }
+.page-content .event-desc { font-size:12px; color:#778899; line-height:1.75; }
+
+/* Community */
+.page-content .about > .community-section { background:var(--blue); }
+.page-content .comm-stats { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:32px; }
+.page-content .comm-stat { background:rgba(255,255,255,0.07); border:1px solid rgba(212,166,74,0.2); border-radius:13px; padding:20px 16px; text-align:center; }
+.page-content .cs-num { font-family:'Playfair Display',serif; font-size:30px; font-weight:900; color:var(--gold); line-height:1; }
+.page-content .cs-lbl { font-size:10px; font-weight:700; letter-spacing:0.5px; color:rgba(255,255,255,0.5); margin-top:5px; }
+.page-content .comm-img-grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+.page-content .comm-img-card { border-radius:14px; overflow:hidden; aspect-ratio:4/3; background:rgba(255,255,255,0.08); border:1px solid rgba(212,166,74,0.15); display:flex; align-items:center; justify-content:center; font-size:36px; color:rgba(212,166,74,0.3); transition:all 0.3s; position:relative; }
+.page-content .comm-img-card img { width:100%; height:100%; object-fit:cover; position:absolute; inset:0; }
+.page-content .comm-img-card:hover { border-color:rgba(212,166,74,0.4); transform:scale(1.02); }
+.page-content .comm-img-placeholder { z-index:1; }
+.page-content .comm-img-card img + .comm-img-placeholder { z-index:0; }
+
+/* Contact */
+.page-content .contact-inner { max-width:860px; margin:0 auto; }
+.page-content .contact-info-centered { margin-top:48px; }
+.page-content .ci-card { background:var(--ab-white); border-radius:20px; border:1.5px solid rgba(35,54,93,0.09); box-shadow:var(--ab-soft); padding:clamp(20px,4vw,40px); margin-bottom:24px; }
+.page-content .ci-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:26px 40px; }
+.page-content .ci-item { display:flex; align-items:flex-start; gap:14px; min-width:0; }
+.page-content .ci-icon { width:44px; height:44px; border-radius:11px; flex-shrink:0; background:var(--blue); display:flex; align-items:center; justify-content:center; font-size:16px; color:var(--gold); box-shadow:0 5px 18px rgba(35,54,93,0.15); }
+.page-content .ci-text { min-width:0; }
+.page-content .ci-item h4 { font-size:9.5px; font-weight:800; letter-spacing:2px; text-transform:uppercase; color:var(--ab-gold-dim); margin-bottom:5px; }
+.page-content .ci-item p, .page-content .ci-item a { font-size:13px; color:#445566; text-decoration:none; line-height:1.7; display:block; word-break:break-word; transition:color 0.2s; }
+.page-content .ci-item a:hover { color:var(--ab-gold-dim); }
+.page-content .map-embed { border-radius:14px; overflow:hidden; border:1.5px solid rgba(35,54,93,0.1); box-shadow:var(--ab-soft); }
+.page-content .map-embed iframe { width:100%; height:280px; border:none; display:block; }
+
+@media (max-width:1024px) {
+  .page-content .centenary-inner, .page-content .community-inner { grid-template-columns:minmax(0,1fr); gap:44px; }
+}
+@media (max-width:600px) {
+  .page-content .ci-grid { grid-template-columns:minmax(0,1fr); gap:18px; }
+}
+@media (max-width:480px) {
+  .page-content .hero-stats { flex-direction:column; }
+  .page-content .hero-stat { flex:none; border-right:none; border-bottom:1px solid rgba(35,54,93,0.07); }
+  .page-content .hero-stat:last-child { border-bottom:none; }
+  .page-content .comm-stats { grid-template-columns:1fr; }
+  .page-content .event-card { gap:14px; }
+}
+</style>
 </head>
 <body>
 <site-header></site-header>
 
 <main class="page-content">
-<div class="container">
-  <h1 class="page-title">Loyola College</h1>
-  <div class="card">
-    <!-- PASTE THIS PAGE'S CONTENT HERE -->
-    <p>Content coming soon.</p>
+  <div class="container">
+    <h1 class="page-title">About Us</h1>
+    <div class="about">
+
+<section class="hero-banner">
+  <div class="hero-shapes"><div class="hs"></div><div class="hs"></div><div class="hs"></div></div>
+  <div class="hero-inner">
+    <div class="centenary-pill"><span class="cpill-dot"></span><span>Centenary Celebrations 2024 – 2025</span><span class="cpill-dot"></span></div>
+    <h2 class="hero-h1">Loyola College<br><em>(Autonomous)</em></h2>
+    <p class="hero-addr"><i class="fas fa-map-marker-alt" style="color:var(--ab-gold-dim);margin-right:6px;"></i>Sterling Road, Nungambakkam · Chennai – 600 034 · Tamil Nadu, India</p>
+    <div class="motto-box">
+      <div class="motto-latin">Luceat Lux Vestra</div>
+      <div class="motto-eng"><i class="fas fa-star" style="margin-right:6px;font-size:8px;"></i>Let Your Light Shine<i class="fas fa-star" style="margin-left:6px;font-size:8px;"></i></div>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num"><span id="h-c1">0</span><em>+</em></div><div class="lbl"><i class="fas fa-calendar-check" style="margin-right:4px;"></i>Years of Excellence</div></div>
+      <div class="hero-stat"><div class="num"><span id="h-c2">0</span><em>K+</em></div><div class="lbl"><i class="fas fa-user-graduate" style="margin-right:4px;"></i>Students Enrolled</div></div>
+      <div class="hero-stat"><div class="num"><span id="h-c4">0</span><em>+</em></div><div class="lbl"><i class="fas fa-book-open" style="margin-right:4px;"></i>Programmes Offered</div></div>
+    </div>
   </div>
-</div>
+</section>
+
+<section class="identity-section" id="about">
+  <div class="center reveal">
+    <div class="section-eyebrow"><i class="fas fa-info-circle"></i> Our Identity</div>
+    <h2 class="section-title">Who <em>We Are</em></h2>
+    <p class="section-desc intro">A government-aided Catholic minority institution run by the Society of Jesus — committed to holistic, transformative education for all, regardless of caste, creed or community.</p>
+  </div>
+  <div class="identity-grid">
+    <div class="id-card reveal"><div class="id-icon"><i class="fas fa-bullseye"></i></div><h3>Our Mission</h3><p>To provide university education in a Christian Jesuit atmosphere of academic rigour — forming men and women for others, particularly from underserved, Dalit and Catholic communities — who lead with conscience and compassion.</p></div>
+    <div class="id-card reveal"><div class="id-icon"><i class="fas fa-eye"></i></div><h3>Our Vision</h3><p>To be a premier institution of excellence inspiring innovation, upholding social justice, and creating globally conscious graduates who carry the Jesuit legacy of intellectual depth and moral courage into every walk of life.</p></div>
+    <div class="id-card reveal"><div class="id-icon"><i class="fas fa-hands-helping"></i></div><h3>Community Outreach</h3><p>Every UG student completes 120 hours of community service across 50+ urban villages in Chennai. The LRRS initiative aided 1,750+ flood victims. Service to others is woven into every Loyola education.</p></div>
+    <div class="id-card reveal"><div class="id-icon"><i class="fas fa-cross"></i></div><h3>Jesuit Heritage</h3><p>Named after Saint Ignatius of Loyola (1491–1556), founder of the Society of Jesus. For a century, the Jesuit principle of <em>cura personalis</em> — care for the whole person — has guided every decision at this institution.</p></div>
+  </div>
+</section>
+
+<section class="centenary-section" id="centenary">
+  <div class="cent-watermark">100</div>
+  <div class="centenary-inner">
+    <div class="cent-left reveal-left">
+      <div class="section-eyebrow" style="color:var(--gold);"><i class="fas fa-star"></i> A Century of Light</div>
+      <h2 class="section-title">100 Years of <em>Shaping Lives</em></h2>
+      <p class="section-desc">Loyola College, Chennai, celebrated its grand centenary in 2024–2025 — a hundred years of illuminating minds, transforming lives, and building leaders who serve society with integrity and compassion.</p>
+      <p class="section-desc small">The centenary was inaugurated with a solemn Eucharistic Celebration on 31 July 2024, followed by a civic function graced by Tamil Nadu Chief Minister M.K. Stalin on 1 August 2024.</p>
+      <div class="cent-image-wrap"><img src="https://lh3.googleusercontent.com/d/1_QNCg_qT56IcdLPE_JRlDLmOYbyCJHGF" alt="Centenary Celebration"></div>
+      <div class="theme-tag"><i class="fas fa-quote-left" style="margin-right:7px;opacity:0.6;"></i>"Expansion, Inclusion &amp; Excellence"</div>
+    </div>
+    <div class="timeline reveal-right">
+      <div class="tl-item"><div class="tl-dot">1925</div><div class="tl-year"><i class="fas fa-flag"></i> FOUNDED</div><div class="tl-text">Founded by Fr. Francis Bertram SJ with 75 students in Mathematics, History and Economics on Sterling Road, Nungambakkam, Chennai.</div></div>
+      <div class="tl-item"><div class="tl-dot">1944</div><div class="tl-year"><i class="fas fa-graduation-cap"></i> UNIVERSITY AFFILIATION</div><div class="tl-text">Affiliated to the University of Madras; expanded to Science and Commerce streams, growing into a full-fledged degree college.</div></div>
+      <div class="tl-item"><div class="tl-dot">1978</div><div class="tl-year"><i class="fas fa-award"></i> AUTONOMOUS STATUS</div><div class="tl-text">Among the first eight colleges in India to receive autonomous status from UGC, empowering the college to design its own curriculum.</div></div>
+      <div class="tl-item"><div class="tl-dot">2004</div><div class="tl-year"><i class="fas fa-certificate"></i> NAAC A+++ ACCREDITATION</div><div class="tl-text">Accredited with the highest NAAC A+++ grade with distinction. Consistently ranked among India's top autonomous colleges in Arts, Science &amp; Commerce.</div></div>
+      <div class="tl-item"><div class="tl-dot">2024</div><div class="tl-year"><i class="fas fa-star"></i> CENTENARY CELEBRATIONS</div><div class="tl-text">100 glorious years. International education conclaves, the Loyola Shyam Kothari Centenary Building, and the Loyola Research Endowment Fund launched.</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="leadership-section" id="leadership">
+  <div class="center reveal">
+    <div class="section-eyebrow"><i class="fas fa-sitemap"></i> Administration &amp; Leadership</div>
+    <h2 class="section-title">Our <em>Leadership</em></h2>
+    <p class="section-desc intro">Dedicated Jesuit priests and distinguished educators guiding Loyola's century-old mission with wisdom, faith and vision.</p>
+  </div>
+  <div class="org-image-container reveal">
+    <div class="org-image-frame"><img src="https://lh3.googleusercontent.com/d/1QSXttj4adLGeby5xxZ16vGaIdkAQRJgN" alt="Loyola Leadership Organogram"></div>
+  </div>
+  <div class="leaders-grid">
+    <div class="leader-card reveal">
+      <div class="lc-top">
+        <div class="lc-avatar"><img src="https://lh3.googleusercontent.com/d/1W6AFv7r8mmcSl9UxNkK461P7N13Pv1_u" alt="St. Ignatius" onerror="this.style.display='none';this.parentNode.innerHTML='<span class=\'lc-initials\'>IL</span>'"></div>
+        <div class="lc-name">St. Ignatius of Loyola</div>
+        <div class="lc-role"><i class="fas fa-cross" style="margin-right:4px;"></i>Patron &amp; Founder, SJ</div>
+      </div>
+      <div class="lc-body">
+        <p>Born in 1491 in the Basque region of Spain, Ignatius founded the Society of Jesus in 1540. His vision of an educated, spiritually formed, and socially engaged human being remains the bedrock of every Jesuit institution worldwide.</p>
+        <div class="lc-badges"><span class="lc-badge">Society of Jesus</span><span class="lc-badge">1491–1556</span><span class="lc-badge">Canonized 1622</span></div>
+      </div>
+    </div>
+    <div class="leader-card reveal">
+      <div class="lc-top">
+        <div class="lc-avatar"><img src="https://lh3.googleusercontent.com/d/1wT2l7xu8j8MZ5r4rhaFdvpRqBS2uhInZ" alt="Rev. Fr. Francis Bertram" onerror="this.style.display='none';this.parentNode.innerHTML='<span class=\'lc-initials\'>FB</span>'"></div>
+        <div class="lc-name">Rev. Francis Bertram, SJ</div>
+        <div class="lc-role"><i class="fas fa-school" style="margin-right:4px;"></i>Founder &amp; First Principal</div>
+      </div>
+      <div class="lc-body">
+        <p>The visionary French Jesuit priest who founded Loyola College in July 1925 with just 75 students in three disciplines. His courage and faith laid the cornerstone of an institution that would illuminate Tamil Nadu for a century.</p>
+        <div class="lc-badges"><span class="lc-badge">Principal 1925–1935</span><span class="lc-badge">French Jesuit</span></div>
+      </div>
+    </div>
+    <div class="leader-card reveal">
+      <div class="lc-top">
+        <div class="lc-avatar"><img src="https://lh3.googleusercontent.com/d/1Rl9mcD5vaSp4Ma3RkuDTcRLsRONPCH9R" alt="Rev. Dr. Antony Robinson" onerror="this.style.display='none';this.parentNode.innerHTML='<span class=\'lc-initials\'>RS</span>'"></div>
+        <div class="lc-name">Rev. Dr. Antony Robinson, SJ</div>
+        <div class="lc-role">Rector</div>
+      </div>
+      <div class="lc-body"><p>The Rector provides spiritual and administrative oversight of the entire Loyola community, guiding the institution in its Jesuit mission and charting the course during the historic centenary year.</p></div>
+    </div>
+    <div class="leader-card reveal">
+      <div class="lc-top">
+        <div class="lc-avatar"><img src="https://lh3.googleusercontent.com/d/12--dnP2bkubF5IfuHnALMJrIsvme9klM" alt="Rev. Dr. D. Thomas Alexander" onerror="this.style.display='none';this.parentNode.innerHTML='<span class=\'lc-initials\'>TA</span>'"></div>
+        <div class="lc-name">Rev. Dr. D. Thomas Alexander, SJ</div>
+        <div class="lc-role">Secretary &amp; Correspondent</div>
+      </div>
+      <div class="lc-body"><p>Provides visionary leadership and administrative guidance in alignment with the college's Jesuit mission of academic excellence and social transformation.</p></div>
+    </div>
+    <div class="leader-card reveal">
+      <div class="lc-top">
+        <div class="lc-avatar"><img src="https://lh3.googleusercontent.com/d/1485FubqOgTWVVfn_wuP0hnt21FgpvXVo" alt="Rev. Dr. A. Louis Arockiaraj" onerror="this.style.display='none';this.parentNode.innerHTML='<span class=\'lc-initials\'>LA</span>'"></div>
+        <div class="lc-name">Rev. Dr. A. Louis Arockiaraj, SJ</div>
+        <div class="lc-role">Principal</div>
+      </div>
+      <div class="lc-body"><p>Leads academic excellence across 60+ programmes, fosters innovation and research, and upholds Loyola's century-old commitment to social responsibility.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="academics-section" id="academics">
+  <div class="center reveal">
+    <div class="section-eyebrow"><i class="fas fa-graduation-cap"></i> Knowledge &amp; Discovery</div>
+    <h2 class="section-title">Schools of <em>Excellence</em></h2>
+    <p class="section-desc" style="color:#000;max-width:660px;margin:0 auto;">24 UG, 21 PG and 16 Ph.D. programmes across 10 Schools of Excellence — the only Indian college ranked in the Top 10 in Arts, Science <em>and</em> Commerce by India Today.</p>
+  </div>
+  <div class="school-tabs reveal">
+    <button type="button" class="s-tab active" onclick="filterSchool('all',this)">All Schools</button>
+    <button type="button" class="s-tab" onclick="filterSchool('commerce',this)">Commerce &amp; Economics</button>
+    <button type="button" class="s-tab" onclick="filterSchool('comp',this)">Computational Sciences</button>
+    <button type="button" class="s-tab" onclick="filterSchool('she',this)">Human Excellence</button>
+    <button type="button" class="s-tab" onclick="filterSchool('humanities',this)">Humanities &amp; Social Science</button>
+    <button type="button" class="s-tab" onclick="filterSchool('languages',this)">Languages</button>
+    <button type="button" class="s-tab" onclick="filterSchool('life',this)">Life Sciences</button>
+    <button type="button" class="s-tab" onclick="filterSchool('media',this)">Media Studies</button>
+    <button type="button" class="s-tab" onclick="filterSchool('phyedu',this)">Physical Education</button>
+    <button type="button" class="s-tab" onclick="filterSchool('science',this)">Physical Sciences</button>
+    <button type="button" class="s-tab" onclick="filterSchool('service',this)">Service Learning</button>
+    <button type="button" class="s-tab" onclick="filterSchool('phd',this)">Research - Units</button>
+    <button type="button" class="s-tab" onclick="filterSchool('course',this)">Units - Offering Courses</button>
+  </div>
+  <div class="schools-grid" id="schoolsGrid">
+    <div class="school-card vis" data-cat="life"><div class="school-card-icon"><i class="fas fa-dna"></i></div><h4>Advanced Zoology &amp; Biotechnology</h4><p>The Department of Natural Sciences was started in 1948. A full-fledged Department of Zoology was started in 1957 offering B.Sc Zoology.</p><span class="school-badge">Life Sciences</span></div>
+    <div class="school-card vis" data-cat="life"><div class="school-card-icon"><i class="fas fa-seedling"></i></div><h4>Plant Biology &amp; Biotechnology</h4><p>The Department of Plant Biology and Biotechnology was sprouted in 1950.</p><span class="school-badge">Life Sciences</span></div>
+    <div class="school-card vis" data-cat="she"><div class="school-card-icon"><i class="fas fa-user-graduate"></i></div><h4>Academic Unit (SHE)</h4><p>The School of Human Excellence is a special academic unit of Loyola College committed to offer Holistic Formation to every loyolite.</p><span class="school-badge">Human Excellence</span></div>
+    <div class="school-card vis" data-cat="science"><div class="school-card-icon"><i class="fas fa-atom"></i></div><h4>Physics</h4><p>Established in 1926, just a year after the college was founded, to offer physics for the intermediate programme.</p><span class="school-badge">Physical Sciences</span></div>
+    <div class="school-card vis" data-cat="science"><div class="school-card-icon"><i class="fas fa-vial"></i></div><h4>Chemistry &amp; Food Chemistry</h4><p>Teaching of Chemistry initiated by Prof. R. Viraraghava Sarama in 1926 with 64 students in Mathematics, Physics and Chemistry.</p><span class="school-badge">Physical Sciences</span></div>
+    <div class="school-card vis" data-cat="comp"><div class="school-card-icon"><i class="fas fa-laptop-code"></i></div><h4>Computer Science</h4><p>The Department of Computer Science was started in the year 1993 in Shift II.</p><span class="school-badge">Computational Sciences</span></div>
+    <div class="school-card vis" data-cat="comp"><div class="school-card-icon"><i class="fas fa-microchip"></i></div><h4>Data Science</h4><p>The Department of Data Science offers M.Sc (Data Science) Programme from June 2019.</p><span class="school-badge">Computational Sciences</span></div>
+    <div class="school-card vis" data-cat="comp"><div class="school-card-icon"><i class="fas fa-calculator"></i></div><h4>Mathematics</h4><p>The department of Mathematics was established in 1925 with a B.A. in Mathematics.</p><span class="school-badge">Computational Sciences</span></div>
+    <div class="school-card vis" data-cat="comp"><div class="school-card-icon"><i class="fas fa-chart-pie"></i></div><h4>Statistics</h4><p>Established as an undergraduate department in 1959 and upgraded to postgraduate in 1982 with M.Sc.(Statistics).</p><span class="school-badge">Computational Sciences</span></div>
+    <div class="school-card vis" data-cat="commerce"><div class="school-card-icon"><i class="fas fa-users-cog"></i></div><h4>BBA</h4><p>The department of Business Administration was started in the year 1999 in Shift-II.</p><span class="school-badge">Commerce &amp; Economics</span></div>
+    <div class="school-card vis" data-cat="commerce"><div class="school-card-icon"><i class="fas fa-file-invoice-dollar"></i></div><h4>B.Com (Accounting &amp; Finance)</h4><p>The Department of B.Com (Accounting &amp; Finance) was established in the year 2020.</p><span class="school-badge">Commerce &amp; Economics</span></div>
+    <div class="school-card vis" data-cat="commerce"><div class="school-card-icon"><i class="fas fa-laptop-house"></i></div><h4>B.Com (Computer Applications)</h4><p>The Department of B.Com (Computer Applications) was established in the year 2020.</p><span class="school-badge">Commerce &amp; Economics</span></div>
+    <div class="school-card vis" data-cat="commerce"><div class="school-card-icon"><i class="fas fa-user-tie"></i></div><h4>B.Com (Corporate Secretaryship)</h4><p>The department of B.Com Corporate Secretaryship was started in the year 2000.</p><span class="school-badge">Commerce &amp; Economics</span></div>
+    <div class="school-card vis" data-cat="commerce"><div class="school-card-icon"><i class="fas fa-award"></i></div><h4>B.Com (Honours)</h4><p>The Department of B.Com (Honours) was established in 2018 at Loyola College.</p><span class="school-badge">Commerce &amp; Economics</span></div>
+    <div class="school-card vis" data-cat="commerce"><div class="school-card-icon"><i class="fas fa-store"></i></div><h4>Commerce</h4><p>The Department of Commerce was established in the year 1945 with B.Com Degree course.</p><span class="school-badge">Commerce &amp; Economics</span></div>
+    <div class="school-card vis" data-cat="commerce"><div class="school-card-icon"><i class="fas fa-coins"></i></div><h4>Economics</h4><p>One of the first three Departments started in 1925 along with Mathematics and History, with 75 students in undergraduate courses.</p><span class="school-badge">Commerce &amp; Economics</span></div>
+    <div class="school-card vis" data-cat="humanities"><div class="school-card-icon"><i class="fas fa-brain"></i></div><h4>Counselling Psychology</h4><p>Ethics, logic and philosophical foundations of human thought and action.</p><span class="school-badge">Humanities &amp; Social Science</span></div>
+    <div class="school-card vis" data-cat="humanities"><div class="school-card-icon"><i class="fas fa-monument"></i></div><h4>History and Applied History</h4><p>The Department of History has a history as old as Loyola College itself, founded on 7th July, 1925.</p><span class="school-badge">Humanities &amp; Social Science</span></div>
+    <div class="school-card vis" data-cat="humanities"><div class="school-card-icon"><i class="fas fa-globe-americas"></i></div><h4>International Relations</h4><p>International Relations (IR), also referred to as Global Politics, is often considered an offshoot of Political Science.</p><span class="school-badge">Humanities &amp; Social Science</span></div>
+    <div class="school-card vis" data-cat="humanities"><div class="school-card-icon"><i class="fas fa-lightbulb"></i></div><h4>Philosophy</h4><p>The University of Madras gave its approval in 1998 to start the department of philosophy at the post-graduate level.</p><span class="school-badge">Humanities &amp; Social Science</span></div>
+    <div class="school-card vis" data-cat="humanities"><div class="school-card-icon"><i class="fas fa-users"></i></div><h4>Sociology</h4><p>Founded in 1983, the Department of Sociology has been a pioneer in providing quality education and fostering understanding of human relationships.</p><span class="school-badge">Humanities &amp; Social Science</span></div>
+    <div class="school-card vis" data-cat="humanities"><div class="school-card-icon"><i class="fas fa-hands-helping"></i></div><h4>Social Work</h4><p>The Department of Social Work was established by Rev. Fr. Devasia, S.J., in 1954 as the Institute of Social Science.</p><span class="school-badge">Humanities &amp; Social Science</span></div>
+    <div class="school-card vis" data-cat="languages"><div class="school-card-icon"><i class="fas fa-spell-check"></i></div><h4>English</h4><p>The Department of English was started in 1925 and has a very illustrious history.</p><span class="school-badge">Languages</span></div>
+    <div class="school-card vis" data-cat="languages"><div class="school-card-icon"><i class="fas fa-atlas"></i></div><h4>French</h4><p>French was taught by Rev.Fr.Auguste Sauliere from the inception of the college in 1925.</p><span class="school-badge">Languages</span></div>
+    <div class="school-card vis" data-cat="languages"><div class="school-card-icon"><i class="fas fa-language"></i></div><h4>Hindi</h4><p>Hindi was introduced in the Department of Oriental Languages as Part-1 Language in the year 1937.</p><span class="school-badge">Languages</span></div>
+    <div class="school-card vis" data-cat="languages"><div class="school-card-icon"><i class="fas fa-pen-nib"></i></div><h4>Sanskrit</h4><p>Sanskrit was introduced in the Department of Oriental Languages as Part-1 Language.</p><span class="school-badge">Languages</span></div>
+    <div class="school-card vis" data-cat="languages"><div class="school-card-icon"><i class="fas fa-book-reader"></i></div><h4>Tamil</h4><p>சிறப்புமிகு இயேசு சபையினரால் 1925 இல் தொடங்கப்பெற்ற புகழ்மிகு இலயோலா கல்லூரியில் தமிழ்த்துறை தோற்றுவிக்கப்பட்டது.</p><span class="school-badge">Languages</span></div>
+    <div class="school-card vis" data-cat="media"><div class="school-card-icon"><i class="fas fa-cubes"></i></div><h4>Bachelor in Multimedia and Animation</h4><p>A three year B.Sc in Multimedia and Animation was initiated in 2014 in the department of Visual Communication.</p><span class="school-badge">Media Studies</span></div>
+    <div class="school-card vis" data-cat="media"><div class="school-card-icon"><i class="fas fa-camera-retro"></i></div><h4>Visual Communications</h4><p>Grew from 'The Loyola Art Club' of the 1970s into LIVCOM, offering a Diploma in Visual Communication from 1979.</p><span class="school-badge">Media Studies</span></div>
+    <div class="school-card vis" data-cat="media"><div class="school-card-icon"><i class="fas fa-broadcast-tower"></i></div><h4>Digital Journalism &amp; 3D Animation</h4><p>Under the DDU Kaushal Kendra initiative to boost vocational education and bridge the industry-academia gap.</p><span class="school-badge">Media Studies</span></div>
+    <div class="school-card vis" data-cat="phyedu"><div class="school-card-icon"><i class="fas fa-running"></i></div><h4>Physical Education</h4><p>A proud tradition of sporting excellence at Loyola College spanning a century of athletic achievement.</p><span class="school-badge">Physical Education</span></div>
+    <div class="school-card vis" data-cat="service"><div class="school-card-icon"><i class="fas fa-hand-holding-heart"></i></div><h4>Outreach</h4><p>The School of Service Learning was introduced in 2001–2002 to make students experience the struggles of marginalised sections of society.</p><span class="school-badge">Service Learning</span></div>
+    <div class="school-card vis" data-cat="phd"><div class="school-card-icon"><i class="fas fa-balance-scale"></i></div><h4>CSSEIP</h4><p>Centre for the Study of Social Exclusion and Inclusive Policy, established in 2014–2015 to address social exclusion in Indian society.</p><span class="school-badge">Research - Units</span></div>
+    <div class="school-card vis" data-cat="phd"><div class="school-card-icon"><i class="fas fa-microscope"></i></div><h4>Entomology Research Institute (ERI)</h4><p>Dedicated to research in environment, sustainable agriculture and human welfare through eco-friendly technologies.</p><span class="school-badge">Research - Units</span></div>
+    <div class="school-card vis" data-cat="phd"><div class="school-card-icon"><i class="fas fa-bolt"></i></div><h4>Loyola Institute of Frontier Energy (LIFE)</h4><p>An interdisciplinary research institute started in 1995 with faculty from Chemistry, Physics and Zoology.</p><span class="school-badge">Research - Units</span></div>
+    <div class="school-card vis" data-cat="phd"><div class="school-card-icon"><i class="fas fa-search"></i></div><h4>LISSTAR</h4><p>Loyola Institute of Social Science Training and Research, a humanities research unit instituted in 2007.</p><span class="school-badge">Research - Units</span></div>
+    <div class="school-card vis" data-cat="course"><div class="school-card-icon"><i class="fas fa-newspaper"></i></div><h4>Certificate Programs (CAJ &amp; CAM)</h4><p>In collaboration with Tamil Nadu Skill Development Corporation — certificate programs in Applied Journalism and AI for Media.</p><span class="school-badge">Units - Offering Courses</span></div>
+    <div class="school-card vis" data-cat="course"><div class="school-card-icon"><i class="fas fa-handshake"></i></div><h4>LIAC – International Collaboration</h4><p>Equips students with a global mindset. Programmes: BBA France, B.Com Honours, B.Com (Accounting &amp; Finance), B.Com (Computer Applications).</p><span class="school-badge">Units - Offering Courses</span></div>
+    <div class="school-card vis" data-cat="course"><div class="school-card-icon"><i class="fas fa-tools"></i></div><h4>LIVE – Vocational Education</h4><p>Loyola Institute of Vocational Education, offering skills-based programmes aligned with UGC and Government of Tamil Nadu directives.</p><span class="school-badge">Units - Offering Courses</span></div>
+    <div class="school-card vis" data-cat="course"><div class="school-card-icon"><i class="fas fa-university"></i></div><h4>PU-LCS (Pondicherry University)</h4><p>MBA programmes: Marketing, Finance, International Business, Human Resource Management, General, and Operations &amp; Supply Chain Management.</p><span class="school-badge">Units - Offering Courses</span></div>
+  </div>
+</section>
+
+<section class="ach-section" id="achievements">
+  <div class="center reveal">
+    <div class="section-eyebrow"><i class="fas fa-trophy"></i> Recognition &amp; Rankings</div>
+    <h2 class="section-title">A Century of <em>Achievements</em></h2>
+    <p class="section-desc">Loyola's legacy of distinction — reflected in national rankings, research output, and a global alumni community that spans continents.</p>
+  </div>
+  <div class="ach-grid">
+    <div class="ach-card reveal"><div class="ach-icon"><i class="fas fa-user-graduate"></i></div><div class="ach-num"><span id="a-c1">0</span><sup>K+</sup></div><div class="ach-lbl">Students Enrolled</div></div>
+    <div class="ach-card reveal"><div class="ach-icon"><i class="fas fa-microscope"></i></div><div class="ach-num"><span id="a-c3">0</span><sup>+</sup></div><div class="ach-lbl">Ph.D. Research Scholars</div></div>
+    <div class="ach-card reveal"><div class="ach-icon"><i class="fas fa-chalkboard-teacher"></i></div><div class="ach-num"><span id="a-c2">0</span><sup>+</sup></div><div class="ach-lbl">Faculty Members</div></div>
+    <div class="ach-card reveal"><div class="ach-icon"><i class="fas fa-globe"></i></div><div class="ach-num"><span id="a-c5">0</span><sup>+</sup></div><div class="ach-lbl">Faculty with Ph.D</div></div>
+    <div class="ach-card reveal"><div class="ach-icon"><i class="fas fa-book-open"></i></div><div class="ach-num"><span id="a-c4">0</span><sup>+</sup></div><div class="ach-lbl">Admin Staff</div></div>
+  </div>
+  <div class="rankings-row">
+    <div class="rank-card reveal"><div class="rank-title"><i class="fas fa-certificate" style="margin-right:4px;"></i>NAAC Accreditation</div><div class="rank-val">A<em>+++</em></div><div class="rank-sub">Grade with Distinction</div></div>
+    <div class="rank-card reveal"><div class="rank-title"><i class="fas fa-newspaper" style="margin-right:4px;"></i>India Today Ranking</div><div class="rank-val">Top <em>10</em></div><div class="rank-sub">Arts, Science &amp; Commerce — Only such college in India</div></div>
+    <div class="rank-card reveal"><div class="rank-title"><i class="fas fa-chart-bar" style="margin-right:4px;"></i>NIRF</div><div class="rank-val"><em>#1</em></div><div class="rank-sub">Research Perception Score</div></div>
+    <div class="rank-card reveal"><div class="rank-title"><i class="fas fa-map" style="margin-right:4px;"></i>Campus Area</div><div class="rank-val">99<em> ac</em></div><div class="rank-sub">Urban campus, Nungambakkam</div></div>
+  </div>
+</section>
+
+<section class="events-section">
+  <div class="center reveal">
+    <div class="section-eyebrow"><i class="fas fa-calendar-alt"></i> 2024 – 2025</div>
+    <h2 class="section-title">Centenary <em>Events</em></h2>
+    <p class="section-desc intro">A landmark year of celebrations, conclaves, and milestones marking 100 radiant years of Loyola's light.</p>
+  </div>
+  <div class="events-grid">
+    <div class="event-card reveal"><div class="event-date"><div class="event-day">31</div><div class="event-month">Jul 2024</div></div><div class="event-body"><span class="event-tag"><i class="fas fa-star" style="margin-right:3px;"></i>Inaugural</span><div class="event-title">Solemn Eucharistic Celebration</div><div class="event-desc">The centenary commenced with a sacred Eucharistic celebration, marking 100 years of faith, service and excellence in the Jesuit tradition.</div></div></div>
+    <div class="event-card reveal"><div class="event-date"><div class="event-day">01</div><div class="event-month">Aug 2024</div></div><div class="event-body"><span class="event-tag"><i class="fas fa-flag" style="margin-right:3px;"></i>Civic Function</span><div class="event-title">Grand Centenary Civic Function</div><div class="event-desc">Inaugurated by Tamil Nadu Chief Minister M.K. Stalin, with dignitaries, alumni and guests celebrating a century of academic glory and Jesuit service.</div></div></div>
+    <div class="event-card reveal"><div class="event-date"><div class="event-day" style="font-size:15px;">2024</div><div class="event-month">–2025</div></div><div class="event-body"><span class="event-tag"><i class="fas fa-globe" style="margin-right:3px;"></i>Academics</span><div class="event-title">International Education Conclave</div><div class="event-desc">A landmark international conference drawing scholars, educators and policymakers to chart the future of higher education with Jesuit values.</div></div></div>
+    <div class="event-card reveal"><div class="event-date"><div class="event-day" style="font-size:15px;">2025</div><div class="event-month">Launch</div></div><div class="event-body"><span class="event-tag"><i class="fas fa-building" style="margin-right:3px;"></i>Infrastructure</span><div class="event-title">Loyola Shyam Kothari Centenary Building</div><div class="event-desc">Four new state-of-the-art classrooms funded through generous CSR contributions including ₹1 Crore from Martin Charitable Trust.</div></div></div>
+    <div class="event-card reveal"><div class="event-date"><div class="event-day" style="font-size:15px;">2025</div><div class="event-month">Fund</div></div><div class="event-body"><span class="event-tag"><i class="fas fa-flask" style="margin-right:3px;"></i>Research</span><div class="event-title">Loyola Research Endowment Fund</div><div class="event-desc">Launched by the Loyola Alumni Association to support research scholars, especially non-stipendiary scholars pursuing advanced academic inquiry.</div></div></div>
+    <div class="event-card reveal"><div class="event-date"><div class="event-day" style="font-size:13px;">Year</div><div class="event-month">Long</div></div><div class="event-body"><span class="event-tag"><i class="fas fa-users" style="margin-right:3px;"></i>Alumni</span><div class="event-title">Centenary Alumni Homecoming</div><div class="event-desc">A global reconnection of thousands of Loyolites across generations — celebrating bonds, memories and achievements of an unbroken century.</div></div></div>
+  </div>
+</section>
+
+<section class="values-section" id="values">
+  <div class="center reveal">
+    <div class="section-eyebrow"><i class="fas fa-heart"></i> Ignatian Pedagogy</div>
+    <h2 class="section-title">Our Core <em>Values</em></h2>
+    <p class="section-desc intro">Rooted in the Jesuit principles that have guided generations of Loyolites to lead purposeful, compassionate lives.</p>
+  </div>
+  <div class="values-grid">
+    <div class="val-card reveal"><div class="val-icon"><i class="fas fa-balance-scale"></i></div><h3>Faith &amp; Justice</h3><p>Deeply committed to spiritual formation and social justice. Loyola educates students to challenge inequality and advocate for those at the margins of society.</p></div>
+    <div class="val-card reveal"><div class="val-icon"><i class="fas fa-fire"></i></div><h3>Magis — Excellence</h3><p>The Jesuit call to always do more — to pursue greater excellence in academics, service, and character. Every Loyolite is challenged to reach beyond the ordinary.</p></div>
+    <div class="val-card reveal"><div class="val-icon"><i class="fas fa-hands"></i></div><h3>Men &amp; Women for Others</h3><p>The defining phrase of Jesuit education. Loyola forms graduates who place service to others at the heart of their personal and professional lives.</p></div>
+    <div class="val-card reveal"><div class="val-icon"><i class="fas fa-hand-holding-heart"></i></div><h3>Cura Personalis</h3><p>Care for the whole person — intellectual, emotional, spiritual and social. Every student is known, valued and guided in their unique journey of growth.</p></div>
+    <div class="val-card reveal"><div class="val-icon"><i class="fas fa-globe-asia"></i></div><h3>Global Solidarity</h3><p>A worldwide network of Jesuit institutions sharing values, research and academic collaboration — Loyola graduates join a truly global community of conscience.</p></div>
+    <div class="val-card reveal"><div class="val-icon"><i class="fas fa-graduation-cap"></i></div><h3>Academic Rigour</h3><p>Intellectual excellence through innovative pedagogy, interdisciplinary research, and a curriculum that constantly evolves to meet the demands of the modern world.</p></div>
+  </div>
+</section>
+
+<section class="community-section">
+  <div class="community-inner">
+    <div class="comm-left reveal-left">
+      <div class="section-eyebrow" style="color:var(--gold);"><i class="fas fa-hands-helping"></i> Service to Society</div>
+      <h2 class="section-title">Transforming <em>Communities</em></h2>
+      <p class="section-desc">Loyola believes education must serve society. Every student is formed not just as a professional but as a socially responsible human being — through immersive community engagement and lifelong values of service.</p>
+      <div class="comm-stats">
+        <div class="comm-stat"><div class="cs-num">120</div><div class="cs-lbl">Hours of Community Service per UG student</div></div>
+        <div class="comm-stat"><div class="cs-num">50+</div><div class="cs-lbl">Urban Villages Engaged in Chennai</div></div>
+        <div class="comm-stat"><div class="cs-num">1,750+</div><div class="cs-lbl">Flood Victims Aided (LRRS 2015)</div></div>
+        <div class="comm-stat"><div class="cs-num">100+</div><div class="cs-lbl">Years of Jesuit Service</div></div>
+      </div>
+    </div>
+    <div class="comm-img-grid reveal-right">
+      <div class="comm-img-card"><img src="https://lh3.googleusercontent.com/d/17Oh7Q9TlF7loXDYiGRmhtRNPbX0LFx3U" alt="Loyola Campus" onerror="this.style.display='none'"><i class="fas fa-university comm-img-placeholder"></i></div>
+      <div class="comm-img-card"><img src="https://lh3.googleusercontent.com/d/1k1FIp603gYievUsVP9VcWpVhDd_B_YXQ" alt="Loyola Service" onerror="this.style.display='none'"><i class="fas fa-hands-helping comm-img-placeholder"></i></div>
+      <div class="comm-img-card"><img src="https://lh3.googleusercontent.com/d/177y9DN6_CY9LZn468nFojAYCV52mkxRk" alt="Loyola Graduation" onerror="this.style.display='none'"><i class="fas fa-graduation-cap comm-img-placeholder"></i></div>
+      <div class="comm-img-card"><img src="https://lh3.googleusercontent.com/d/1amdCSZCoYFOKylHkrZURR_in8yLeJ5WV" alt="Loyola Activity" onerror="this.style.display='none'"><i class="fas fa-graduation-cap comm-img-placeholder"></i></div>
+    </div>
+  </div>
+</section>
+
+<section class="contact-section" id="contact">
+  <div class="contact-inner">
+    <div class="center reveal">
+      <div class="section-eyebrow"><i class="fas fa-envelope"></i> Get In Touch</div>
+      <h2 class="section-title">Contact <em>Us</em></h2>
+    </div>
+    <div class="contact-info-centered reveal">
+      <div class="ci-card">
+        <div class="ci-grid">
+          <div class="ci-item"><div class="ci-icon"><i class="fas fa-map-marker-alt"></i></div><div class="ci-text"><h4>Address</h4><p>Loyola College (Autonomous)<br>Sterling Road, Nungambakkam<br>Chennai – 600 034, Tamil Nadu, India</p></div></div>
+          <div class="ci-item"><div class="ci-icon"><i class="fas fa-phone"></i></div><div class="ci-text"><h4>Phone</h4><a href="tel:+914428178200">+91 - 44 - 28178200</a></div></div>
+          <div class="ci-item"><div class="ci-icon"><i class="fas fa-envelope"></i></div><div class="ci-text"><h4>Email</h4><a href="mailto:welcome@loyolacollege.edu">welcome@loyolacollege.edu</a><a href="mailto:helpdesk@loyolacollege.edu">helpdesk@loyolacollege.edu</a></div></div>
+          <div class="ci-item"><div class="ci-icon"><i class="fas fa-globe"></i></div><div class="ci-text"><h4>Website</h4><a href="https://www.loyolacollege.edu" target="_blank" rel="noopener">www.loyolacollege.edu</a></div></div>
+        </div>
+      </div>
+      <div class="map-embed">
+        <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3886.6025642646394!2d80.2312674757342!3d13.061033213000632!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3a52668542b9ca6b%3A0xfe3d86401c60ec27!2sLoyola%20College!5e0!3m2!1sen!2sin!4v1715331000000!5m2!1sen!2sin" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Loyola College Location"></iframe>
+      </div>
+    </div>
+  </div>
+</section>
+
+    </div>
+  </div>
 </main>
 
 <site-footer></site-footer>
+<script>
+(function () {
+  const all = (s) => document.querySelectorAll('.page-content ' + s);
+
+  /* Scroll reveal */
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => { if (e.isIntersecting) setTimeout(() => e.target.classList.add('visible'), i * 80); });
+  }, { threshold: 0.07, rootMargin: '0px 0px -30px 0px' });
+  ['.reveal', '.reveal-left', '.reveal-right'].forEach(s => all(s).forEach(el => observer.observe(el)));
+
+  /* Counters */
+  function animateCount(id, target, duration = 1800) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    let start = 0;
+    const step = target / (duration / 16);
+    const t = setInterval(() => {
+      start = Math.min(start + step, target);
+      el.textContent = Math.floor(start);
+      if (start >= target) clearInterval(t);
+    }, 16);
+  }
+  animateCount('h-c1', 100);
+  animateCount('h-c2', 10);
+  animateCount('h-c4', 60);
+
+  const achObserver = new IntersectionObserver((entries) => {
+    if (entries[0].isIntersecting) {
+      animateCount('a-c1', 10); animateCount('a-c2', 436); animateCount('a-c3', 291);
+      animateCount('a-c4', 191); animateCount('a-c5', 262);
+      achObserver.disconnect();
+    }
+  }, { threshold: 0.1 });
+  achObserver.observe(document.querySelector('.page-content .ach-section'));
+
+  /* School filter (global because the tab buttons call it) */
+  window.filterSchool = function (cat, btn) {
+    all('.s-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    all('.school-card').forEach((c, i) => {
+      const show = cat === 'all' || c.dataset.cat === cat;
+      c.classList.toggle('vis', show);
+      if (show) c.style.animationDelay = (i * 0.035) + 's';
+    });
+  };
+})();
+</script>
 </body>
 </html>
