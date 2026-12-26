@@ -28,7 +28,7 @@
 .page-content .ann-portal .thumb-box img { width: 100%; height: 100%; object-fit: cover; }
 .page-content .ann-portal .details { flex: 1; min-width: 200px; }
 .page-content .ann-portal .item-tag { font-size: 9px; font-weight: 700; color: var(--maroon); text-transform: uppercase; }
-.page-content .ann-portal .item-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--blue); margin: 5px 0; cursor: pointer; font-weight: bold; white-space: pre-line; }
+.page-content .ann-portal .item-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--blue); margin: 5px 0; cursor: pointer; font-weight: bold; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.35; }
 .page-content .ann-portal .item-meta { font-size: 10px; color: #777; }
 .page-content .ann-portal .item-desc { font-size: 12px; color: #444; margin-top: 8px; line-height: 1.5; white-space: pre-line; }
 .page-content .ann-portal .expanded-container { max-height: 0; overflow: hidden; transition: max-height 0.5s ease; margin-top: 10px; background: #111; border-radius: 12px; }
@@ -46,6 +46,7 @@
 .page-content .ann-portal .item-card:not(.has-image) .item-title { cursor: default; }
 .page-content .ann-portal .file-link { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--maroon); }
 .page-content .ann-portal .item-card.has-image .file-link { display: none; }
+.page-content .ann-portal .item-card.has-image.many .file-link { display: inline-block; margin-right: 10px; }
 </style>
 </head>
 <body>
@@ -89,18 +90,39 @@ function toggleFilters() {
     document.getElementById("filterArrow").innerHTML = active ? '<i class="fas fa-chevron-up"></i>' : '<i class="fas fa-chevron-down"></i>';
 }
 
+function csvRows(text) {
+    const rows = [[]]; let cell = "", quoted = false;
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (quoted) {
+            if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+            else if (c === '"') quoted = false;
+            else cell += c;
+        } else if (c === '"') quoted = true;
+        else if (c === ",") { rows[rows.length - 1].push(cell.trim()); cell = ""; }
+        else if (c === "\n") { rows[rows.length - 1].push(cell.trim()); cell = ""; rows.push([]); }
+        else if (c !== "\r") cell += c;
+    }
+    rows[rows.length - 1].push(cell.trim());
+    return rows.filter(r => r.some(Boolean));
+}
+
+function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function linkList(v) {
+    return String(v || "").split("|").map(s => s.trim()).filter(s => /^https?:\/\//i.test(s));
+}
+
 function parseCSV(text) {
-    const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
-    const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
-    return lines.slice(1).map(line => {
-        const values = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
-        let obj = {};
-        headers.forEach((h, i) => {
-            let val = values[i] ? values[i].replace(/^"|"$/g, '').trim() : "";
-            obj[h] = val.replace(/\\n/g, '\n');
-        });
+    const lines = csvRows(text);
+    const headers = (lines[0] || []).map(h => h.toLowerCase());
+    return lines.slice(1).map(values => {
+        const obj = {};
+        headers.forEach((h, i) => { obj[h] = (values[i] || "").replace(/\\n/g, '\n'); });
         return obj;
-    });
+    }).filter(r => r.title);
 }
 
 function getDriveUrl(link, size = 'w400') {
@@ -112,7 +134,7 @@ function getDriveUrl(link, size = 'w400') {
 fetch(CSV_URL).then(res => res.text()).then(csv => {
     allRecords = parseCSV(csv);
     const labs = [...new Set(allRecords.map(r => r.label))].filter(Boolean).sort();
-    labs.forEach(l => document.getElementById("filterLabel").innerHTML += `<option value="${l}">${l}</option>`);
+    labs.forEach(l => document.getElementById("filterLabel").add(new Option(l, l)));
     applyFilters();
 }).then(() => {
     document.getElementById("annLoader").style.display = "none";
@@ -130,7 +152,7 @@ function applyFilters() {
 
     let filtered = allRecords.filter(r => {
         const itemDate = r.from.split("-").reverse().join("-");
-        const matchQ = (r.title + r.description).toLowerCase().includes(q);
+        const matchQ = [r.title, r.description, r["a. no."]].join(" ").toLowerCase().includes(q);
         const matchLab = !lab || r.label === lab;
         const matchDate = (!ds || itemDate >= ds) && (!de || itemDate <= de);
         return matchQ && matchLab && matchDate;
@@ -150,24 +172,25 @@ function render(data) {
     body.innerHTML = "";
     document.getElementById("statsBar").innerText = `Showing ${data.length} Announcements`;
     data.forEach((r, idx) => {
-        const link = (r.attachment || '').trim();
-        const hasLink = /^https?:\/\//i.test(link);
+        const links = linkList(r.attachment);
+        const link = links[0] || '';
+        const hasLink = links.length > 0;
         const card = document.createElement("div");
-        card.className = "item-card";
+        card.className = links.length > 1 ? "item-card many" : "item-card";
         card.innerHTML = `
             <div class="item-layout">
-                ${hasLink ? `<div class="thumb-box" onclick="toggleExpand(${idx})"><img src="${getDriveUrl(link, 'w200')}" alt="Attachment preview"></div>` : ''}
+                ${hasLink ? `<div class="thumb-box" onclick="toggleExpand(${idx})"><img src="${esc(getDriveUrl(link, 'w200'))}" alt="Attachment preview"></div>` : ''}
                 <div class="details">
-                    <div class="item-tag"><i class="fas fa-tag"></i> ${r.label || 'Announcement'}</div>
-                    <div class="item-title" onclick="toggleExpand(${idx})">${r.title}</div>
-                    <div class="item-meta"><i class="far fa-calendar-alt"></i> ${r.from}</div>
-                    <div class="item-desc">${r.description}</div>
-                    ${hasLink ? `<a class="file-link" href="${link}" target="_blank" rel="noopener"><i class="fas fa-paperclip"></i> Open Attachment</a>` : ''}
+                    <div class="item-tag"><i class="fas fa-tag"></i> ${esc(r.label || 'Announcement')}</div>
+                    <div class="item-title" onclick="toggleExpand(${idx})">${esc(r.title)}</div>
+                    <div class="item-meta"><i class="far fa-calendar-alt"></i> ${esc(r.from)}</div>
+                    <div class="item-desc">${esc(r.description)}</div>
+                    ${links.map((l, i) => `<a class="file-link" href="${esc(l)}" target="_blank" rel="noopener"><i class="fas fa-paperclip"></i> Open Attachment${links.length > 1 ? " " + (i + 1) : ""}</a>`).join(" ")}
                 </div>
             </div>
             ${hasLink ? `<div class="expanded-container" id="expand-${idx}">
                 <div class="inner-slider"><img alt="Attachment"></div>
-                <div style="text-align:center; padding:10px;"><a href="${link}" target="_blank" rel="noopener" style="color:var(--gold); font-size:12px;"><i class="fas fa-external-link-alt"></i> Open Full Document</a></div>
+                <div style="text-align:center; padding:10px;"><a href="${esc(link)}" target="_blank" rel="noopener" style="color:var(--gold); font-size:12px;"><i class="fas fa-external-link-alt"></i> Open Full Document</a></div>
             </div>` : ''}
         `;
         const thumb = card.querySelector('.thumb-box img');
