@@ -4,13 +4,17 @@
    To preview one page: add ?theme=pongal to its address. */
 (function () {
   const FORCE = '';
-  const THEMES = [
-     /*{ name: 'christmas', from: '12-15', to: '01-05', script: '/common/effects/christmas-snow.js' },*/
-      { name: 'newyear', from: '12-15', to: '01-07', script: '/common/effects/newyear.js' }
-     /* { name: 'pongal', from: '01-13', to: '01-07', script: '/common/effects/pongal.js' },
-     { name: 'pongal', from: '01-13', to: '01-17', script: '/common/effects/wish-card.js',
-      title: 'Happy Pongal', text: 'Wishing you a joyful harvest festival.',
-      image: '' /* optional: '/common/images/pongal.png' replaces the drawing */
+    const THEMES = [
+    // Festivals
+    // { name: 'christmas', from: '12-15', to: '12-30', script: '/common/effects/christmas-snow.js' },
+   // { name: 'newyear',   from: '12-31', to: '01-02', script: '/common/effects/newyear.js' },
+   // { name: 'pongal',    from: '01-13', to: '01-17', script: '/common/effects/pongal.js' },
+
+    // Exams (sample dates, change to your college timetable)
+    { name: 'exam', from: '12-15', to: '02-13', script: '/common/effects/exam.js?type=cia1' },
+    { name: 'exam', from: '03-15', to: '03-20', script: '/common/effects/exam.js?type=cia2' },
+    { name: 'exam', from: '04-05', to: '04-14', script: '/common/effects/exam.js?type=practical' },
+    { name: 'exam', from: '04-20', to: '05-15', script: '/common/effects/exam.js?type=semester' }
   ];
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', month: '2-digit', day: '2-digit' }).format(new Date()).slice(-5);
   const inRange = t => t.from <= t.to ? today >= t.from && today <= t.to : today >= t.from || today <= t.to;
