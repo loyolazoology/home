@@ -6,7 +6,8 @@
   const FORCE = '';
   const THEMES = [
      /*{ name: 'christmas', from: '12-15', to: '01-05', script: '/common/effects/christmas-snow.js' },*/
-      { name: 'pongal', from: '12-15', to: '01-05', script: '/common/effects/pongal.js' },
+      { name: 'newyear', from: '12-15', to: '01-07', script: '/common/effects/newyear.js' },
+     { name: 'pongal', from: '01-13', to: '01-07', script: '/common/effects/pongal.js' },
      { name: 'pongal', from: '01-13', to: '01-17', script: '/common/effects/wish-card.js',
       title: 'Happy Pongal', text: 'Wishing you a joyful harvest festival.',
       image: '' /* optional: '/common/images/pongal.png' replaces the drawing */ } 
