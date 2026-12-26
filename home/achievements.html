@@ -79,7 +79,7 @@
         .ach-date { font-size: 10px; font-weight: 700; background: var(--azbt-blue); color: #fff; padding: 3px 10px; border-radius: 4px; }
         .ach-category { font-size: 10px; font-weight: 700; background: #E9ECEF; color: var(--azbt-blue); padding: 4px 10px; border-radius: 4px; text-transform: uppercase; }
 
-        .ach-heading { font-size: clamp(14px, 3.5vw, 16px); color: var(--azbt-blue); font-weight: 600; line-height: 1.3; margin-bottom: 5px; }
+        .ach-heading { overflow-wrap: anywhere; font-size: clamp(14px, 3.5vw, 16px); color: var(--azbt-blue); font-weight: 600; line-height: 1.3; margin-bottom: 5px; }
         .ach-desc { font-size: clamp(11.5px, 3vw, 13px); color: #555; line-height: 1.5; margin-bottom: 8px; }
 
         .ach-link { display: inline-flex; align-items: center; gap: 6px; background: var(--azbt-blue); color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 5px; font-size: 11px; font-weight: 500; transition: 0.3s; }
@@ -129,6 +129,31 @@
 <script>
 const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQhak6CKqjDSP4kcJGoLGQsFwhpa6nxR0DKMzxSbTlbbfZknIkMtp6uUfuLoWHpcU6Xr5AtODMlf4JV/pub?gid=0&single=true&output=csv";
 
+function csvRows(text) {
+    const rows = [[]]; let cell = "", quoted = false;
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (quoted) {
+            if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+            else if (c === '"') quoted = false;
+            else cell += c;
+        } else if (c === '"') quoted = true;
+        else if (c === ",") { rows[rows.length - 1].push(cell.trim()); cell = ""; }
+        else if (c === "\n") { rows[rows.length - 1].push(cell.trim()); cell = ""; rows.push([]); }
+        else if (c !== "\r") cell += c;
+    }
+    rows[rows.length - 1].push(cell.trim());
+    return rows.filter(r => r.some(Boolean));
+}
+
+function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function linkList(v) {
+    return String(v || "").split("|").map(s => s.trim()).filter(s => /^https?:\/\//i.test(s));
+}
+
 function parseDate(d) {
     if(!d) return new Date(0);
     const [dd, mm, yyyy] = d.split("-");
@@ -141,22 +166,22 @@ function formatDate(d) {
 
 function processText(text) {
     if (!text) return "";
-    return text.replace(/\\n/g, "<br>").replace(/\n/g, "<br>");
+    return esc(text).replace(/\\n/g, "<br>").replace(/\n/g, "<br>");
 }
 
 fetch(CSV_URL).then(res => res.text()).then(data => {
-    const rows = data.split(/\r?\n/).slice(1).filter(row => row.trim() !== "");
+    const rows = csvRows(data).slice(1);
     const now = new Date();
     const viewport = document.getElementById("achViewport");
     
     let achList = [];
 
     rows.forEach(row => {
-        const cols = row.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(v => v.replace(/"/g,"").trim());
-        const [from, to, title, description, category, link, highlight] = cols;
+        const [from, to, title, description, category, link, highlight] = row;
         if (!from || !title) return;
         const fDate = parseDate(from);
         const tDate = to ? parseDate(to) : new Date(now.getFullYear() + 1, 0, 1);
+        tDate.setHours(23, 59, 59, 999);   // include the whole last day
 
         if (now >= fDate && now <= tDate) {
             achList.push({ from, fDate, title, description, category, link, isImp: highlight && highlight.toUpperCase() === "YES" });
@@ -182,11 +207,11 @@ fetch(CSV_URL).then(res => res.text()).then(data => {
             item.innerHTML = `
                 <div class="ach-info-row">
                     <span class="ach-date"><i class="fa-solid fa-calendar-day"></i> ${formatDate(info.from)}</span>
-                    ${info.category ? `<span class="ach-category"><i class="fa-solid fa-tag"></i> ${info.category}</span>` : ""}
+                    ${info.category ? `<span class="ach-category"><i class="fa-solid fa-tag"></i> ${esc(info.category)}</span>` : ""}
                 </div>
                 <div class="ach-heading">${processText(info.title)}</div>
                 <div class="ach-desc">${processText(info.description)}</div>
-                ${info.link ? `<a class="ach-link" href="${info.link}" target="_blank"><i class="fa-solid fa-paperclip"></i> View Achievement</a>` : ""}`;
+                ${linkList(info.link).length ? `<a class="ach-link" href="${esc(linkList(info.link)[0])}" target="_blank" rel="noopener"><i class="fa-solid fa-paperclip"></i> View Achievement</a>` : ""}`;
 
             if (info.isImp) {
                 const wrap = document.createElement("div"); wrap.className = "important-wrapper";
