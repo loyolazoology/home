@@ -1,7 +1,6 @@
-/* Wish card. Title, text and image come from the list in theme.js. */
+/* Wish card. Today's wishes come from a Google Sheet (see Code.gs). */
 (function () {
-  const wish = window.WISH;
-  if (!wish || document.getElementById('wish-card')) return;
+  const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzOMq0ChkDXPsvkJbmZJFebrqLUjIIgPaDG-rKLvYx_csyJRoUAbVk0tHSUukNCKXd7Lg/exec';
 
   const pot = `<svg viewBox="0 0 200 160" width="180" aria-hidden="true">
     <circle cx="100" cy="62" r="55" fill="#FFE08A"/>
@@ -13,34 +12,55 @@
     <path d="M70 152L82 140M130 152L118 140" stroke="#6b4a2b" stroke-width="7" stroke-linecap="round"/>
   </svg>`;
 
-  const back = document.createElement('div');
-  back.id = 'wish-card';
-  back.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,24,56,.55);z-index:10000';
-  back.innerHTML = `
-    <div role="dialog" aria-modal="true" style="position:relative;width:100%;max-width:340px;background:#FFF9EC;border:3px solid #D4A64A;border-radius:18px;padding:28px 22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)">
-      <button aria-label="Close" style="position:absolute;top:8px;right:12px;border:0;background:none;font-size:26px;cursor:pointer;color:#6C232E">&times;</button>
-      <div class="art"></div>
-      <h2 style="margin:12px 0 6px;color:#6C232E;font-family:'Playfair Display',serif"></h2>
-      <p style="margin:0;color:#444;font-family:Poppins,sans-serif;font-size:.9rem"></p>
-    </div>`;
+  // Shows one card, then calls next() when it closes
+  function show(wish, next) {
+    if (document.getElementById('wish-card')) return;
 
-  const art = back.querySelector('.art');
-  if (wish.image) {
-    const img = new Image();
-    img.src = wish.image;
-    img.alt = '';
-    img.style.cssText = 'max-width:100%;max-height:220px;margin:0 auto;display:block';
-    art.appendChild(img);
-  } else {
-    art.innerHTML = pot;
+    const back = document.createElement('div');
+    back.id = 'wish-card';
+    back.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(5,24,56,.55);z-index:10000';
+    back.innerHTML = `
+      <div role="dialog" aria-modal="true" style="position:relative;width:100%;max-width:340px;background:#FFF9EC;border:3px solid #D4A64A;border-radius:18px;padding:28px 22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.3)">
+        <button aria-label="Close" style="position:absolute;top:8px;right:12px;border:0;background:none;font-size:26px;cursor:pointer;color:#6C232E">&times;</button>
+        <div class="art"></div>
+        <h2 style="margin:12px 0 6px;color:#6C232E;font-family:'Playfair Display',serif"></h2>
+        <p style="margin:0;color:#444;font-family:Poppins,sans-serif;font-size:.9rem"></p>
+      </div>`;
+
+    const art = back.querySelector('.art');
+    if (wish.image) {
+      const img = new Image();
+      img.src = wish.image;
+      img.alt = '';
+      img.style.cssText = 'max-width:100%;max-height:220px;margin:0 auto;display:block';
+      art.appendChild(img);
+    } else {
+      art.innerHTML = pot;
+    }
+    back.querySelector('h2').textContent = wish.title || 'Greetings';
+    back.querySelector('p').textContent = wish.text || '';
+
+    let timer;
+    const onKey = e => { if (e.key === 'Escape') close(); };
+    function close() {
+      clearTimeout(timer);
+      removeEventListener('keydown', onKey);
+      back.remove();
+      if (next) next();
+    }
+    back.querySelector('button').onclick = close;
+    back.onclick = e => { if (e.target === back) close(); };
+    addEventListener('keydown', onKey);
+    document.body.appendChild(back);
+    timer = setTimeout(close, 8000);
   }
-  back.querySelector('h2').textContent = wish.title || 'Greetings';
-  back.querySelector('p').textContent = wish.text || '';
 
-  const close = () => back.remove();
-  back.querySelector('button').onclick = close;
-  back.onclick = e => { if (e.target === back) close(); };
-  addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
-  document.body.appendChild(back);
-  setTimeout(close, 8000);
+  function showAll(list) {
+    if (list.length) show(list[0], () => showAll(list.slice(1)));
+  }
+
+  fetch(SHEET_URL)
+    .then(r => r.json())
+    .then(showAll)
+    .catch(e => console.warn('Wish card: could not read the sheet', e));
 })();
