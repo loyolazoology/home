@@ -11,8 +11,8 @@
    // { name: 'pongal',    from: '01-13', to: '01-17', script: '/common/effects/pongal.js' },
 
     // Exams (sample dates, change to your college timetable)
-    { name: 'exam', from: '12-15', to: '02-13', script: '/common/effects/exam.js?type=cia1' },
-    { name: 'exam', from: '03-15', to: '03-20', script: '/common/effects/exam.js?type=cia2' },
+    { name: 'exam', from: '01-01', to: '02-13', script: '/common/effects/exam.js?type=cia1' },
+    { name: 'exam', from: '12-15', to: '03-20', script: '/common/effects/exam.js?type=cia2' },
     { name: 'exam', from: '04-05', to: '04-14', script: '/common/effects/exam.js?type=practical' },
     { name: 'exam', from: '04-20', to: '05-15', script: '/common/effects/exam.js?type=semester' }
   ];
