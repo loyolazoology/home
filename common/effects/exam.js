@@ -1,5 +1,5 @@
 /* Exam week theme: books, pencil and a good-luck message. Dates are controlled by theme.js.
-   Set window.examType before this script loads: 'cia1', 'cia2', 'practical' or 'semester'. */
+   Load as exam.js?type=cia1, cia2, practical or semester. */
 (function () {
   if (document.getElementById('exam-theme')) return;
 
@@ -9,7 +9,10 @@
     practical: ['PRACTICAL', 'Practical Exams'],
     semester: ['END SEM', 'End Semester Exams']
   };
-  const exam = exams[window.examType] || ['EXAMS', 'Exam Week'];
+  // Exam type comes from the script address, e.g. exam.js?type=cia1
+  const src = document.currentScript && document.currentScript.src;
+  const type = (src && new URL(src).searchParams.get('type')) || window.examType;
+  const exam = exams[type] || ['EXAMS', 'Exam Week'];
 
   const style = document.createElement('style');
   style.textContent = `
