@@ -6,15 +6,15 @@
   const FORCE = '';
   const THEMES = [
     // Festivals
-    // { name: 'christmas', from: '12-15', to: '12-30', script: '/common/effects/christmas-snow.js' },
-    // { name: 'newyear',   from: '12-31', to: '01-02', script: '/common/effects/newyear.js' },
-    // { name: 'pongal',    from: '01-13', to: '01-17', script: '/common/effects/pongal.js' },
+   { name: 'christmas', from: '12-15', to: '12-30', script: '/common/effects/christmas-snow.js' },
+   { name: 'newyear',   from: '12-31', to: '01-02', script: '/common/effects/newyear.js' },
+   { name: 'pongal',    from: '01-13', to: '01-17', script: '/common/effects/pongal.js' },
 
     // Exams (sample dates, change to your college timetable)
-    { name: 'cia1',      from: '02-08', to: '02-13', script: '/common/effects/exam.js?type=cia1' },
-    { name: 'cia2',      from: '03-15', to: '03-20', script: '/common/effects/exam.js?type=cia2' },
-    { name: 'practical', from: '04-05', to: '04-14', script: '/common/effects/exam.js?type=practical' },
-    { name: 'semester',  from: '04-20', to: '05-15', script: '/common/effects/exam.js?type=semester' }
+    { name: 'cia1',      from: '01-20', to: '01-28', script: '/common/effects/exam.js?type=cia1' },
+    { name: 'cia2',      from: '03-16', to: '03-23', script: '/common/effects/exam.js?type=cia2' },
+    { name: 'practical', from: '03-29', to: '04-02', script: '/common/effects/exam.js?type=practical' },
+    { name: 'semester',  from: '04-06', to: '04-23', script: '/common/effects/exam.js?type=semester' }
   ];
 
   // Wish card: checks the Google Sheet every day, on top of any theme
