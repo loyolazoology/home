@@ -612,14 +612,21 @@ async function init(){
   /* Rooms: "Class|DayOrder|Hour|Code" → room(s), from the staff timetable sheet */
   stt.forEach(r=>{
     if((r.Source||"").trim()==="Manual")return;
-    const yr=(r.Class||"").trim();
+    const split=v=>String(v||"").split(/\s+\/\s+/).map(s=>s.trim()).filter(Boolean);
+    const classes=split(r.Class);
+    const codes=split(r.SubjectCode||r["Subject Code"]);
+    const rooms=split(r.RoomNo||r["Room No"]||r.Room);
     const ord=normOrd(r.DayOrder||r["Day Order"]||"");
     const hn=hourNum(String(r.Hour||"").trim());
-    const code=(r.SubjectCode||r["Subject Code"]||"").trim();
-    const room=(r.RoomNo||r["Room No"]||r.Room||"").trim();
-    if(!yr||!ord||!hn||!code||!room)return;
-    const k=roomKey(yr,ord,hn,code);
-    (ROOM[k]=ROOM[k]||new Set()).add(room);
+    if(!ord||!hn)return;
+    const n=Math.max(classes.length,codes.length,rooms.length);
+    const pick=(a,i)=>a.length===1?a[0]:(a.length===n?a[i]:"");
+    for(let i=0;i<n;i++){
+      const yr=pick(classes,i), code=pick(codes,i), room=pick(rooms,i);
+      if(!yr||!code||!room)continue;
+      const k=roomKey(yr,ord,hn,code);
+      (ROOM[k]=ROOM[k]||new Set()).add(room);
+    }
   });
 
   /* Time periods: Hour → Time string */
