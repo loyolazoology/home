@@ -29,7 +29,7 @@
 .page-content .ach-portal .thumb-box img { width: 100%; height: 100%; object-fit: cover; }
 .page-content .ach-portal .details { flex: 1; min-width: 200px; }
 .page-content .ach-portal .item-tag { font-size: 9px; font-weight: 700; color: var(--gold); text-transform: uppercase; }
-.page-content .ach-portal .item-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--blue); margin: 5px 0; font-weight: bold; white-space: pre-line; }
+.page-content .ach-portal .item-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--blue); margin: 5px 0; font-weight: bold; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.35; }
 .page-content .ach-portal .has-image .item-title { cursor: pointer; }
 .page-content .ach-portal .item-meta { font-size: 10px; color: #777; }
 .page-content .ach-portal .item-desc { font-size: 12px; color: #444; margin-top: 8px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
@@ -83,18 +83,39 @@ function toggleFilters() {
     document.getElementById("filterArrow").innerHTML = active ? '<i class="fas fa-chevron-up"></i>' : '<i class="fas fa-chevron-down"></i>';
 }
 
+function csvRows(text) {
+    const rows = [[]]; let cell = "", quoted = false;
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (quoted) {
+            if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+            else if (c === '"') quoted = false;
+            else cell += c;
+        } else if (c === '"') quoted = true;
+        else if (c === ",") { rows[rows.length - 1].push(cell.trim()); cell = ""; }
+        else if (c === "\n") { rows[rows.length - 1].push(cell.trim()); cell = ""; rows.push([]); }
+        else if (c !== "\r") cell += c;
+    }
+    rows[rows.length - 1].push(cell.trim());
+    return rows.filter(r => r.some(Boolean));
+}
+
+function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function linkList(v) {
+    return String(v || "").split("|").map(s => s.trim()).filter(s => /^https?:\/\//i.test(s));
+}
+
 function parseCSV(text) {
-    const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
-    const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
-    return lines.slice(1).map(line => {
-        const values = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
-        let obj = {};
-        headers.forEach((h, i) => {
-            let val = values[i] ? values[i].replace(/^"|"$/g, '').trim() : "";
-            obj[h] = val.replace(/\\n/g, '\n');
-        });
+    const lines = csvRows(text);
+    const headers = (lines[0] || []).map(h => h.toLowerCase());
+    return lines.slice(1).map(values => {
+        const obj = {};
+        headers.forEach((h, i) => { obj[h] = (values[i] || "").replace(/\\n/g, "\n"); });
         return obj;
-    });
+    }).filter(r => r.title);
 }
 
 function getDriveUrl(link, size = 'w400') {
@@ -112,7 +133,7 @@ function applyFilters() {
 
     const filtered = allRecords.filter(r => {
         const itemDate = (r.from || "").split("-").reverse().join("-");
-        const matchQ = (r.title + r.description).toLowerCase().includes(q);
+        const matchQ = [r.title, r.description, r["u.no."]].join(" ").toLowerCase().includes(q);
         const matchCat = !cat || r.category === cat;
         const matchDate = (!ds || itemDate >= ds) && (!de || itemDate <= de);
         return matchQ && matchCat && matchDate;
@@ -132,23 +153,23 @@ function render(data) {
     body.innerHTML = "";
     document.getElementById("statsBar").innerText = `Displaying ${data.length} Achievements`;
     data.forEach(r => {
-        const links = (r.link || "").split("|").map(s => s.trim()).filter(s => /^https?:\/\//i.test(s));
+        const links = linkList(r.link);
         const card = document.createElement("div");
         card.className = "item-card";
         card.innerHTML = `
             <div class="item-layout">
                 ${links.length ? `<div class="thumb-box"><img alt="Achievement preview"></div>` : ''}
                 <div class="details">
-                    <div class="item-tag"><i class="fas fa-tag"></i> ${r.category || 'Achievement'}</div>
-                    <div class="item-title">${r.title}</div>
-                    <div class="item-meta"><i class="far fa-calendar-alt"></i> ${r.from}</div>
-                    <div class="item-desc">${r.description}</div>
-                    ${links.length ? `<a class="file-link" href="${links[0]}" target="_blank" rel="noopener"><i class="fas fa-paperclip"></i> View Link</a>` : ''}
+                    <div class="item-tag"><i class="fas fa-tag"></i> ${esc(r.category || 'Achievement')}</div>
+                    <div class="item-title">${esc(r.title)}</div>
+                    <div class="item-meta"><i class="far fa-calendar-alt"></i> ${esc(r.from)}</div>
+                    <div class="item-desc">${esc(r.description)}</div>
+                    ${links.map((l, i) => `<a class="file-link" href="${esc(l)}" target="_blank" rel="noopener"><i class="fas fa-paperclip"></i> View Link${links.length > 1 ? " " + (i + 1) : ""}</a>`).join(" ")}
                 </div>
             </div>
             ${links.length ? `<div class="expanded-container">
                 <div class="inner-slider"></div>
-                <div class="view-link"><a href="${links[0]}" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> View Link</a></div>
+                <div class="view-link"><a href="${esc(links[0])}" target="_blank" rel="noopener"><i class="fas fa-external-link-alt"></i> View Link</a></div>
             </div>` : ''}
         `;
         body.appendChild(card);
@@ -217,7 +238,7 @@ function shiftImg(slider, dir) {
 fetch(CSV_URL).then(res => res.text()).then(csv => {
     allRecords = parseCSV(csv);
     const cats = [...new Set(allRecords.map(r => r.category))].filter(Boolean).sort();
-    cats.forEach(c => document.getElementById("filterCat").innerHTML += `<option value="${c}">${c}</option>`);
+    cats.forEach(c => document.getElementById("filterCat").add(new Option(c, c)));
     applyFilters();
 }).catch(() => {
     document.getElementById("statsBar").innerText = "Could not load achievements. Please refresh the page.";
