@@ -2,7 +2,6 @@
 (function () {
     const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzOMq0ChkDXPsvkJbmZJFebrqLUjIIgPaDG-rKLvYx_csyJRoUAbVk0tHSUukNCKXd7Lg/exec';
 
-
   const pot = `<svg viewBox="0 0 200 160" width="180" aria-hidden="true">
     <circle cx="100" cy="62" r="55" fill="#FFE08A"/>
     <path d="M45 135C55 85 45 45 20 20M155 135C145 85 155 45 180 20" stroke="#4C8C3A" stroke-width="7" fill="none" stroke-linecap="round"/>
