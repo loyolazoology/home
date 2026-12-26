@@ -29,7 +29,7 @@
 .page-content .ev-portal .thumb-box img { width: 100%; height: 100%; object-fit: cover; }
 .page-content .ev-portal .details { flex: 1; min-width: 200px; }
 .page-content .ev-portal .item-tag { font-size: 9px; font-weight: 700; color: var(--gold); text-transform: uppercase; }
-.page-content .ev-portal .item-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--blue); margin: 5px 0; font-weight: bold; white-space: pre-line; }
+.page-content .ev-portal .item-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--blue); margin: 5px 0; font-weight: bold; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.35; }
 .page-content .ev-portal .has-image .item-title { cursor: pointer; }
 .page-content .ev-portal .item-meta { font-size: 10px; color: #777; }
 .page-content .ev-portal .item-desc { font-size: 12px; color: #444; margin-top: 8px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
@@ -93,17 +93,45 @@ function toggleFilters() {
     setArrow($("filterArea").classList.toggle("active"));
 }
 
+function csvRows(text) {
+    const rows = [[]]; let cell = "", quoted = false;
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (quoted) {
+            if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+            else if (c === '"') quoted = false;
+            else cell += c;
+        } else if (c === '"') quoted = true;
+        else if (c === ",") { rows[rows.length - 1].push(cell.trim()); cell = ""; }
+        else if (c === "\n") { rows[rows.length - 1].push(cell.trim()); cell = ""; rows.push([]); }
+        else if (c !== "\r") cell += c;
+    }
+    rows[rows.length - 1].push(cell.trim());
+    return rows.filter(r => r.some(Boolean));
+}
+
+function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function linkList(v) {
+    return String(v || "").split("|").map(s => s.trim()).filter(s => /^https?:\/\//i.test(s));
+}
+
 function parseCSV(text) {
-    const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
-    const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
-    return lines.slice(1).map(line => {
-        const values = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+    const lines = csvRows(text);
+    const headers = (lines[0] || []).map(h => h.toLowerCase());
+    return lines.slice(1).map(values => {
         const obj = {};
-        headers.forEach((h, i) => obj[h] = values[i] ? values[i].replace(/"/g, "").trim().replace(/\\n/g, '\n') : "");
+        headers.forEach((h, i) => { if (h) obj[h] = (values[i] || "").replace(/\\n/g, '\n'); });
+        ["start_time", "end_time"].forEach(k => {
+            const t = (obj[k] || "").match(/^(\d{1,2}):(\d{2})/);
+            obj[k] = t ? t[1].padStart(2, "0") + ":" + t[2] : "";
+        });
         const match = (obj.event_id || "").match(/\d{4}/);
         if (match) obj.year_label = `20${match[0].substring(0, 2)}–20${match[0].substring(2, 4)}`;
         return obj;
-    });
+    }).filter(r => r.event_name);
 }
 
 /* Google Drive makes preview images for images, PDFs and Docs */
@@ -170,19 +198,19 @@ function render(data) {
     body.innerHTML = "";
     $("statsBar").innerText = `Total Completed Events: ${data.length}`;
     data.forEach(r => {
-        const links = (r.invitation_link || "").split("|").map(s => s.trim()).filter(Boolean);
+        const links = linkList(r.invitation_link);
         const card = document.createElement("div");
         card.className = "item-card";
         card.innerHTML = `
             <div class="item-layout">
                 ${links.length ? `<div class="thumb-box"><img alt="Event invitation preview"></div>` : ''}
                 <div class="details">
-                    <div class="item-tag"><i class="fas fa-tag"></i> ${r.event_type || 'Event'} | ${r.year_label || ''}</div>
-                    <div class="item-title">${r.event_name}</div>
-                    ${r.topic ? `<div class="item-info"><i class="fas fa-microphone-alt"></i> Topic: ${r.topic}</div>` : ''}
-                    <div class="item-meta"><i class="far fa-calendar-alt"></i> ${r.date} | <i class="far fa-clock"></i> ${r.start_time} | <i class="fas fa-map-marker-alt"></i> ${r.venue}</div>
-                    <div class="item-desc">${r.description || ''}</div>
-                    ${links.length && /^https?:/i.test(links[0]) ? `<a class="file-link" href="${links[0]}" target="_blank" rel="noopener"><i class="fas fa-paperclip"></i> View Attachment</a>` : ''}
+                    <div class="item-tag"><i class="fas fa-tag"></i> ${esc(r.event_type || 'Event')} | ${r.year_label || ''}</div>
+                    <div class="item-title">${esc(r.event_name)}</div>
+                    ${r.topic ? `<div class="item-info"><i class="fas fa-microphone-alt"></i> Topic: ${esc(r.topic)}</div>` : ''}
+                    <div class="item-meta"><i class="far fa-calendar-alt"></i> ${esc(r.date)} | <i class="far fa-clock"></i> ${esc(r.start_time)} | <i class="fas fa-map-marker-alt"></i> ${esc(r.venue)}</div>
+                    <div class="item-desc">${esc(r.description)}</div>
+                    ${links.length && /^https?:/i.test(links[0]) ? `<a class="file-link" href="${esc(links[0])}" target="_blank" rel="noopener"><i class="fas fa-paperclip"></i> View Attachment</a>` : ''}
                 </div>
             </div>
             ${links.length ? `<div class="expanded-container">
@@ -258,7 +286,7 @@ function shiftImg(slider, dir) {
 
 fetch(CSV_URL).then(res => res.text()).then(csv => {
     allRecords = parseCSV(csv);
-    const addOptions = (id, list) => list.forEach(v => $(id).innerHTML += `<option value="${v}">${v}</option>`);
+    const addOptions = (id, list) => list.forEach(v => $(id).add(new Option(v, v)));
     addOptions("filterYear", [...new Set(allRecords.map(r => r.year_label))].filter(Boolean).sort().reverse());
     addOptions("filterType", [...new Set(allRecords.map(r => r.event_type))].filter(Boolean).sort());
     loadFiltersFromURL();
