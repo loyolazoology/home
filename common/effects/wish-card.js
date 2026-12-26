@@ -1,6 +1,7 @@
 /* Wish card. Today's wishes come from a Google Sheet (see Code.gs). */
 (function () {
-  const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzOMq0ChkDXPsvkJbmZJFebrqLUjIIgPaDG-rKLvYx_csyJRoUAbVk0tHSUukNCKXd7Lg/exec';
+    const SHEET_URL = 'https://script.google.com/macros/s/AKfycbzOMq0ChkDXPsvkJbmZJFebrqLUjIIgPaDG-rKLvYx_csyJRoUAbVk0tHSUukNCKXd7Lg/exec';
+
 
   const pot = `<svg viewBox="0 0 200 160" width="180" aria-hidden="true">
     <circle cx="100" cy="62" r="55" fill="#FFE08A"/>
@@ -11,6 +12,26 @@
     <path d="M60 100L72 90L86 102L100 90L114 102L128 90L140 100" stroke="#FFD166" stroke-width="4" fill="none"/>
     <path d="M70 152L82 140M130 152L118 140" stroke="#6b4a2b" stroke-width="7" stroke-linecap="round"/>
   </svg>`;
+
+  // Default drawings, chosen from the wish title when Image is empty
+  const draw = body => `<svg viewBox="0 0 200 160" width="180" aria-hidden="true">
+    <circle cx="100" cy="80" r="70" fill="#FFE08A"/>${body}</svg>`;
+  const cake = draw(`
+    <rect x="50" y="90" width="100" height="50" rx="8" fill="#E91E63"/>
+    <path d="M50 98q12 18 25 0t25 0t25 0t25 0v-8H50Z" fill="#FFFDF5"/>
+    <path d="M75 90V62M100 90V56M125 90V62" stroke="#1E88E5" stroke-width="7"/>
+    <g fill="#FF7043"><circle cx="75" cy="54" r="6"/><circle cx="100" cy="47" r="6"/><circle cx="125" cy="54" r="6"/></g>`);
+  const balloons = draw(`
+    <path d="M65 85Q70 125 100 150M100 70V150M135 85Q130 125 100 150" stroke="#777" stroke-width="2" fill="none"/>
+    <ellipse cx="65" cy="62" rx="22" ry="27" fill="#E53935"/>
+    <ellipse cx="135" cy="62" rx="22" ry="27" fill="#1E88E5"/>
+    <ellipse cx="100" cy="47" rx="23" ry="28" fill="#43A047"/>`);
+
+  function picture(title) {
+    if (/pongal|பொங்கல்/i.test(title)) return pot;
+    if (/birthday/i.test(title)) return cake;
+    return balloons;
+  }
 
   // Shows one card, then calls next() when it closes
   function show(wish, next) {
@@ -35,7 +56,7 @@
       img.style.cssText = 'max-width:100%;max-height:220px;margin:0 auto;display:block';
       art.appendChild(img);
     } else {
-      art.innerHTML = pot;
+      art.innerHTML = picture(String(wish.title || ''));
     }
     back.querySelector('h2').textContent = wish.title || 'Greetings';
     back.querySelector('p').textContent = wish.text || '';
