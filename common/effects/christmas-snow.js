@@ -19,7 +19,7 @@
     #snow i.fa-gift{color:#d6343f}
     @keyframes snowfall{to{transform:translateY(110vh) rotate(360deg)}}
 
-    #xmas-tree{position:fixed;right:12px;bottom:8px;width:150px;z-index:9999;pointer-events:none}
+    #xmas-tree{position:fixed;right:12px;bottom:8px;width:170px;z-index:9999;pointer-events:none}
     #xmas-tree svg{display:block;width:100%;height:auto;overflow:visible}
     #xmas-tree .light{animation:twinkle 1.6s ease-in-out infinite;filter:drop-shadow(0 0 3px currentColor) drop-shadow(0 0 6px currentColor);fill:currentColor}
     @keyframes twinkle{50%{opacity:.25}}
@@ -28,8 +28,14 @@
     #xmas-tree .gift{position:absolute;bottom:0;font-size:24px}
     #xmas-tree .close{position:absolute;top:0;right:0;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:#c62828;color:#fff;font-size:15px;line-height:28px;cursor:pointer;pointer-events:auto;box-shadow:0 2px 6px rgba(0,0,0,.35)}
     #xmas-tree .close:hover{background:#8e1b1b}
-    @media (max-width:700px){#xmas-tree{width:100px}#xmas-tree .star{font-size:18px}#xmas-tree .gift{font-size:17px}}
-    @media (prefers-reduced-motion:reduce){#xmas-tree .light,#xmas-tree .star{animation:none}}
+    #xmas-tree svg *,#xmas-tree .animal{pointer-events:auto;cursor:pointer}
+    #xmas-tree .animal{position:absolute;margin:0;padding:3px;border:0;background:none;line-height:1;font-size:17px;transform:translateX(-50%);transform-origin:50% -8px;animation:swing 2.4s ease-in-out infinite;filter:drop-shadow(0 0 3px currentColor)}
+    #xmas-tree .animal::before{content:'';position:absolute;left:50%;bottom:calc(100% - 3px);width:1px;height:8px;background:#ffe082}
+    @keyframes swing{0%,100%{transform:translateX(-50%) rotate(-10deg)}50%{transform:translateX(-50%) rotate(10deg)}}
+    #xmas-tree .msg{position:absolute;right:0;bottom:calc(100% + 8px);padding:10px 14px;border:2px solid #ffd43b;border-radius:12px;background:#b71c1c;color:#fff;font:700 16px/1.3 system-ui,sans-serif;white-space:nowrap;box-shadow:0 0 14px #ffb300;opacity:0;visibility:hidden;transform:translateY(8px);transition:.3s}
+    #xmas-tree .msg.show{opacity:1;visibility:visible;transform:none}
+    @media (max-width:700px){#xmas-tree{width:120px}#xmas-tree .animal{font-size:12px}#xmas-tree .msg{font-size:13px}#xmas-tree .star{font-size:18px}#xmas-tree .gift{font-size:17px}}
+    @media (prefers-reduced-motion:reduce){#xmas-tree .light,#xmas-tree .star,#xmas-tree .animal{animation:none}}
   `;
   document.head.appendChild(style);
 
@@ -53,18 +59,28 @@
   }
 
   /* ---------- Christmas tree ---------- */
-  // Stay hidden if the visitor already closed it in this session
-  try { if (sessionStorage.getItem('xmasTreeClosed')) return; } catch (e) {}
-
-  // [x, y, colour]
+  // Small fairy lights: [x, y, colour]
   const lights = [
-    [68, 52, '#ff5252'], [86, 62, '#ffd740'],
-    [56, 82, '#40c4ff'], [77, 88, '#ff5252'], [98, 96, '#69f0ae'],
-    [45, 116, '#ffd740'], [69, 122, '#e040fb'], [92, 126, '#40c4ff'], [112, 134, '#ff5252'],
-    [33, 152, '#69f0ae'], [58, 157, '#ff5252'], [84, 161, '#ffd740'], [108, 164, '#e040fb'], [125, 168, '#40c4ff']
+    [75, 40, '#ff5252'], [62, 70, '#ffd740'], [91, 74, '#40c4ff'],
+    [52, 103, '#69f0ae'], [80, 100, '#ff5252'], [103, 110, '#ffd740'],
+    [39, 134, '#e040fb'], [66, 138, '#40c4ff'], [97, 144, '#69f0ae'],
+    [24, 170, '#ffd740'], [56, 175, '#ff5252'], [94, 176, '#40c4ff'], [128, 171, '#e040fb']
   ];
+
+  // Hanging animals: [icon, x, y, colour]
+  const animals = [
+    ['dove', 75, 56, '#ffffff'],
+    ['cat', 61, 86, '#ffb74d'], ['frog', 92, 90, '#b2ff59'],
+    ['dog', 50, 119, '#ffe0b2'], ['fish', 76, 121, '#80d8ff'], ['crow', 102, 126, '#e1bee7'],
+    ['horse', 36, 154, '#ffcc80'], ['hippo', 63, 156, '#f8bbd0'], ['otter', 90, 160, '#ffe082'], ['cow', 116, 156, '#ffffff']
+  ];
+  const hanging = animals.map(function (a, i) {
+    return '<button type="button" class="animal" aria-label="Show Christmas greeting" style="left:' + (a[1] / 1.5) +
+           '%;top:' + (a[2] / 2) + '%;color:' + a[3] + ';animation-delay:-' + (i % 5) * 0.5 + 's">' +
+           '<i class="fa-solid fa-' + a[0] + '" aria-hidden="true"></i></button>';
+  }).join('');
   const bulbs = lights.map(function (l, i) {
-    return '<circle class="light" cx="' + l[0] + '" cy="' + l[1] + '" r="4" style="color:' + l[2] +
+    return '<circle class="light" cx="' + l[0] + '" cy="' + l[1] + '" r="3" style="color:' + l[2] +
            ';animation-delay:-' + (i % 4) * 0.4 + 's"/>';
   }).join('');
 
@@ -80,15 +96,30 @@
       bulbs +
     '</svg>' +
     '<i class="fa-solid fa-star star" aria-hidden="true"></i>' +
+    hanging +
+    '<div class="msg" role="status"></div>' +
     '<i class="fa-solid fa-gift gift" aria-hidden="true" style="left:8px;color:#d32f2f"></i>' +
     '<i class="fa-solid fa-gift gift" aria-hidden="true" style="right:10px;color:#1976d2"></i>' +
     '<button type="button" class="close" aria-label="Close Christmas tree" title="Close">' +
       '<i class="fa-solid fa-xmark" aria-hidden="true"></i>' +
     '</button>';
 
+  // Clicking the tree or an animal shows the greeting for 4 seconds
+  const msg = tree.querySelector('.msg');
+  let timer;
+  function greet() {
+    msg.textContent = 'Merry Christmas 2026';
+    msg.classList.add('show');
+    clearTimeout(timer);
+    timer = setTimeout(function () { msg.classList.remove('show'); }, 4000);
+  }
+  tree.addEventListener('click', function (e) {
+    if (e.target.closest('svg, .animal')) greet();
+  });
+
   tree.querySelector('.close').addEventListener('click', function () {
-    tree.remove();
-    try { sessionStorage.setItem('xmasTreeClosed', '1'); } catch (e) {}
+    tree.remove(); // it comes back on the next refresh
   });
   document.body.appendChild(tree);
+  setTimeout(greet, 600); // greeting on every page load
 })();
