@@ -176,15 +176,39 @@ let slideWidth = 0;
 let currentIndex = 0;
 let eventCount = 0;
 
+function csvRows(text) {
+    const rows = [[]]; let cell = "", quoted = false;
+    for (let i = 0; i < text.length; i++) {
+        const c = text[i];
+        if (quoted) {
+            if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+            else if (c === '"') quoted = false;
+            else cell += c;
+        } else if (c === '"') quoted = true;
+        else if (c === ",") { rows[rows.length - 1].push(cell.trim()); cell = ""; }
+        else if (c === "\n") { rows[rows.length - 1].push(cell.trim()); cell = ""; rows.push([]); }
+        else if (c !== "\r") cell += c;
+    }
+    rows[rows.length - 1].push(cell.trim());
+    return rows.filter(r => r.some(Boolean));
+}
+
+function esc(s) {
+    return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function linkList(v) {
+    return String(v || "").split("|").map(s => s.trim()).filter(s => /^https?:\/\//i.test(s));
+}
+
 function parseCSV(text) {
-    const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
-    const headers = lines[0].split(',').map(h => h.trim());
-    return lines.slice(1).map(line => {
-        const values = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
-        let obj = {};
+    const lines = csvRows(text);
+    const headers = lines[0] || [];
+    return lines.slice(1).map(values => {
+        const obj = {};
         headers.forEach((h, i) => {
-            let val = values[i] ? values[i].replace(/"/g,"").trim() : "";
-            obj[h] = (val === "" || val.toLowerCase() === "null") ? null : val;
+            const val = values[i] || "";
+            if (h) obj[h] = (val === "" || val.toLowerCase() === "null") ? null : val;
         });
         return obj;
     });
@@ -192,8 +216,8 @@ function parseCSV(text) {
 
 function parseDateTime(d, t, isEnd = false) {
     if(!d) return null;
-    let timeStr = t ? t.trim() : (isEnd ? "23:59" : "00:00");
-    if (timeStr.length <= 2) timeStr = timeStr.padStart(2, '0') + ":00";
+    const tm = (t || "").trim().match(/^(\d{1,2})(?::(\d{2}))?/);   // accepts 9, 9:00 and 17:00:00
+    const timeStr = tm ? tm[1].padStart(2, "0") + ":" + (tm[2] || "00") : (isEnd ? "23:59" : "00:00");
     const p = d.split("-");
     const dateObj = new Date(`${p[2]}-${p[1]}-${p[0]}T${timeStr}:00`);
     return isNaN(dateObj.getTime()) ? null : dateObj;
@@ -254,7 +278,7 @@ async function init() {
         eventCount = events.length;
 
         events.forEach((e, cardIdx) => {
-            const imgLinks = (e.Invitation_Link || "").split("|").map(s => s.trim()).filter(s => s !== "");
+            const imgLinks = linkList(e.Invitation_Link);
             const images = imgLinks.map(link => getDriveImg(link));
             const safeID = (e.Event_ID || "evt"+cardIdx).replace(/[^a-zA-Z0-9]/g, "-");
 
@@ -263,11 +287,11 @@ async function init() {
             slide.innerHTML = `
                 <div class="card">
                     <div class="img-box">
-                        ${e.Event_Type ? `<div class="type-badge"><i class="fa-solid fa-tag"></i> ${e.Event_Type}</div>` : ''}
+                        ${e.Event_Type ? `<div class="type-badge"><i class="fa-solid fa-tag"></i> ${esc(e.Event_Type)}</div>` : ''}
                         <div class="timer-badge" id="timer-${safeID}">--</div>
                         ${images.map((img, i) => `
-                            <img src="${img}" class="bg-blur" style="display:${i===0?'block':'none'}">
-                            <img src="${img}" class="main-img ${i===0?'active':''}" onerror="this.src='https://via.placeholder.com/400x210?text=AZ+BT'">
+                            <img src="${esc(img)}" class="bg-blur" style="display:${i===0?'block':'none'}">
+                            <img src="${esc(img)}" class="main-img ${i===0?'active':''}" onerror="this.style.visibility='hidden'">
                         `).join("")}
                         ${images.length > 1 ? `
                             <button class="nav-arrow arrow-left" onclick="event.stopPropagation(); changeInnerImg(${cardIdx}, -1)"><i class="fa-solid fa-chevron-left"></i></button>
@@ -276,11 +300,11 @@ async function init() {
                     </div>
                     <div class="maroon-line"></div>
                     <div class="content">
-                        <div class="title">${e.Event_Name || 'Event Update'}</div>
-                        <div class="desc">${(e.Description || '').replace(/\\n/g, '<br>')}</div>
-                        <div class="details"><i class="fa-solid fa-calendar-day"></i><span>${e.Date}</span></div>
-                        <div class="details"><i class="fa-solid fa-clock"></i><span>${e.Start_Time || '--'}</span></div>
-                        <div class="details"><i class="fa-solid fa-location-dot"></i><span>${e.Venue || 'TBA'}</span></div>
+                        <div class="title">${esc(e.Event_Name || 'Event Update')}</div>
+                        <div class="desc">${esc(e.Description).replace(/\\n/g, '<br>')}</div>
+                        <div class="details"><i class="fa-solid fa-calendar-day"></i><span>${esc(e.Date)}</span></div>
+                        <div class="details"><i class="fa-solid fa-clock"></i><span>${esc((e.Start_Time || '--').replace(/^(\d{1,2}:\d{2}):\d{2}$/, '$1'))}</span></div>
+                        <div class="details"><i class="fa-solid fa-location-dot"></i><span>${esc(e.Venue || 'TBA')}</span></div>
                     </div>
                 </div>`;
             track.appendChild(slide);
@@ -323,6 +347,7 @@ function moveToIndex(idx) {
 }
 
 function manualMove(dir) {
+    if (!eventCount) return;
     manualOverride = true;
     currentIndex = (currentIndex + dir + eventCount) % eventCount;
     moveToIndex(currentIndex);
