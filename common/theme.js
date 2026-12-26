@@ -6,9 +6,10 @@
   const FORCE = '';
   const THEMES = [
     // Festivals
-   { name: 'christmas', from: '12-15', to: '12-30', script: '/common/effects/christmas-snow.js' },
+   { name: 'christmas', from: '12-29', to: '12-30', script: '/common/effects/christmas-snow.js' },
    { name: 'newyear',   from: '12-31', to: '01-02', script: '/common/effects/newyear.js' },
    { name: 'pongal',    from: '01-13', to: '01-17', script: '/common/effects/pongal.js' },
+     {name: 'holyweek', from: '12-15', to:'03-28', script: '/common/effects/holyweek.js'},
 
     // Exams (sample dates, change to your college timetable)
     { name: 'cia1',      from: '01-20', to: '01-28', script: '/common/effects/exam.js?type=cia1' },
