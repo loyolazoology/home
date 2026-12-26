@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="/common/common.css">
 <script src="/common/layout.js" defer></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Raleway:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Raleway:wght@400;500;600;700;800&display=swap');
 .page-content .mt { font-family:'Raleway',sans-serif; color:var(--blue); line-height:1.6; }
 .page-content .mt [class] { box-sizing:border-box; }
 .page-content .mt :where(h2,h3,p) { margin:0; padding:0; color:inherit; }
@@ -30,11 +30,6 @@
 .page-content .zen { margin-top:56px; background:var(--blue); color:#fff; border-radius:22px; padding:clamp(24px,5vw,44px); text-align:center; }
 .page-content .zen h2 { font-family:'Playfair Display',serif; font-size:clamp(24px,4vw,34px); margin-bottom:10px; }
 .page-content .zen p { font-family:'Cormorant Garamond',serif; font-size:18px; max-width:640px; margin:0 auto; color:rgba(255,255,255,0.85); }
-.page-content .patrons { display:flex; flex-wrap:wrap; justify-content:center; gap:14px; margin-top:26px; }
-.page-content .patron { flex:1 1 200px; max-width:260px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); border-radius:14px; padding:16px 12px; }
-.page-content .patron .av { width:64px; height:64px; font-size:20px; margin-bottom:8px; }
-.page-content .patron h3 { font-family:'Playfair Display',serif; font-size:14px; color:#fff; line-height:1.3; }
-.page-content .patron .role { color:var(--gold); }
 .page-content .anim { opacity:0; transform:translateY(30px); transition:opacity 0.65s ease, transform 0.65s ease; }
 .page-content .anim.in { opacity:1; transform:none; }
 .page-content .person.anim.in:hover { transform:translateY(-6px); }
@@ -42,8 +37,51 @@
 .page-content .fact { background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.18); border-radius:14px; padding:16px 12px; font-size:13px; font-weight:700; }
 .page-content .fact i { display:block; font-size:22px; color:var(--gold); margin-bottom:8px; }
 .page-content .fact span { display:block; font-size:10px; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; opacity:0.6; margin-bottom:4px; }
-.page-content .photos { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); gap:14px; margin-top:20px; align-items:center; }
-.page-content .photos img { display:block; width:100%; height:auto; border-radius:14px; border:1px solid rgba(255,255,255,0.18); }
+
+/* ===== Royal finish: deep navy, gold and ivory ===== */
+.page-content .mt{--ink:color-mix(in srgb,var(--blue,#002147) 70%,#000);--g:var(--gold,#C9A84C);--g2:#F3DE9B;--ivory:#FFFBF0}
+.page-content .mt-intro{font-style:italic;font-size:22px}
+.page-content .mt-label{justify-content:center;font-family:'Cinzel',serif;letter-spacing:4px}
+.page-content .mt-label::before,.page-content .mt-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--g))}
+.page-content .mt-label::after{background:linear-gradient(90deg,var(--g),transparent)}
+.page-content .person{background:linear-gradient(180deg,#fff,var(--ivory));border:1px solid var(--g);border-top:4px solid var(--g);box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 5px color-mix(in srgb,var(--g) 40%,transparent),0 10px 30px rgba(0,20,45,.1)}
+.page-content .person:hover{box-shadow:inset 0 0 0 4px #fff,inset 0 0 0 5px var(--g),0 22px 45px rgba(0,20,45,.2)}
+/* Gold ring that turns around each photo */
+.page-content .ring{width:max-content;margin:0 auto 14px;padding:4px;border-radius:50%;position:relative;isolation:isolate}
+.page-content .ring::before{content:'';position:absolute;inset:0;border-radius:50%;z-index:-1;background:conic-gradient(var(--g),var(--g2),#8a6a1f,var(--g),var(--g2),#8a6a1f,var(--g));animation:mt-turn 8s linear infinite}
+@keyframes mt-turn{to{transform:rotate(360deg)}}
+.page-content .ring .av{margin:0;border:3px solid #fff;background:var(--blue,#002147)}
+.page-content .av img{transition:transform .6s ease}
+.page-content .person:hover .av img,.page-content .pillar-card:hover .av img{transform:scale(1.12)}
+
+.page-content .zen,.page-content .pillars-wall{background:radial-gradient(ellipse at 50% 0%,var(--blue,#002147),var(--ink) 75%);color:#fff;border:1px solid var(--g);box-shadow:inset 0 0 0 6px var(--ink),inset 0 0 0 7px color-mix(in srgb,var(--g) 55%,transparent),0 24px 60px rgba(0,20,45,.3);border-radius:22px;padding:clamp(28px,5vw,52px) clamp(18px,4vw,44px);text-align:center}
+.page-content .zen h2,.page-content .pillars-wall h2{font-family:'Cinzel',serif;color:var(--g2);letter-spacing:2px}
+
+/* Carousel */
+.page-content .carousel{position:relative;max-width:760px;margin:30px auto 0;aspect-ratio:3/2;overflow:hidden;border-radius:16px;border:3px solid var(--g);background:var(--ink)}
+.page-content .slide{position:absolute;inset:0;opacity:0;transition:opacity 1.1s ease}
+.page-content .slide.on{opacity:1}
+.page-content .slide img{display:block;width:100%;height:100%;object-fit:contain}
+.page-content .slide.on img{animation:mt-zoom 6s ease-out both}
+@keyframes mt-zoom{from{transform:scale(1)}to{transform:scale(1.08)}}
+.page-content .nav{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;padding:0;border-radius:50%;border:1px solid var(--g);background:rgba(0,10,25,.65);color:var(--g2);font-size:24px;line-height:36px;cursor:pointer}
+.page-content .nav:hover{background:var(--g);color:var(--ink)}
+.page-content .nav.prev{left:10px}.page-content .nav.next{right:10px}
+.page-content .dots{display:flex;justify-content:center;gap:8px;margin-top:14px}
+.page-content .dots button{width:10px;height:10px;padding:0;border-radius:50%;border:1px solid var(--g);background:transparent;cursor:pointer;transition:.3s}
+.page-content .dots button.on{width:28px;border-radius:6px;background:var(--g)}
+
+/* Pillars: thank-you wall */
+.page-content .pillars-wall{margin-top:40px}
+.page-content .pillars-wall>p{font-family:'Cormorant Garamond',serif;font-size:19px;max-width:640px;margin:10px auto 0;color:rgba(255,255,255,.88)}
+.page-content .pillar-row{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;margin-top:30px}
+.page-content .pillar-card{flex:0 1 240px;background:rgba(255,255,255,.06);border:1px solid color-mix(in srgb,var(--g) 60%,transparent);border-radius:18px;padding:24px 14px;transition:transform .35s,background .35s}
+.page-content .pillar-card:hover{transform:translateY(-6px);background:rgba(255,255,255,.11)}
+.page-content .pillar-card .av{width:96px;height:96px}
+.page-content .pillar-card h3{font-family:'Playfair Display',serif;font-size:15px;color:#fff;line-height:1.35}
+.page-content .pillar-card .role{color:var(--g2)}
+.page-content .pillars-wall .thanks{margin-top:30px;font-style:italic;color:var(--g2)}
+@media (prefers-reduced-motion:reduce){.page-content .ring::before,.page-content .slide.on img{animation:none}}
 </style>
 </head>
 <body>
@@ -68,7 +106,7 @@
       <h2 class="mt-label"><i class="fas fa-laptop-code"></i>Core Team</h2>
       <div class="mt-grid">
         <div class="person anim">
-          <div class="av"><img src="https://lh3.googleusercontent.com/d/1n43Ne3m3JGDymDtjAr8UYSlCNvANstTv" alt="Mounish D" data-initials="MD"></div>
+          <div class="av"><img src="https://lh3.googleusercontent.com/d/1vBTyYP6yXKC23oI4GP-zfng47p147NtO" alt="Mounish D" data-initials="MD"></div>
           <h3>Mr. Mounish D</h3><p class="role">Creator &amp; Architect</p><p class="info">25-UAZ-016</p>
           <div class="links"><a href="mailto:25uaz016@loyolacollege.edu" title="Email"><i class="fas fa-envelope"></i></a><a href="https://www.linkedin.com/in/mounishd2127" target="_blank" rel="noopener" title="LinkedIn"><i class="fab fa-linkedin"></i></a></div>
         </div>
@@ -86,11 +124,15 @@
 
       <h2 class="mt-label"><i class="fas fa-user-friends"></i>Contributors</h2>
       <div class="mt-grid">
-        <div class="person anim"><div class="av">AP</div><h3>Mr. Antony Prabhu</h3><p class="role">Contributor</p><div class="links"><a href="mailto:antonyprabhu@loyolacollege.edu" title="Email"><i class="fas fa-envelope"></i></a></div></div>
-        <div class="person anim"><div class="av">NK</div><h3>Mr. Nandha Kumar</h3><p class="role">Contributor</p><p class="info">24-PZO-009 · M.Sc. Zoology</p><div class="links"><a href="mailto:24pzo009@loyolacollege.edu" title="Email"><i class="fas fa-envelope"></i></a></div></div>
-        <div class="person anim"><div class="av">PS</div><h3>Mr. Prasanth S</h3><p class="role">Contributor</p><p class="info">24-UAZ-033</p><div class="links"><a href="mailto:23uaz033@loyolacollege.edu" title="Email"><i class="fas fa-envelope"></i></a></div></div>
-        <div class="person anim"><div class="av">JB</div><h3>Ms. Jonnah Blessie</h3><p class="role">Contributor</p><p class="info">25-UAZ-035</p><div class="links"><a href="mailto:25uaz035@loyolacollege.edu" title="Email"><i class="fas fa-envelope"></i></a></div></div>
-        <div class="person anim"><div class="av">SM</div><h3>Ms. Shiny Miracle</h3><p class="role">Contributor</p><p class="info">25-UAZ-049</p><div class="links"><a href="mailto:25uaz049@loyolacollege.edu" title="Email"><i class="fas fa-envelope"></i></a></div></div>
+        <div class="person anim"><div class="av"><img src="https://lh3.googleusercontent.com/d/1fIk80YVc5WR-cUx_dQvcvzrMBFkJKeLl" alt="Francis Jonal P" data-initials="FJ"></div><h3>Mr. Francis Joanl P</h3><p class="role">Department Secretary</p><p class="info">24-UAZ-010</p><div class="links"><a href="mailto:24uaz010@loyolacollege.edu" title="Email"><i class="fas fa-envelope"></i></a></div></div>
+        <div class="person anim"><div class="av"><img src="https://lh3.googleusercontent.com/d/1YVwoOfMHe0fLHef2-oOUVoZTfalcyMdS" alt="Prasanth S" data-initials="PS"></div><h3>Mr. Prasanth S</h3><p class="role">Contributor</p><p class="info">24-UAZ-033</p><div class="links"><a href="mailto:24uaz033@loyolacollege.edu" title="Email"><i class="fas fa-envelope"></i></a></div></div>
+        <div class="person anim"><div class="av"><img src="https://lh3.googleusercontent.com/d/1deIBIL2p-q3AVunDo2ce048bh1HMsJip" alt="Shiny Miracle L" data-initials="SM"></div><h3>Ms. Shiny Miracle L</h3><p class="role">Contributor</p><p class="info">25-UAZ-049</p><div class="links"><a href="mailto:25uaz049@loyolacollege.edu" title="Email"><i class="fas fa-envelope"></i></a></div></div>
+        <div class="person anim"><div class="av"><img src="https://lh3.googleusercontent.com/d/1lIYGNv-I0Ar3ZAga7VHbyUZIuLizm2Lm" alt="Jonnah Blessie J" data-initials="JB"></div><h3>Ms. Jonnah Blessie J</h3><p class="role">Contributor</p><p class="info">25-UAZ-035</p><div class="links"><a href="mailto:25uaz035@loyolacollege.edu" title="Email"><i class="fas fa-envelope"></i></a></div></div>
+        <div class="person anim"><div class="av"><img src="https://lh3.googleusercontent.com/d/1oK-4JlLgIj4WAh0jzsjwXY-3x8EUTkNP" alt="Maria Prisha A" data-initials="MP"></div><h3>Ms. Maria Prisha A</h3><p class="role">Contributor</p><p class="info">25-UAZ-018</p><div class="links"><a href="mailto:25uaz018@loyolacollege.edu" title="Email"><i class="fas fa-envelope"></i></a></div></div>
+        <div class="person anim"><div class="av"><img src="https://lh3.googleusercontent.com/d/1IxBidqBqra28rOPJdzVKQ6FO4WzNFlHa" alt="John Valerius F" data-initials="JV"></div><h3>Mr. John Valerius F</h3><p class="role">Contributor</p><p class="info">25-UAZ-006</p><div class="links"><a href="mailto:25uaz006@loyolacollege.edu" title="Email"><i class="fas fa-envelope"></i></a></div></div>
+        <div class="person anim"><div class="av"><img src="https://lh3.googleusercontent.com/d/1rGBMWBWMtsaaSBdhVTMLmtkkKcABCnIc" alt="Swetha K P" data-initials="SKP"></div><h3>Ms. Swetha K P</h3><p class="role">Contributor</p><p class="info">25-UAZ-042</p><div class="links"><a href="mailto:25uaz042@loyolacollege.edu" title="Email"><i class="fas fa-envelope"></i></a></div></div>
+        <div class="person anim"><div class="av"><img src="https://lh3.googleusercontent.com/d/1TCypZZsVJ7pJ-NaYq6RkwGKhRgUr4wTj" alt="Mohan Babu P" data-initials="MB"></div><h3>Mr. Mohan Babu P</h3><p class="role">Contributor</p><p class="info">25-UAZ-019</p><div class="links"><a href="mailto:25uaz019@loyolacollege.edu" title="Email"><i class="fas fa-envelope"></i></a></div></div>
+        <div class="person anim"><div class="av"><img src="https://lh3.googleusercontent.com/d/" alt="Alfred Melvyn A" data-initials="AM"></div><h3>Mr. Alfred Melvyn A</h3><p class="role">Contributor</p><p class="info">25-UAZ-026</p><div class="links"><a href="mailto:25uaz026@loyolacollege.edu" title="Email"><i class="fas fa-envelope"></i></a></div></div>
       </div>
 
       <section class="zen anim">
@@ -102,25 +144,34 @@
           <div class="fact"><i class="fas fa-university"></i><span>Launched By</span>Rev. Dr. D. Thomas Alexander, SJ</div>
           <div class="fact"><i class="fas fa-chalkboard-teacher"></i><span>Academic Guidance</span>Dr. V. Pushpa Rani</div>
         </div>
-        <div class="photos">
-          <img src="https://lh3.googleusercontent.com/d/14N6LOBCvxlfuLDlF1mumlzGJAQrKAW3B" alt="ZEN-DNA launch ceremony" loading="lazy" onerror="this.style.display='none'">
-          <img src="https://lh3.googleusercontent.com/d/1EJac-av2OUkdaiKCncJqh-k9B8rmg6_m" alt="ZEN-DNA launch event" loading="lazy" onerror="this.style.display='none'">
-          <img src="https://lh3.googleusercontent.com/d/16XlQCeYs_RI8I6Ajga4oi1C5UR-ZwqrD" alt="ZEN-DNA launch moments" loading="lazy" onerror="this.style.display='none'">
+        <div class="carousel" aria-label="ZEN-DNA launch photos">
+          <div class="slide on"><img src="https://lh3.googleusercontent.com/d/14N6LOBCvxlfuLDlF1mumlzGJAQrKAW3B" alt="ZEN-DNA launch ceremony"></div>
+          <div class="slide"><img src="https://lh3.googleusercontent.com/d/1EJac-av2OUkdaiKCncJqh-k9B8rmg6_m" alt="ZEN-DNA launch event"></div>
+          <div class="slide"><img src="https://lh3.googleusercontent.com/d/16XlQCeYs_RI8I6Ajga4oi1C5UR-ZwqrD" alt="ZEN-DNA launch moments"></div>
+          <button type="button" class="nav prev" aria-label="Previous photo">&#8249;</button>
+          <button type="button" class="nav next" aria-label="Next photo">&#8250;</button>
         </div>
-        <div class="patrons">
-          <div class="patron">
-            <div class="av"><img src="https://lh3.googleusercontent.com/d/12--dnP2bkubF5IfuHnALMJrIsvme9klM" alt="Rev. Dr. D. Thomas Alexander, SJ" data-initials="TA"></div>
-            <h3>Rev. Dr. D. Thomas Alexander, SJ</h3><p class="role">Secretary · Launched ZEN-DNA</p>
-          </div>
-          <div class="patron">
-            <div class="av"><img src="https://lh3.googleusercontent.com/d/1Rl9mcD5vaSp4Ma3RkuDTcRLsRONPCH9R" alt="Rev. Dr. Antony Robinson, SJ" data-initials="AR"></div>
+        <div class="dots"></div>
+      </section>
+
+      <section class="pillars-wall anim">
+        <h2>Our Pillars</h2>
+        <p>With heartfelt gratitude to those whose vision, blessings and constant support made this platform possible.</p>
+        <div class="pillar-row">
+          <div class="pillar-card">
+            <div class="ring"><div class="av"><img src="https://lh3.googleusercontent.com/d/1Rl9mcD5vaSp4Ma3RkuDTcRLsRONPCH9R" alt="Rev. Dr. Antony Robinson, SJ" data-initials="AR"></div></div>
             <h3>Rev. Dr. Antony Robinson, SJ</h3><p class="role">Rector</p>
           </div>
-          <div class="patron">
-            <div class="av"><img src="https://lh3.googleusercontent.com/d/1485FubqOgTWVVfn_wuP0hnt21FgpvXVo" alt="Rev. Dr. A. Louis Arockiaraj, SJ" data-initials="LA"></div>
+          <div class="pillar-card">
+            <div class="ring"><div class="av"><img src="https://lh3.googleusercontent.com/d/12--dnP2bkubF5IfuHnALMJrIsvme9klM" alt="Rev. Dr. D. Thomas Alexander, SJ" data-initials="TA"></div></div>
+            <h3>Rev. Dr. D. Thomas Alexander, SJ</h3><p class="role">Secretary &amp; Correspondent</p>
+          </div>
+          <div class="pillar-card">
+            <div class="ring"><div class="av"><img src="https://lh3.googleusercontent.com/d/1485FubqOgTWVVfn_wuP0hnt21FgpvXVo" alt="Rev. Dr. A. Louis Arockiaraj, SJ" data-initials="LA"></div></div>
             <h3>Rev. Dr. A. Louis Arockiaraj, SJ</h3><p class="role">Principal</p>
           </div>
         </div>
+        <p class="thanks">Thank you for being the pillars of our journey.</p>
       </section>
 
     </div>
@@ -145,6 +196,63 @@
     if (img.complete && img.naturalWidth === 0) fallback();
     else img.addEventListener('error', fallback);
   });
+  /* Turning gold ring around the photos of the team */
+  document.querySelectorAll('.page-content .person .av').forEach(av => {
+    const ring = document.createElement('div');
+    ring.className = 'ring';
+    av.replaceWith(ring);
+    ring.appendChild(av);
+  });
+
+  /* Photo carousel: changes every 4.5 seconds, swipe or use the arrows */
+  const box = document.querySelector('.page-content .carousel');
+  const dots = document.querySelector('.page-content .dots');
+  let slides = [...box.querySelectorAll('.slide')], now = 0, timer;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function show(i) {
+    if (!slides.length) return;
+    now = (i + slides.length) % slides.length;
+    slides.forEach((s, n) => s.classList.toggle('on', n === now));
+    [...dots.children].forEach((d, n) => d.classList.toggle('on', n === now));
+  }
+  function play() {
+    clearInterval(timer);
+    if (!calm && slides.length > 1) timer = setInterval(() => show(now + 1), 4500);
+  }
+  function build() {
+    dots.innerHTML = '';
+    slides.forEach((s, n) => {
+      const d = document.createElement('button');
+      d.type = 'button';
+      d.setAttribute('aria-label', 'Show photo ' + (n + 1));
+      d.onclick = () => { show(n); play(); };
+      dots.appendChild(d);
+    });
+    show(0);
+    play();
+  }
+  /* A photo that fails to load is left out */
+  slides.forEach(slide => {
+    const img = slide.querySelector('img');
+    const drop = () => {
+      slide.remove();
+      slides = slides.filter(s => s !== slide);
+      if (!slides.length) box.style.display = 'none';
+      build();
+    };
+    if (img.complete && img.naturalWidth === 0) drop();
+    else img.addEventListener('error', drop);
+  });
+  box.querySelector('.prev').onclick = () => { show(now - 1); play(); };
+  box.querySelector('.next').onclick = () => { show(now + 1); play(); };
+  let startX = 0;
+  box.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener('touchend', e => {
+    const dx = e.changedTouches[0].clientX - startX;
+    if (Math.abs(dx) > 40) { show(now + (dx < 0 ? 1 : -1)); play(); }
+  }, { passive: true });
+  build();
 })();
 </script>
 </body>
