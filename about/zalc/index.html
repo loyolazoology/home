@@ -10,21 +10,21 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap');
 
-/* Palette, built from the site colours --blue, --maroon and --gold */
+/* Palette: mammal fur tones (brown, tawny, fawn, cream) with the site colours --maroon and --gold */
 .page-content .zalc{
-  --zalc-glacier:color-mix(in srgb,var(--blue,#2B8FA3) 45%,#fff);
-  --zalc-teal:color-mix(in srgb,var(--blue,#2B8FA3) 85%,#fff);
-  --zalc-deep:var(--blue,#1A5E72);
-  --zalc-abyss:color-mix(in srgb,var(--blue,#1A5E72) 60%,#000);
-  --zalc-midnight:color-mix(in srgb,var(--blue,#1A5E72) 38%,#000);
-  --zalc-mist:color-mix(in srgb,var(--blue,#2B8FA3) 5%,#fff);
-  --zalc-fog:color-mix(in srgb,var(--blue,#2B8FA3) 14%,#fff);
+  --zalc-glacier:#E3B98A;   /* fawn: accents on dark panels */
+  --zalc-teal:#9C5B28;      /* fox tawny: accents on light panels */
+  --zalc-deep:#74451F;      /* chestnut */
+  --zalc-abyss:#3B2316;     /* bear brown */
+  --zalc-midnight:#24150D;  /* dark fur */
+  --zalc-mist:#FBF7F1;      /* cream */
+  --zalc-fog:#F2E6D6;       /* sand */
   --zalc-gold:var(--gold,#C9A84C);
   --zalc-maroon:var(--maroon,#800000);
-  --zalc-slate:#4A6275;
+  --zalc-slate:#6B5749;
   --zalc-r:20px;--zalc-r-lg:32px;--zalc-ease:cubic-bezier(0.16,1,0.3,1);
-  --zalc-sh-sm:0 4px 20px rgba(13,53,69,0.10);--zalc-sh-md:0 10px 40px rgba(13,53,69,0.15);
-  --zalc-sh-xl:0 40px 100px rgba(13,53,69,0.28);
+  --zalc-sh-sm:0 4px 20px rgba(59,35,22,0.10);--zalc-sh-md:0 10px 40px rgba(59,35,22,0.15);
+  --zalc-sh-xl:0 40px 100px rgba(59,35,22,0.28);
   font-family:'DM Sans',sans-serif;color:var(--zalc-abyss);text-align:left;line-height:normal;
   overflow-x:clip;
 }
@@ -73,19 +73,20 @@
 @keyframes zalc-pfly{0%{transform:translateY(110vh) scale(0);opacity:0}8%{opacity:1}88%{opacity:.35}100%{transform:translateY(-80px) scale(1);opacity:0}}
 .page-content .hero-noise{position:absolute;inset:0;opacity:.035;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .page-content .hero-inner{position:relative;z-index:1;max-width:820px;width:100%;text-align:center}
-.page-content .logo-wrap{width:180px;height:180px;margin:0 auto 36px;position:relative;display:flex;align-items:center;justify-content:center}
-.page-content .logo-ring{position:absolute;border-radius:50%;border:1px solid color-mix(in srgb,var(--zalc-glacier) 30%,transparent);animation:zalc-ringpulse 4s ease-in-out infinite}
-.page-content .logo-ring:nth-child(1){inset:0}
-.page-content .logo-ring:nth-child(2){inset:-18px;border-color:color-mix(in srgb,var(--zalc-glacier) 15%,transparent);animation-delay:.7s}
-.page-content .logo-ring:nth-child(3){inset:-36px;border-color:color-mix(in srgb,var(--zalc-glacier) 8%,transparent);animation-delay:1.4s}
-@keyframes zalc-ringpulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.04);opacity:.4}}
-.page-content .logo-glow{position:absolute;inset:-10px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--zalc-glacier) 25%,transparent) 0%,transparent 70%);animation:zalc-glowpulse 3s ease-in-out infinite}
+/* Logo frame: white rectangle that fits the logo, with a gold and brown border */
+.page-content .logo-wrap{width:max-content;max-width:calc(100% - 72px);margin:0 auto 52px;position:relative}
+.page-content .logo-ring{position:absolute;border-radius:28px;border:1px solid color-mix(in srgb,var(--zalc-glacier) 40%,transparent);animation:zalc-ringpulse 4s ease-in-out infinite}
+.page-content .logo-ring:nth-child(1){inset:-10px}
+.page-content .logo-ring:nth-child(2){inset:-22px;border-radius:38px;border-color:color-mix(in srgb,var(--zalc-glacier) 22%,transparent);animation-delay:.7s}
+.page-content .logo-ring:nth-child(3){inset:-34px;border-radius:48px;border-color:color-mix(in srgb,var(--zalc-glacier) 10%,transparent);animation-delay:1.4s}
+@keyframes zalc-ringpulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.03);opacity:.4}}
+.page-content .logo-glow{position:absolute;inset:-30px;border-radius:40px;background:radial-gradient(ellipse,color-mix(in srgb,var(--zalc-gold) 35%,transparent) 0%,transparent 70%);animation:zalc-glowpulse 3s ease-in-out infinite}
 @keyframes zalc-glowpulse{0%,100%{opacity:.45}50%{opacity:1}}
-/* Logo frame: the image is never clipped, so square and round logos both fit */
-.page-content .logo-frame{position:absolute;inset:0;z-index:2;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,0.06);border:1.5px solid color-mix(in srgb,var(--zalc-glacier) 35%,transparent);backdrop-filter:blur(12px);box-shadow:0 0 50px color-mix(in srgb,var(--zalc-glacier) 20%,transparent);transition:all .4s var(--zalc-ease)}
-.page-content .hero-logo{width:120px;height:120px;object-fit:contain;object-position:center}
+/* The image is never clipped */
+.page-content .logo-frame{position:relative;z-index:2;display:grid;place-items:center;min-width:150px;min-height:120px;padding:14px;border-radius:20px;background:#fff;border:3px solid var(--zalc-gold);box-shadow:0 0 0 5px var(--zalc-deep),0 18px 45px rgba(0,0,0,.4);transition:all .4s var(--zalc-ease)}
+.page-content .hero-logo{width:auto;height:auto;max-width:100%;max-height:140px;object-fit:contain}
 .page-content .hero-logo:not([src]){visibility:hidden}
-.page-content .logo-wrap:hover .logo-frame{transform:scale(1.05) rotate(2deg);box-shadow:0 0 80px color-mix(in srgb,var(--zalc-glacier) 32%,transparent)}
+.page-content .logo-wrap:hover .logo-frame{transform:scale(1.04)}
 .page-content .hero-badge{display:inline-flex;align-items:center;padding:9px 22px;background:color-mix(in srgb,var(--zalc-glacier) 10%,transparent);border:1px solid color-mix(in srgb,var(--zalc-glacier) 26%,transparent);border-radius:100px;margin-bottom:24px;backdrop-filter:blur(12px)}
 .page-content .hero-badge span{font-size:10px;font-weight:500;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.7)}
 .page-content .hero-ay{font-family:'Cinzel',serif;font-size:11px;font-weight:600;letter-spacing:5px;text-transform:uppercase;color:var(--zalc-glacier);margin-bottom:14px;display:block}
@@ -202,8 +203,8 @@
 .page-content .leg-top{height:3px;background:linear-gradient(90deg,var(--zalc-teal),var(--zalc-deep))}
 .page-content .leg-card.cur .leg-top{background:linear-gradient(90deg,var(--zalc-maroon),var(--zalc-gold),var(--zalc-maroon))}
 .page-content .leg-head{padding:18px 20px 14px;display:flex;flex-wrap:wrap;align-items:flex-start;gap:13px;border-bottom:1px solid color-mix(in srgb,var(--zalc-teal) 7%,transparent)}
-.page-content .leg-logo-box{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--zalc-teal) 22%,transparent);background:var(--zalc-mist);flex-shrink:0}
-.page-content .leg-logo{width:38px;height:38px;object-fit:contain;object-position:center}
+.page-content .leg-logo-box{height:58px;padding:5px 7px;border-radius:10px;display:grid;place-items:center;border:2px solid var(--zalc-gold);background:#fff;flex-shrink:0}
+.page-content .leg-logo{width:auto;height:auto;max-width:72px;max-height:44px;object-fit:contain}
 .page-content .leg-meta{flex:1 1 90px;min-width:0}
 .page-content .leg-meta-ay{font-size:8px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--zalc-teal);margin-bottom:3px}
 .page-content .leg-meta-name{font-family:'Cinzel',serif;font-size:17px;color:var(--zalc-abyss);line-height:1.15;overflow-wrap:anywhere}
