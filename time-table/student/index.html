@@ -612,7 +612,7 @@ async function init(){
   /* Rooms: "Class|DayOrder|Hour|Code" → room(s), from the staff timetable sheet */
   stt.forEach(r=>{
     if((r.Source||"").trim()==="Manual")return;
-    const split=v=>String(v||"").split(/\s+\/\s+/).map(s=>s.trim()).filter(Boolean);
+    const split=v=>String(v||"").split(/\s+\/\s+/).map(x=>x.trim()).filter(Boolean);
     const classes=split(r.Class);
     const codes=split(r.SubjectCode||r["Subject Code"]);
     const rooms=split(r.RoomNo||r["Room No"]||r.Room);
