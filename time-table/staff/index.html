@@ -217,6 +217,23 @@
   .page-content .ph-name, .page-content .ph-initial, .page-content .ph-desig { color:#000!important; }
 }
 @media screen and (max-width:600px){ .page-content .tt-portal { padding:7px 5px 22px; } }
+.page-content .today-btn, .page-content .view-btn { border:1.5px solid var(--tt-border);background:var(--tt-white);color:var(--blue,#1E3A5F);border-radius:8px;padding:7px 12px;font-family:'Inter',sans-serif;font-size:11px;font-weight:600;cursor:pointer; }
+.page-content .view-row { display:flex;gap:6px;justify-content:center;margin-bottom:10px; }
+.page-content .view-btn.active { background:var(--blue,#1E3A5F);border-color:var(--blue,#1E3A5F);color:#fff; }
+.page-content .pw-btn { position:absolute;top:44px;right:12px;background:rgba(255,255,255,0.12);border:none;color:#fff;padding:6px 11px;border-radius:6px;font-size:10px;cursor:pointer;font-family:'Inter',sans-serif;font-weight:600; }
+.page-content tr[data-now] td { background:#FFF3C4!important; }
+.page-content tr[data-now] .hr-label::after { content:attr(data-now);display:block;width:fit-content;margin-top:3px;padding:1px 6px;border-radius:4px;background:#B45309;color:#fff;font-size:9px;font-weight:700; }
+.page-content .week td { vertical-align:top;font-size:10.5px; }
+.page-content .week tr.sel td { background:#EBF1FA; }
+.page-content .week .wk+.wk { margin-top:6px;border-top:1px dashed var(--tt-border);padding-top:6px; }
+.page-content .week th.now, .page-content .week td.now { outline:2px solid #B45309;outline-offset:-2px; }
+.page-content .cp-overlay { display:none;position:fixed;inset:0;background:rgba(15,23,42,0.55);z-index:9999;align-items:center;justify-content:center;padding:16px; }
+.page-content .cp-overlay.show { display:flex; }
+.page-content .cp-box { background:#fff;border-radius:16px;padding:20px;width:100%;max-width:320px;display:flex;flex-direction:column;gap:10px; }
+.page-content .cp-box input { width:100%;padding:10px;border:1.5px solid var(--tt-border);border-radius:8px;font-size:13px;box-sizing:border-box; }
+.page-content .cp-msg { color:#9B1C2C;font-size:11.5px;min-height:15px; }
+.page-content .cp-actions { display:flex;gap:8px;justify-content:flex-end; }
+@media print { .page-content .view-row, .page-content .today-btn, .page-content .pw-btn, .page-content .cp-overlay { display:none!important; } .page-content tr[data-now] td { background:none!important; } .page-content tr[data-now] .hr-label::after { display:none; } }
 </style>
 </head>
 <body>
@@ -280,6 +297,7 @@
             <button type="button" class="dnbtn" id="prevDay" title="Previous day" aria-label="Previous day"><i class="fas fa-chevron-left"></i></button>
             <input type="date" id="dp" class="form-ctrl">
             <button type="button" class="dnbtn" id="nextDay" title="Next day" aria-label="Next day"><i class="fas fa-chevron-right"></i></button>
+            <button type="button" class="today-btn" id="todayBtn">Today</button>
           </div>
         </div>
       </div>
@@ -307,6 +325,11 @@
         </div>
         <div class="profile-hdr" id="profileHdr"></div>
         <div class="sec-title"><i class="fas fa-table"></i> Timetable</div>
+        <div class="view-row">
+          <button type="button" class="view-btn active" data-view="day">Day view</button>
+          <button type="button" class="view-btn" data-view="week">Week view</button>
+          <button type="button" class="today-btn" id="todayBtn2">Today</button>
+        </div>
         <div id="ttArea">
           <div class="lstate"><div class="ldot"></div>Loading…</div>
         </div>
@@ -356,6 +379,21 @@
     </div>
   </div>
 
+  <!-- CHANGE PASSWORD -->
+  <div class="cp-overlay" id="cpOverlay">
+    <form class="cp-box" id="cpForm">
+      <strong>Change password</strong>
+      <input type="password" id="cpOld" placeholder="Current password" autocomplete="current-password" required>
+      <input type="password" id="cpNew" placeholder="New password (6 or more)" autocomplete="new-password" minlength="6" required>
+      <input type="password" id="cpNew2" placeholder="Repeat new password" autocomplete="new-password" required>
+      <div class="cp-msg" id="cpMsg"></div>
+      <div class="cp-actions">
+        <button type="button" class="today-btn" onclick="closeChangePw()">Cancel</button>
+        <button type="submit" class="view-btn active" id="cpSave">Save</button>
+      </div>
+    </form>
+  </div>
+
   <!-- PRINT FOOTER -->
   <div id="pf">
     <p>Generated from AZ-BT Staff Timetable Portal · Loyola College (Autonomous), Chennai</p>
@@ -380,6 +418,9 @@ const URL_TT      = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTgt5H7LNGG
 const URL_TIME    = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTgt5H7LNGG1CB06ocZIe15CiIYT5DALF5UuTDwGXHXg2zkb13-p8lv5cnPSuIA_e2qfYnjaKuE8SaX/pub?gid=628527526&single=true&output=csv";
 const URL_SPECIAL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTgt5H7LNGG1CB06ocZIe15CiIYT5DALF5UuTDwGXHXg2zkb13-p8lv5cnPSuIA_e2qfYnjaKuE8SaX/pub?gid=1572624085&single=true&output=csv";
 
+/* Paste your Apps Script web app URL (ends in /exec) */
+const API_URL     = "PASTE_YOUR_WEB_APP_URL_HERE";
+
 const HOD_DESIG   = "Head of the Department";
 const HOURS       = ["1","2","3","4","5"];
 const HOUR_LABELS = {"1":"1st Hour","2":"2nd Hour","3":"3rd Hour","4":"4th Hour","5":"5th Hour"};
@@ -398,6 +439,7 @@ let DI=[], STAFF=[], TT=[], TS={}, SP={};
 let loggedIn=null, pending=null, viewStaff=null;
 let todayISO="", dataReady=false;
 let curTab="dayinfo";
+let curView="day";
 
 /* ════════════════════════════
    HELPERS
@@ -520,9 +562,9 @@ function shiftDate(n){
 /* ════════════════════════════
    SESSION PERSISTENCE
 ════════════════════════════ */
-function saveSession(initial){
+function saveSession(initial,token){
   try{
-    localStorage.setItem(SESSION_KEY,JSON.stringify({initial,ts:Date.now()}));
+    localStorage.setItem(SESSION_KEY,JSON.stringify({initial,token,ts:Date.now()}));
     sessionStorage.setItem(SESSION_ALIVE_KEY,'1');
   }catch(e){}
 }
@@ -532,25 +574,40 @@ function clearSession(){
 function getStoredSession(){
   try{
     if(!sessionStorage.getItem(SESSION_ALIVE_KEY))return null;
-    const raw=localStorage.getItem(SESSION_KEY);
-    if(!raw)return null;
-    const data=JSON.parse(raw);
-    if(!data||!data.initial||!data.ts)return null;
+    const data=JSON.parse(localStorage.getItem(SESSION_KEY)||'null');
+    if(!data||!data.initial||!data.token||!data.ts)return null;
     if(Date.now()-data.ts>SESSION_TTL_MS){ clearSession();return null; }
-    return data.initial;
+    return data;
   }catch(e){ return null; }
 }
-function touchSession(){
-  try{
-    const raw=localStorage.getItem(SESSION_KEY);
-    if(!raw)return;
-    const data=JSON.parse(raw);
-    if(data&&data.initial){
-      data.ts=Date.now();
-      localStorage.setItem(SESSION_KEY,JSON.stringify(data));
-      sessionStorage.setItem(SESSION_ALIVE_KEY,'1');
-    }
-  }catch(e){}
+
+/* ════════════════════════════
+   APPS SCRIPT CALLS
+   A hidden form posts to the web app, which answers with postMessage
+════════════════════════════ */
+function api(fn,args){
+  return new Promise((resolve,reject)=>{
+    const id='r'+Date.now()+Math.random().toString(36).slice(2);
+    const frame=document.createElement('iframe');
+    frame.name=id; frame.style.display='none';
+    const form=document.createElement('form');
+    form.method='POST'; form.action=API_URL; form.target=id; form.style.display='none';
+    const input=document.createElement('input');
+    input.type='hidden'; input.name='payload';
+    input.value=JSON.stringify({id,fn,args,origin:location.origin});
+    form.appendChild(input);
+    const done=()=>{ clearTimeout(timer); window.removeEventListener('message',onMsg); frame.remove(); form.remove(); };
+    const onMsg=e=>{
+      const d=e.data;
+      if(!d||d.id!==id)return;
+      done();
+      d.ok?resolve(d.result):reject(new Error(d.error||'Request failed'));
+    };
+    const timer=setTimeout(()=>{ done(); reject(new Error('No reply from server. Check your connection.')); },30000);
+    window.addEventListener('message',onMsg);
+    document.body.append(frame,form);
+    form.submit();
+  });
 }
 
 /* ════════════════════════════
@@ -595,6 +652,11 @@ async function init(){
   /* Previous / Next day buttons */
   $('prevDay').addEventListener('click',()=>shiftDate(-1));
   $('nextDay').addEventListener('click',()=>shiftDate(1));
+  $('todayBtn').addEventListener('click',goToday);
+  $('todayBtn2').addEventListener('click',goToday);
+  document.querySelectorAll('.view-btn[data-view]').forEach(b=>b.addEventListener('click',()=>setView(b.dataset.view)));
+  $('cpForm').addEventListener('submit',submitChangePw);
+  setInterval(markNow,30000);
 
   /* Restore tab from URL.
      "search" needs a login, so it is applied after the session is restored below. */
@@ -628,7 +690,6 @@ async function init(){
     _initial:(r.StaffInitial||r["Staff Initial"]||"").trim(),
     _name:(r.StaffName||r["Staff Name"]||"").trim(),
     _desig:(r.Designation||"").trim(),
-    _pw:(r.Password||r.password||"").trim(),
     _photo:driveThumb((r.Profile||r.Photo||r.ProfilePicture||r["Profile Picture"]||"").trim())
   })).filter(s=>s._initial);
 
@@ -642,7 +703,7 @@ async function init(){
     _code:(r.SubjectCode||r["Subject Code"]||"").trim(),
     _subject:(r.Subject||"").trim(),
     _room:(r.RoomNo||r["Room No"]||r.Room||"").trim()
-  })).filter(r=>r._initial&&r._dayOrder&&r._hour);
+  })).filter(r=>r._initial&&r._dayOrder&&r._hour).flatMap(splitDouble);
 
   /* Time periods: hour num → time string */
   tp.forEach(r=>{
@@ -676,25 +737,116 @@ async function init(){
   dataReady=true;
   toast('Portal loaded!','ok',2500);
 
-  /* Attempt session restore */
-  const savedInitial=getStoredSession();
+  /* Attempt session restore (the server confirms the saved login) */
+  const saved=getStoredSession();
   let restored=false;
-  if(savedInitial){
-    const savedStaff=STAFF.find(s=>s._initial===savedInitial);
-    if(savedStaff){
-      loggedIn=savedStaff;
-      touchSession();
-      afterLogin(true,wantedTab);
-      restored=true;
-    }else{
-      clearSession();
-    }
+  if(saved){
+    const savedStaff=STAFF.find(s=>s._initial===saved.initial);
+    try{
+      if(savedStaff&&(await api('staffSession',[saved.initial,saved.token])).valid){
+        if(!loggedIn){
+          loggedIn=savedStaff;
+          saveSession(saved.initial,saved.token);
+          afterLogin(true,wantedTab);
+        }
+        restored=true;
+      }else clearSession();
+    }catch(e){ toast(esc(e.message),'err',5000); }
   }
-  if(!restored&&wantedTab==='search'){
+  if(!restored&&!loggedIn&&wantedTab==='search'){
     /* Search needs a login — fall back to Day Info */
     showTab('dayinfo');
     updateURL();
   }
+}
+
+/* One row per class: a double-booked hour is stored as "2nd PG / 1st PG" */
+function splitDouble(r){
+  const split=v=>String(v||"").split(/\s+\/\s+/).filter(Boolean);
+  const parts={_class:split(r._class),_batch:split(r._batch),_code:split(r._code),_subject:split(r._subject),_room:split(r._room)};
+  const n=Math.max(parts._class.length,parts._code.length);
+  if(n<2)return[r];
+  return Array.from({length:n},(_,i)=>{
+    const row={...r};
+    Object.entries(parts).forEach(([k,a])=>{ row[k]=a.length===1?a[0]:(a.length===n?a[i]:r[k]); });
+    return row;
+  });
+}
+
+function goToday(){
+  todayISO=toIST();
+  $('dp').value=todayISO;
+  updateURL();
+  if(dataReady){ renderDayMeta(); if(loggedIn)renderTT(); }
+}
+
+/* "08:15 AM – 09:10 AM" → [495,550] minutes */
+function periodRange(h){
+  const m=String(TS[h]||'').match(/\d{1,2}[:.]\d{2}\s*[AP]M/gi);
+  if(!m||m.length<2)return null;
+  return m.slice(0,2).map(t=>{
+    const p=t.match(/(\d{1,2})[:.](\d{2})\s*([AP])/i);
+    return (+p[1]%12+(p[3].toUpperCase()==='P'?12:0))*60+ +p[2];
+  });
+}
+
+/* The running hour, or else the next one. Only for hours this staff member teaches today */
+function nowHour(){
+  const row=findDay(toIST());
+  if(!viewStaff||!row||row._working!=='yes'||isExam(row)||row._hours==='-'||row._hours==='–')return null;
+  const t=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':');
+  const mins=+t[0]*60+ +t[1];
+  const active=row._hours?row._hours.split(',').map(x=>x.trim()):HOURS;
+  const initial=viewStaff._initial.toUpperCase();
+  for(const h of HOURS){
+    const range=periodRange(h);
+    if(!range||mins>=range[1]||!active.includes(h))continue;
+    const teaching=TT.some(r=>{
+      if(r._initial!==initial||r._dayOrder!==row._dayOrder||r._hour!==h||!r._class)return false;
+      const sp=SP[`${toIST()}|${r._class}|${h}`];
+      return !(sp&&String(sp.Status||'').toLowerCase().includes('holiday'));
+    });
+    if(teaching)return{hour:h,label:mins>=range[0]?'NOW':'NEXT',order:row._dayOrder};
+  }
+  return null;
+}
+
+function markNow(){
+  const area=$('ttArea');
+  area.querySelectorAll('[data-now]').forEach(e=>e.removeAttribute('data-now'));
+  area.querySelectorAll('.now').forEach(e=>e.classList.remove('now'));
+  const n=nowHour();
+  if(!n)return;
+  if(curView==='week'){
+    const cell=area.querySelector(`td[data-cell="${n.order}-${n.hour}"]`);
+    if(cell)cell.classList.add('now');
+  }else if($('dp').value===toIST()){
+    area.querySelectorAll(`tr[data-hour="${n.hour}"]`).forEach(tr=>tr.setAttribute('data-now',n.label));
+  }
+}
+
+function setView(v){
+  curView=v;
+  document.querySelectorAll('.view-btn[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));
+  document.querySelector('.abar').style.display=v==='week'?'none':'';
+  renderTT();
+}
+
+/* All six day orders of the regular timetable */
+function renderWeek(){
+  const initial=viewStaff._initial.toUpperCase();
+  const row=findDay($('dp').value);
+  const selected=row&&row._working==='yes'&&!isExam(row)?row._dayOrder:'';
+  let trs='';
+  for(let d=1;d<=6;d++){
+    const cells=HOURS.map(h=>{
+      const items=TT.filter(r=>r._initial===initial&&r._dayOrder===String(d)&&r._hour===h&&r._class);
+      return `<td data-cell="${d}-${h}">${items.map(it=>`<div class="wk"><strong>${esc(it._class)}</strong><br>${esc(it._subject||it._code)}${it._room?`<br><span class="room-tag">${esc(it._room)}</span>`:''}</div>`).join('')||'—'}</td>`;
+    }).join('');
+    trs+=`<tr class="${selected===String(d)?'sel':''}"><td class="hr-label">Day ${d}</td>${cells}</tr>`;
+  }
+  $('ttArea').innerHTML=`<div style="font-size:10px;text-align:center;margin-bottom:8px;">Regular timetable. Holidays and special changes are shown in Day view.</div>
+    <div class="twrap table-wrap" style="overflow-x:auto;"><table class="week"><thead><tr><th>Day Order</th>${HOURS.map(h=>`<th>${HOUR_LABELS[h]}<br><small>${esc(TS[h]||'')}</small></th>`).join('')}</tr></thead><tbody>${trs}</tbody></table></div>`;
 }
 
 /* ════════════════════════════
@@ -818,15 +970,46 @@ function openLogin(initial){
   setTimeout(()=>$('pwInput').focus(),320);
 }
 function closePw(){ $('pwOverlay').classList.remove('show');pending=null; }
-function submitPw(){
-  if(!pending)return;
-  if($('pwInput').value===pending._pw){
-    loggedIn=pending;closePw();
-    saveSession(loggedIn._initial);
+let checking=false;
+async function submitPw(){
+  if(!pending||checking)return;
+  const staff=pending, password=$('pwInput').value;
+  if(!password)return;
+  checking=true;
+  $('pwError').style.display='none';
+  toast('Checking password…','',30000);
+  try{
+    const res=await api('staffLogin',[staff._initial,password]);
+    if(pending!==staff)return; /* dialog was closed meanwhile */
+    loggedIn=staff;closePw();
+    saveSession(staff._initial,res.token);
     afterLogin(false);
-  }else{
+    toast('Logged in.','ok',1500);
+  }catch(e){
+    $('pwError').innerHTML=`<i class="fas fa-exclamation-circle"></i> ${esc(e.message)}`;
     $('pwError').style.display='block';$('pwInput').value='';$('pwInput').focus();
-  }
+    toast(esc(e.message),'err');
+  }finally{ checking=false; }
+}
+
+function openChangePw(){
+  $('cpForm').reset();$('cpMsg').textContent='';
+  $('cpOverlay').classList.add('show');$('cpOld').focus();
+}
+function closeChangePw(){ $('cpOverlay').classList.remove('show'); }
+async function submitChangePw(e){
+  e.preventDefault();
+  const msg=$('cpMsg');
+  if($('cpNew').value!==$('cpNew2').value){ msg.textContent='The new passwords do not match.';return; }
+  const initial=loggedIn._initial;
+  $('cpSave').disabled=true;msg.textContent='Saving…';
+  try{
+    const res=await api('staffChangePassword',[initial,$('cpOld').value,$('cpNew').value]);
+    saveSession(initial,res.token);
+    closeChangePw();
+    toast('Password changed.','ok');
+  }catch(err){ msg.textContent=err.message; }
+  finally{ $('cpSave').disabled=false; }
 }
 
 /* ════════════════════════════
@@ -880,6 +1063,7 @@ function buildProfileHeader(s,showRestoreBanner){
     :`<div class="ph-avatar">${esc(s._initial.charAt(0))}</div>`;
   hdr.innerHTML=`
     <button class="logout-btn" onclick="doLogout()"><i class="fas fa-power-off"></i> Logout</button>
+    ${loggedIn&&s._initial===loggedIn._initial?'<button class="pw-btn" onclick="openChangePw()"><i class="fas fa-key"></i> Password</button>':''}
     ${photoHtml}
     <div class="ph-info">
       <div class="ph-initial">${esc(s._initial)}</div>
@@ -893,7 +1077,7 @@ function buildProfileHeader(s,showRestoreBanner){
     const banner=document.createElement('div');
     banner.id='restoreBanner';
     banner.className='session-banner';
-    banner.innerHTML=`<i class="fas fa-circle-check"></i> Welcome back, ${esc(s._name.split(' ')[0])}! You were logged in automatically.`;
+    banner.innerHTML=`<i class="fas fa-circle-check"></i> Welcome back, ${esc(s._name)}! You were logged in automatically.`;
     hdr.insertAdjacentElement('afterend',banner);
     setTimeout(()=>{ if(banner.parentNode)banner.remove(); },5000);
   }
@@ -929,6 +1113,8 @@ function renderTT(){
   const ymd=$('dp').value;
   const row=findDay(ymd);
   const area=$('ttArea');
+
+  if(curView==='week'){ renderWeek(); markNow(); return; }
 
   if(!row){
     area.innerHTML='<div class="empty"><div class="ei"><i class="fas fa-calendar-xmark"></i></div>No calendar data for '+esc(ymd2dmy(ymd))+'.</div>';
@@ -996,7 +1182,7 @@ function renderTT(){
     }
 
     if(!isActive){
-      trs+=`<tr class="row-cancelled">
+      trs+=`<tr class="row-cancelled" data-hour="${h}">
         <td class="hr-label">${esc(label)}</td>
         <td colspan="5" style="text-align:center;font-size:11px;">Hour Cancelled</td>
       </tr>`;
@@ -1004,7 +1190,7 @@ function renderTT(){
     }
 
     if(!items.length){
-      trs+=`<tr class="row-noclass">
+      trs+=`<tr class="row-noclass" data-hour="${h}">
         <td class="hr-label">${esc(label)}</td>
         <td>—</td><td>Free / No Class</td><td>—</td><td>—</td>
         <td class="htime">${esc(timeStr)}</td>
@@ -1019,7 +1205,7 @@ function renderTT(){
         const cor=(sp.Correction||"").trim();
         const rea=(sp.Reason||"").trim();
         if(st==='holiday'||st.includes('holiday')){
-          trs+=`<tr class="row-sp-holiday">
+          trs+=`<tr class="row-sp-holiday" data-hour="${h}">
             <td class="hr-label">${i===0?esc(label):''}</td>
             <td><span class="code-mono">—</span></td>
             <td>
@@ -1032,7 +1218,7 @@ function renderTT(){
             <td class="htime">${i===0?esc(timeStr):''}</td>
           </tr>`;
         } else {
-          trs+=`<tr class="row-sp-override">
+          trs+=`<tr class="row-sp-override" data-hour="${h}">
             <td class="hr-label">${i===0?esc(label):''}</td>
             <td><span class="code-mono">—</span></td>
             <td>
@@ -1046,7 +1232,7 @@ function renderTT(){
           </tr>`;
         }
       } else {
-        trs+=`<tr>
+        trs+=`<tr data-hour="${h}">
           <td class="hr-label">${i===0?esc(label):''}</td>
           <td><span class="code-mono">${esc(it._code||'—')}</span></td>
           <td>
@@ -1073,6 +1259,7 @@ function renderTT(){
       </tr></thead>
       <tbody>${trs}</tbody>
     </table></div>`;
+  markNow();
 }
 
 /* ════════════════════════════
@@ -1420,7 +1607,7 @@ window.addEventListener('afterprint',()=>{
 });
 
 /* The HTML above calls these by name */
-Object.assign(window,{openLogin,closePw,submitPw,hodPickStaff,onSClassChange,runSearch,doLogout});
+Object.assign(window,{openLogin,closePw,submitPw,hodPickStaff,onSClassChange,runSearch,doLogout,openChangePw,closeChangePw});
 
 init();
 })();
