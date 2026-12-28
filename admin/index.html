@@ -102,6 +102,14 @@
       a.append(icon, title, count);
       $('cards').appendChild(a);
     });
+    /* The time table has its own script and sheet, so its card is added here. */
+    if (!info.modules.some(function (m) { return m.name === 'timetable'; })) {
+      var tt = document.createElement('a');
+      tt.className = 'adm-tile';
+      tt.href = '/admin/timetable/';
+      tt.innerHTML = '<i class="fa-solid fa-calendar-days"></i><strong>Time Table</strong><span>Classes, staff, semesters</span>';
+      $('cards').appendChild(tt);
+    }
     say('');
   }
 
