@@ -35,13 +35,37 @@ h2{margin:0;font:700 clamp(1rem,4vw,1.3rem) 'Playfair Display',serif}
 .detail{background:var(--light);padding:15px;border-top:2px solid var(--gold);min-height:80px;font-size:11px;line-height:1.4;color:var(--maroon)}
 .detail strong{display:block;font-size:13px;color:var(--blue);margin-bottom:4px}
 .list{height:500px;overflow-y:auto;padding:10px}
+#all{display:flex;flex-direction:column;overflow:hidden}
+#week{height:auto}
+.scrollbox{flex:1;min-height:0;overflow-y:auto;margin-top:10px;border:1px solid #e3e7ef;border-radius:12px;padding:0 8px 8px}
+.scrollbox .title{position:sticky;top:0;z-index:2;background:#fff;margin:0;padding:10px 4px 6px}
+.list,.scrollbox,.text{scrollbar-width:thin;scrollbar-color:var(--gold) transparent}
+.tag{background:var(--maroon);color:#fff;border-radius:20px;padding:1px 6px;font-size:clamp(6px,1.4vw,9px);font-weight:700;letter-spacing:.5px}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:3px}
+.cell.today{border:2px solid var(--maroon);border-radius:8px;animation:pulse 2s ease-in-out infinite}
+.row.today{border:2px solid var(--maroon);animation:pulse 2s ease-in-out infinite}
+.anim-next{animation:next .35s ease}
+.anim-prev{animation:prev .35s ease}
+.anim-fade{animation:fade .35s ease}
+.cell,.row,.tab,.arrow,.link{transition:background .2s,transform .2s,box-shadow .2s}
+.arrow:hover,.link:hover{transform:translateY(-2px)}
+.row:hover{transform:translateX(4px)}
+.cell:hover{background:#fff9ed}
+.hint{text-align:center;font-size:10px;color:#7a849b;margin:8px 0 0}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(108,35,46,0)}50%{box-shadow:0 0 9px 1px rgba(108,35,46,.45)}}
+@keyframes next{from{opacity:0;transform:translateX(25px)}to{opacity:1;transform:none}}
+@keyframes prev{from{opacity:0;transform:translateX(-25px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(hover:none){.hint{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .row{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid #f0f0f0;border-radius:15px;margin-bottom:8px}
-.row.today{background:#fffdf5;border:1.5px solid var(--gold)}
+.row.today{background:#fdf3d8}
 .badge{width:48px;height:48px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--blue);color:var(--gold);border:1px solid var(--gold);border-radius:12px;font-size:18px;font-weight:800;line-height:1}
 .badge small{font-size:7px;text-transform:uppercase;margin-top:3px}
 .info{flex:1;min-width:0;font-size:12px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
 .info span{display:block;font-size:10px;font-weight:400;font-style:italic;color:var(--maroon);margin-top:3px}
-.order{flex:none;font-size:12px;font-weight:900;color:var(--maroon)}
+.order{flex:none;text-align:right;font-size:12px;font-weight:900;color:var(--maroon);white-space:nowrap}
+.order .tag{display:inline-block;margin-bottom:3px}
 .search{width:100%;padding:10px 12px;font:inherit;font-size:16px;border:1px solid #cfd6e4;border-radius:8px}
 .title{margin:14px 4px 6px;font:700 1rem 'Playfair Display',serif;color:var(--maroon)}
 .msg{text-align:center;font-size:12px;color:var(--maroon);padding:12px}
@@ -60,25 +84,29 @@ h2{margin:0;font:700 clamp(1rem,4vw,1.3rem) 'Playfair Display',serif}
   </div>
 
   <div class="tabs">
-    <button class="tab on" type="button" data-view="cal"><i class="fa-solid fa-calendar-days"></i> Calendar View</button>
-    <button class="tab" type="button" data-view="list"><i class="fa-solid fa-list-check"></i> List View</button>
-    <button class="tab" type="button" data-view="all"><i class="fa-solid fa-calendar-check"></i> Full Calendar</button>
+    <button class="tab on" type="button" data-view="cal"><i class="fa-solid fa-calendar-days"></i> Month</button>
+    <button class="tab" type="button" data-view="week"><i class="fa-solid fa-calendar-week"></i> Week</button>
+    <button class="tab" type="button" data-view="list"><i class="fa-solid fa-list-check"></i> List</button>
+    <button class="tab" type="button" data-view="all"><i class="fa-solid fa-calendar-check"></i> Full</button>
   </div>
 
   <div class="card">
     <div class="bar" id="bar">
-      <button class="arrow" type="button" id="prev" aria-label="Previous month"><i class="fa-solid fa-chevron-left"></i></button>
+      <button class="arrow" type="button" id="prev" aria-label="Previous"><i class="fa-solid fa-chevron-left"></i></button>
       <h2 id="month"></h2>
-      <button class="arrow" type="button" id="next" aria-label="Next month"><i class="fa-solid fa-chevron-right"></i></button>
+      <button class="arrow" type="button" id="next" aria-label="Next"><i class="fa-solid fa-chevron-right"></i></button>
     </div>
     <div id="cal"><div class="days" id="days"></div><div class="detail" id="detail">Select a date to see its details.</div></div>
+    <div class="list" id="week" hidden></div>
     <div class="list" id="list" hidden></div>
     <div class="list" id="all" hidden>
       <input class="search" id="q" type="search" placeholder="Search events" aria-label="Search events">
-      <div id="allRows"></div>
+      <div class="scrollbox" id="allRows" tabindex="0"></div>
     </div>
     <div class="msg" id="msg" role="status">Loading...</div>
   </div>
+
+  <p class="hint">Keyboard: &larr; &rarr; to move, T for today</p>
 
   <div class="links">
     <a class="link" href="/time-table/student/" target="_top"><i class="fa-solid fa-user-graduate"></i> Student Timetable</a>
@@ -90,7 +118,8 @@ h2{margin:0;font:700 clamp(1rem,4vw,1.3rem) 'Playfair Display',serif}
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var db = {}, keys = [], now = new Date();
+  var db = {}, keys = [], now = new Date(), view = 'cal';
+  var wk = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
   var params = new URLSearchParams(location.search);
   var m = parseInt(params.get('month'), 10), y = parseInt(params.get('year'), 10);
   var cur = new Date(y >= 1900 && y <= 2100 ? y : now.getFullYear(), m >= 1 && m <= 12 ? m - 1 : now.getMonth(), 1);
@@ -100,7 +129,7 @@ h2{margin:0;font:700 clamp(1rem,4vw,1.3rem) 'Playfair Display',serif}
   function toDate(s) { var p = s.split('-'); return new Date(+p[2], +p[1] - 1, +p[0]); }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   function monthName(d) { return d.toLocaleString('en-IN', { month: 'long', year: 'numeric' }); }
-  function order(r) { var n = r && String(r.order).match(/\d+/); return n ? 'Day ' + n[0] : ''; }
+  function order(r) { var n = r && String(r.order).match(/\d+/); return n ? 'Day - ' + n[0] : ''; }
   function status(r) { return !r ? '' : r.working === 'Yes' ? 'Working Day' : r.working === 'No' ? 'Holiday' : ''; }
   function clean(s) { return String(s || '').replace(/^\*+/, ''); }
   function title(r) { return r ? clean(r.event || r.reason) : ''; }
@@ -111,7 +140,10 @@ h2{margin:0;font:700 clamp(1rem,4vw,1.3rem) 'Playfair Display',serif}
     badge.appendChild(el('small', '', d.toLocaleString('en-IN', { weekday: 'short' })));
     var info = el('div', 'info', title(r) || status(r));
     if (r && r.event && r.reason) info.appendChild(el('span', '', r.reason));
-    row.append(badge, info, el('div', 'order', order(r)));
+    var side = el('div', 'order');
+    if (dmy(d) === dmy(now)) { side.appendChild(el('span', 'tag', 'TODAY')); side.appendChild(el('br')); }
+    side.appendChild(document.createTextNode(order(r)));
+    row.append(badge, info, side);
     return row;
   }
 
@@ -134,11 +166,16 @@ h2{margin:0;font:700 clamp(1rem,4vw,1.3rem) 'Playfair Display',serif}
     for (var n = 1; n <= count; n++) {
       (function (date) {
         var r = db[dmy(date)], isToday = dmy(date) === dmy(now);
-        var cell = el('button', 'cell' + ((r && r.working === 'No') || date.getDay() === 0 ? ' off' : '') + (isToday ? ' today' : ''));
-        cell.type = 'button';
-        cell.appendChild(el('span', 'num', String(date.getDate())));
+        var cell = el('div', 'cell' + ((r && r.working === 'No') || date.getDay() === 0 ? ' off' : '') + (isToday ? ' today' : ''));
+        cell.tabIndex = 0;
+        cell.setAttribute('role', 'button');
+        var top = el('div', 'top');
+        top.appendChild(el('span', 'num', String(date.getDate())));
+        if (isToday) top.appendChild(el('span', 'tag', 'TODAY'));
+        cell.appendChild(top);
         if (order(r)) cell.appendChild(el('span', 'do', order(r)));
         cell.appendChild(el('span', 'text', title(r)));
+        cell.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cell.click(); } });
         cell.addEventListener('click', function () {
           grid.querySelectorAll('.sel').forEach(function (x) { x.classList.remove('sel'); });
           cell.classList.add('sel');
@@ -151,6 +188,31 @@ h2{margin:0;font:700 clamp(1rem,4vw,1.3rem) 'Playfair Display',serif}
     }
   }
 
+  function week() {
+    var box = $('week');
+    box.textContent = '';
+    for (var i = 0; i < 7; i++) box.appendChild(listRow(new Date(wk.getFullYear(), wk.getMonth(), wk.getDate() + i)));
+  }
+
+  function heading() {
+    if (view !== 'week') { $('month').textContent = monthName(cur); return; }
+    var end = new Date(wk.getFullYear(), wk.getMonth(), wk.getDate() + 6);
+    var f = function (d) { return d.toLocaleString('en-IN', { day: 'numeric', month: 'short' }); };
+    $('month').textContent = f(wk) + ' - ' + f(end) + ' ' + end.getFullYear();
+  }
+
+  function animate(id, cls) {
+    var e = $(id);
+    e.classList.remove('anim-next', 'anim-prev', 'anim-fade');
+    void e.offsetWidth; // restarts the animation
+    e.classList.add(cls);
+  }
+
+  // scrolls only inside the box, so the home page does not jump
+  function scrollTo(box, row) {
+    if (row) box.scrollTop += row.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight / 3;
+  }
+
   function full() {
     var q = $('q').value.trim().toLowerCase(), box = $('allRows'), last = '';
     box.textContent = '';
@@ -159,30 +221,57 @@ h2{margin:0;font:700 clamp(1rem,4vw,1.3rem) 'Playfair Display',serif}
       if (!r.working && !r.event && !r.reason) return;
       if (q && ((r.event || '') + ' ' + (r.reason || '')).toLowerCase().indexOf(q) < 0) return;
       if (monthName(d) !== last) { last = monthName(d); box.appendChild(el('h3', 'title', last)); }
-      box.appendChild(listRow(d));
+      var row = listRow(d);
+      row.dataset.time = d.getTime();
+      box.appendChild(row);
     });
     if (!box.children.length) box.appendChild(el('div', 'msg', 'No matching dates.'));
   }
 
+  function show(next) {
+    view = next;
+    document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x.dataset.view === view); });
+    ['cal', 'week', 'list', 'all'].forEach(function (id) { $(id).hidden = id !== view; });
+    $('bar').hidden = view === 'all';
+    heading();
+    animate(view, 'anim-fade');
+    if (view === 'list') scrollTo($('list'), $('list').querySelector('.today'));
+    if (view === 'all') {
+      var today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+      var rows = Array.prototype.slice.call($('allRows').querySelectorAll('.row'));
+      scrollTo($('allRows'), rows.filter(function (r) { return +r.dataset.time >= today; })[0]);
+    }
+  }
   document.querySelectorAll('.tab').forEach(function (b) {
-    b.addEventListener('click', function () {
-      var view = b.dataset.view;
-      document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x === b); });
-      ['cal', 'list', 'all'].forEach(function (id) { $(id).hidden = id !== view; });
-      $('bar').hidden = view === 'all';
-      // scroll only inside the list, so the home page itself does not jump
-      var box = $('list'), t = box.querySelector('.today');
-      if (view === 'list' && t) box.scrollTop += t.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight / 2;
-    });
+    b.addEventListener('click', function () { show(b.dataset.view); });
   });
 
   function move(step) {
-    cur = new Date(cur.getFullYear(), cur.getMonth() + step, 1);
-    try { history.replaceState(null, '', '?month=' + (cur.getMonth() + 1) + '&year=' + cur.getFullYear()); } catch (e) {}
-    month();
+    if (view === 'all') return;
+    if (view === 'week') {
+      wk = new Date(wk.getFullYear(), wk.getMonth(), wk.getDate() + 7 * step);
+      week();
+    } else {
+      cur = new Date(cur.getFullYear(), cur.getMonth() + step, 1);
+      try { history.replaceState(null, '', '?month=' + (cur.getMonth() + 1) + '&year=' + cur.getFullYear()); } catch (e) {}
+      month();
+    }
+    heading();
+    animate(view, step > 0 ? 'anim-next' : 'anim-prev');
+  }
+  function goToday() {
+    cur = new Date(now.getFullYear(), now.getMonth(), 1);
+    wk = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay());
+    month(); week(); show(view);
   }
   $('prev').addEventListener('click', function () { move(-1); });
   $('next').addEventListener('click', function () { move(1); });
+  document.addEventListener('keydown', function (e) {
+    if (e.target.tagName === 'INPUT' || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === 'ArrowLeft') { e.preventDefault(); move(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); move(1); }
+    else if (e.key === 't' || e.key === 'T') goToday();
+  });
   $('q').addEventListener('input', full);
 
   fetch(window.AZBT_API + '?fn=calendar').then(function (res) {
@@ -197,7 +286,7 @@ h2{margin:0;font:700 clamp(1rem,4vw,1.3rem) 'Playfair Display',serif}
     var s = data.result.semester;
     if (s) $('sem').textContent = 'Current semester: ' + s.name + ' (' + s.start.split('-').reverse().join('-') + ' to ' + s.end.split('-').reverse().join('-') + ')';
     $('msg').hidden = true;
-    month(); full();
+    month(); week(); full(); heading();
   }).catch(function () { $('msg').textContent = 'Could not load the calendar. Please try again later.'; });
 })();
 </script>
