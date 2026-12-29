@@ -3,86 +3,94 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Academic Calendar | AZ-BT, Loyola College</title>
-<link rel="icon" type="image/svg+xml" href="/loyola_college.svg">
-<link rel="stylesheet" href="/common/common.css">
-<script src="/common/layout.js" defer></script>
+<title>Academic Calendar | AZ-BT</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <style>
-.page-content [hidden]{display:none!important}
-.page-content .ac{--ac-blue:#23365D;--ac-maroon:#6C232E;--ac-gold:#D4A64A;color:var(--ac-blue);max-width:900px;margin:0 auto 30px}
-.page-content .ac-links{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:16px}
-.page-content .ac-link{display:inline-flex;align-items:center;gap:8px;background:var(--ac-blue);color:#fff;border:1px solid var(--ac-gold);border-radius:10px;padding:11px 18px;text-decoration:none;font-size:.85rem;font-weight:600}
-.page-content .ac-link:hover{background:var(--ac-maroon)}
-.page-content .ac-tabs{display:flex;gap:4px;background:#e0e4eb;padding:4px;border-radius:12px;max-width:460px;margin:0 auto 14px}
-.page-content .ac-tab{flex:1;border:0;background:none;border-radius:10px;padding:10px 4px;font:600 .75rem Poppins,sans-serif;color:var(--ac-blue);cursor:pointer}
-.page-content .ac-tab.on{background:#fff;color:var(--ac-maroon);box-shadow:0 4px 10px rgba(0,0,0,.08)}
-.page-content .ac-card{background:#fff;border-radius:20px;border-top:4px solid var(--ac-maroon);box-shadow:0 10px 30px rgba(35,54,93,.1);overflow:hidden}
-.page-content .ac-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;border-bottom:1px solid #eee}
-.page-content .ac-month{margin:0;font:700 1.15rem 'Playfair Display',serif;text-align:center}
-.page-content .ac-arrow{width:32px;height:32px;flex:none;border:0;border-radius:50%;background:var(--ac-blue);color:#fff;cursor:pointer}
-.page-content .ac-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:#eee}
-.page-content .ac-head{background:#fff;text-align:center;padding:9px 0;font-size:.65rem;font-weight:800;color:var(--ac-gold)}
-.page-content .ac-cell{display:flex;flex-direction:column;align-items:flex-start;gap:3px;height:92px;min-width:0;overflow:hidden;padding:5px;border:0;background:#fff;font:inherit;text-align:left;cursor:pointer;color:var(--ac-blue)}
-.page-content .ac-cell.off{background:#fff4f4}
-.page-content .ac-cell.today{background:#fdf3d8}
-.page-content .ac-cell.sel{box-shadow:inset 0 0 0 2px var(--ac-gold)}
-.page-content .ac-num{font-weight:800;font-size:.8rem}
-.page-content .ac-do{background:var(--ac-blue);color:#fff;border-radius:4px;border-left:2px solid var(--ac-gold);padding:1px 4px;font-size:.55rem;font-weight:700}
-.page-content .ac-text{font-size:.62rem;line-height:1.25;font-weight:600;color:var(--ac-maroon);overflow-wrap:anywhere}
-.page-content .ac-detail{padding:14px;border-top:2px solid var(--ac-gold);background:#F4F6F9;font-size:.8rem;min-height:60px}
-.page-content .ac-list{padding:10px;max-height:560px;overflow:auto}
-.page-content .ac-row{display:flex;gap:12px;align-items:center;padding:10px;border-bottom:1px solid #eee}
-.page-content .ac-row.today{background:#fdf3d8;border-radius:10px}
-.page-content .ac-badge{width:52px;flex:none;text-align:center;background:var(--ac-blue);color:var(--ac-gold);border-radius:10px;padding:6px 0;font-weight:800}
-.page-content .ac-badge small{display:block;font-size:.55rem;text-transform:uppercase}
-.page-content .ac-info{flex:1;min-width:0;font-size:.8rem;font-weight:600;overflow-wrap:anywhere}
-.page-content .ac-info span{display:block;font-size:.7rem;color:var(--ac-maroon);font-weight:400}
-.page-content .ac-order{flex:none;font-weight:800;font-size:.75rem;color:var(--ac-maroon)}
-.page-content .ac-search{width:100%;box-sizing:border-box;padding:10px 12px;font:inherit;font-size:1rem;border:1px solid #cfd6e4;border-radius:8px}
-.page-content .ac-title{margin:14px 4px 4px;font:700 1rem 'Playfair Display',serif;color:var(--ac-maroon)}
-.page-content .ac-msg{text-align:center;font-size:.85rem;color:var(--ac-maroon);padding:12px}
-@media(max-width:600px){.page-content .ac-cell{height:76px;padding:3px}.page-content .ac-text{font-size:.5rem}.page-content .ac-do{font-size:.48rem}}
+:root{--blue:#23365D;--maroon:#6C232E;--gold:#D4A64A;--light:#F4F6F9}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{font-family:Poppins,sans-serif;margin:0;padding:10px;color:var(--blue);background:transparent}
+.container{max-width:900px;margin:auto}
+.head{text-align:center;padding:6px 0 10px}
+h1{font:700 clamp(1.2rem,5vw,1.8rem) 'Playfair Display',serif;margin:0}
+.underline{width:40px;height:3px;background:var(--maroon);margin:5px auto;border-radius:2px}
+.sem{font-size:11px;color:var(--maroon);margin:4px 0 0}
+.tabs{display:flex;gap:4px;background:#e0e4eb;padding:4px;border-radius:12px;max-width:460px;margin:0 auto 15px}
+.tab{flex:1;border:0;background:none;border-radius:10px;padding:10px 4px;font:600 12px Poppins,sans-serif;color:var(--blue);cursor:pointer}
+.tab.on{background:#fff;color:var(--maroon);box-shadow:0 4px 10px rgba(0,0,0,.08)}
+.card{background:#fff;border-radius:20px;border-top:4px solid var(--maroon);box-shadow:0 10px 30px rgba(35,54,93,.1);overflow:hidden}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;border-bottom:1px solid #eee}
+h2{margin:0;font:700 clamp(1rem,4vw,1.3rem) 'Playfair Display',serif}
+.arrow{width:32px;height:32px;flex:none;border:0;border-radius:50%;background:var(--blue);color:#fff;cursor:pointer}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;background:#eee}
+.label{background:#fff;text-align:center;padding:10px 0;font-size:clamp(8px,2vw,11px);font-weight:800;color:var(--gold)}
+.cell{display:flex;flex-direction:column;align-items:flex-start;gap:3px;height:90px;min-width:0;overflow:hidden;padding:4px;border:0;background:#fff;font-family:inherit;color:var(--blue);text-align:left;cursor:pointer}
+.cell.off{background:#fff8f8}
+.cell.today{background:#fdf3d8}
+.cell.sel{box-shadow:inset 0 0 0 1.5px var(--gold)}
+.num{font-size:clamp(10px,2vw,14px);font-weight:800}
+.do{background:var(--blue);color:#fff;padding:2px 4px;border-radius:4px;border-left:2px solid var(--gold);font-size:clamp(6px,1.2vw,8.5px);font-weight:700;text-transform:uppercase;white-space:nowrap}
+.text{flex:1;min-height:0;width:100%;overflow-y:auto;font-size:clamp(6.5px,1.4vw,10px);line-height:1.25;font-weight:600;color:var(--maroon);overflow-wrap:anywhere}
+.detail{background:var(--light);padding:15px;border-top:2px solid var(--gold);min-height:80px;font-size:11px;line-height:1.4;color:var(--maroon)}
+.detail strong{display:block;font-size:13px;color:var(--blue);margin-bottom:4px}
+.list{height:500px;overflow-y:auto;padding:10px}
+.row{display:flex;align-items:center;gap:12px;padding:12px;border-bottom:1px solid #f0f0f0;border-radius:15px;margin-bottom:8px}
+.row.today{background:#fffdf5;border:1.5px solid var(--gold)}
+.badge{width:48px;height:48px;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--blue);color:var(--gold);border:1px solid var(--gold);border-radius:12px;font-size:18px;font-weight:800;line-height:1}
+.badge small{font-size:7px;text-transform:uppercase;margin-top:3px}
+.info{flex:1;min-width:0;font-size:12px;font-weight:700;line-height:1.4;overflow-wrap:anywhere}
+.info span{display:block;font-size:10px;font-weight:400;font-style:italic;color:var(--maroon);margin-top:3px}
+.order{flex:none;font-size:12px;font-weight:900;color:var(--maroon)}
+.search{width:100%;padding:10px 12px;font:inherit;font-size:16px;border:1px solid #cfd6e4;border-radius:8px}
+.title{margin:14px 4px 6px;font:700 1rem 'Playfair Display',serif;color:var(--maroon)}
+.msg{text-align:center;font-size:12px;color:var(--maroon);padding:12px}
+.links{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;padding:18px 0 10px}
+.link{display:inline-flex;align-items:center;gap:8px;background:var(--blue);color:#fff;padding:12px 22px;border-radius:10px;border:1px solid var(--gold);text-decoration:none;font-size:13px;font-weight:600}
+.link:hover{background:var(--maroon)}
+@media(min-width:768px){.cell{height:130px;padding:8px}}
 </style>
 </head>
 <body>
-
-<main class="page-content">
-  <div class="container">
-    <h1 class="page-title">Academic Calendar</h1>
-    <div class="ac">
-      <div class="ac-links">
-        <a class="ac-link" href="/time-table/student/"><i class="fa-solid fa-user-graduate"></i> Student Timetable</a>
-        <a class="ac-link" href="/time-table/staff/"><i class="fa-solid fa-chalkboard-user"></i> Staff Timetable</a>
-      </div>
-      <p class="ac-msg" id="sem"></p>
-      <div class="ac-tabs">
-        <button class="ac-tab on" type="button" data-view="cal"><i class="fa-solid fa-calendar-days"></i> Month</button>
-        <button class="ac-tab" type="button" data-view="list"><i class="fa-solid fa-list"></i> Month list</button>
-        <button class="ac-tab" type="button" data-view="all"><i class="fa-solid fa-calendar-check"></i> Full calendar</button>
-      </div>
-      <div class="ac-card">
-        <div class="ac-bar" id="bar">
-          <button class="ac-arrow" type="button" id="prev" aria-label="Previous month"><i class="fa-solid fa-chevron-left"></i></button>
-          <h2 class="ac-month" id="month"></h2>
-          <button class="ac-arrow" type="button" id="next" aria-label="Next month"><i class="fa-solid fa-chevron-right"></i></button>
-        </div>
-        <div id="cal"><div class="ac-days" id="days"></div><div class="ac-detail" id="detail">Select a date to see its details.</div></div>
-        <div class="ac-list" id="list" hidden></div>
-        <div class="ac-list" id="all" hidden>
-          <input class="ac-search" id="q" type="search" placeholder="Search events" aria-label="Search events">
-          <div id="allRows"></div>
-        </div>
-        <div class="ac-msg" id="msg" role="status">Loading...</div>
-      </div>
-    </div>
+<div class="container">
+  <div class="head">
+    <h1><i class="fa-solid fa-calendar-day"></i> Academic Calendar</h1>
+    <div class="underline"></div>
+    <p class="sem" id="sem"></p>
   </div>
-</main>
+
+  <div class="tabs">
+    <button class="tab on" type="button" data-view="cal"><i class="fa-solid fa-calendar-days"></i> Calendar View</button>
+    <button class="tab" type="button" data-view="list"><i class="fa-solid fa-list-check"></i> List View</button>
+    <button class="tab" type="button" data-view="all"><i class="fa-solid fa-calendar-check"></i> Full Calendar</button>
+  </div>
+
+  <div class="card">
+    <div class="bar" id="bar">
+      <button class="arrow" type="button" id="prev" aria-label="Previous month"><i class="fa-solid fa-chevron-left"></i></button>
+      <h2 id="month"></h2>
+      <button class="arrow" type="button" id="next" aria-label="Next month"><i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+    <div id="cal"><div class="days" id="days"></div><div class="detail" id="detail">Select a date to see its details.</div></div>
+    <div class="list" id="list" hidden></div>
+    <div class="list" id="all" hidden>
+      <input class="search" id="q" type="search" placeholder="Search events" aria-label="Search events">
+      <div id="allRows"></div>
+    </div>
+    <div class="msg" id="msg" role="status">Loading...</div>
+  </div>
+
+  <div class="links">
+    <a class="link" href="/time-table/student/" target="_top"><i class="fa-solid fa-user-graduate"></i> Student Timetable</a>
+    <a class="link" href="/time-table/staff/" target="_top"><i class="fa-solid fa-chalkboard-user"></i> Staff Timetable</a>
+  </div>
+</div>
 
 <script src="/common/config.js"></script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var db = {}, keys = [], view = 'cal', now = new Date();
+  var db = {}, keys = [], now = new Date();
   var params = new URLSearchParams(location.search);
   var m = parseInt(params.get('month'), 10), y = parseInt(params.get('year'), 10);
   var cur = new Date(y >= 1900 && y <= 2100 ? y : now.getFullYear(), m >= 1 && m <= 12 ? m - 1 : now.getMonth(), 1);
@@ -93,16 +101,17 @@
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; }
   function monthName(d) { return d.toLocaleString('en-IN', { month: 'long', year: 'numeric' }); }
   function order(r) { var n = r && String(r.order).match(/\d+/); return n ? 'Day ' + n[0] : ''; }
-  function status(r) { return !r ? '' : r.working === 'Yes' ? 'Working day' : r.working === 'No' ? 'Holiday' : ''; }
-  function title(r) { return r ? (r.event || r.reason).replace(/^\*+/, '') : ''; }
+  function status(r) { return !r ? '' : r.working === 'Yes' ? 'Working Day' : r.working === 'No' ? 'Holiday' : ''; }
+  function clean(s) { return String(s || '').replace(/^\*+/, ''); }
+  function title(r) { return r ? clean(r.event || r.reason) : ''; }
 
   function listRow(d) {
-    var r = db[dmy(d)], row = el('div', 'ac-row' + (dmy(d) === dmy(now) ? ' today' : ''));
-    var badge = el('div', 'ac-badge', String(d.getDate()));
+    var r = db[dmy(d)], row = el('div', 'row' + (dmy(d) === dmy(now) ? ' today' : ''));
+    var badge = el('div', 'badge', String(d.getDate()));
     badge.appendChild(el('small', '', d.toLocaleString('en-IN', { weekday: 'short' })));
-    var info = el('div', 'ac-info', title(r) || status(r));
+    var info = el('div', 'info', title(r) || status(r));
     if (r && r.event && r.reason) info.appendChild(el('span', '', r.reason));
-    row.append(badge, info, el('div', 'ac-order', order(r)));
+    row.append(badge, info, el('div', 'order', order(r)));
     return row;
   }
 
@@ -110,33 +119,36 @@
     var r = db[dmy(d)], box = $('detail');
     box.textContent = '';
     box.appendChild(el('strong', '', [dmy(d), status(r), order(r)].filter(Boolean).join(' | ')));
-    box.appendChild(el('div', '', r ? [r.event, r.reason].filter(Boolean).join(' - ').replace(/^\*+/, '') : 'No details for this date.'));
+    box.appendChild(el('div', '', r ? clean([r.event, r.reason].filter(Boolean).join(' - ')) : 'No details for this date.'));
   }
 
   function month() {
     var year = cur.getFullYear(), mon = cur.getMonth(), count = new Date(year, mon + 1, 0).getDate();
+    var grid = $('days');
     $('month').textContent = monthName(cur);
-    var grid = $('days'); grid.textContent = ''; $('list').textContent = '';
-    ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].forEach(function (d) { grid.appendChild(el('div', 'ac-head', d)); });
-    for (var i = 0; i < cur.getDay(); i++) grid.appendChild(el('div', 'ac-head'));
+    grid.textContent = '';
+    $('list').textContent = '';
+    $('detail').textContent = 'Select a date to see its details.';
+    ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'].forEach(function (d) { grid.appendChild(el('div', 'label', d)); });
+    for (var i = 0; i < cur.getDay(); i++) grid.appendChild(el('div', 'label'));
     for (var n = 1; n <= count; n++) {
       (function (date) {
-        var r = db[dmy(date)];
-        var cell = el('button', 'ac-cell' + ((r && r.working === 'No') || date.getDay() === 0 ? ' off' : '') + (dmy(date) === dmy(now) ? ' today' : ''));
+        var r = db[dmy(date)], isToday = dmy(date) === dmy(now);
+        var cell = el('button', 'cell' + ((r && r.working === 'No') || date.getDay() === 0 ? ' off' : '') + (isToday ? ' today' : ''));
         cell.type = 'button';
-        cell.appendChild(el('span', 'ac-num', String(date.getDate())));
-        if (order(r)) cell.appendChild(el('span', 'ac-do', order(r)));
-        cell.appendChild(el('span', 'ac-text', title(r)));
+        cell.appendChild(el('span', 'num', String(date.getDate())));
+        if (order(r)) cell.appendChild(el('span', 'do', order(r)));
+        cell.appendChild(el('span', 'text', title(r)));
         cell.addEventListener('click', function () {
           grid.querySelectorAll('.sel').forEach(function (x) { x.classList.remove('sel'); });
-          cell.classList.add('sel'); detail(date);
+          cell.classList.add('sel');
+          detail(date);
         });
         grid.appendChild(cell);
+        if (isToday) { cell.classList.add('sel'); detail(date); }
         $('list').appendChild(listRow(date));
       })(new Date(year, mon, n));
     }
-    $('detail').textContent = 'Select a date to see its details.';
-    if (mon === now.getMonth() && year === now.getFullYear()) detail(now);
   }
 
   function full() {
@@ -144,22 +156,26 @@
     box.textContent = '';
     keys.forEach(function (k) {
       var r = db[k], d = toDate(k);
-      if (q && (r.event + ' ' + r.reason).toLowerCase().indexOf(q) < 0) return;
       if (!r.working && !r.event && !r.reason) return;
-      if (monthName(d) !== last) { last = monthName(d); box.appendChild(el('h3', 'ac-title', last)); }
+      if (q && ((r.event || '') + ' ' + (r.reason || '')).toLowerCase().indexOf(q) < 0) return;
+      if (monthName(d) !== last) { last = monthName(d); box.appendChild(el('h3', 'title', last)); }
       box.appendChild(listRow(d));
     });
-    if (!box.children.length) box.appendChild(el('div', 'ac-msg', 'No matching dates.'));
+    if (!box.children.length) box.appendChild(el('div', 'msg', 'No matching dates.'));
   }
 
-  document.querySelectorAll('.page-content .ac-tab').forEach(function (b) {
+  document.querySelectorAll('.tab').forEach(function (b) {
     b.addEventListener('click', function () {
-      view = b.dataset.view;
-      document.querySelectorAll('.page-content .ac-tab').forEach(function (x) { x.classList.toggle('on', x === b); });
+      var view = b.dataset.view;
+      document.querySelectorAll('.tab').forEach(function (x) { x.classList.toggle('on', x === b); });
       ['cal', 'list', 'all'].forEach(function (id) { $(id).hidden = id !== view; });
       $('bar').hidden = view === 'all';
+      // scroll only inside the list, so the home page itself does not jump
+      var box = $('list'), t = box.querySelector('.today');
+      if (view === 'list' && t) box.scrollTop += t.getBoundingClientRect().top - box.getBoundingClientRect().top - box.clientHeight / 2;
     });
   });
+
   function move(step) {
     cur = new Date(cur.getFullYear(), cur.getMonth() + step, 1);
     try { history.replaceState(null, '', '?month=' + (cur.getMonth() + 1) + '&year=' + cur.getFullYear()); } catch (e) {}
