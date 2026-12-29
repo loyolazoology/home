@@ -183,6 +183,9 @@
   .page-content .exam-box, .page-content .hol-box { border:1px solid #ccc!important;background:#F8F9FA!important; }
 }
 @media screen and (max-width:600px){ .page-content .tt-portal { padding:7px 5px 22px; } }
+.page-content .tt-req{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:11px 18px;border-radius:8px;background:#23365D;color:#fff;font-weight:600;font-size:.85rem;text-decoration:none}
+.page-content .tt-req:hover{background:#6C232E}
+@media print{.page-content .tt-req{display:none!important}}
 </style>
 </head>
 <body>
@@ -305,6 +308,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="/common/config.js"></script>
 <script>
 (function () {
 /* ============================
@@ -604,7 +608,8 @@ async function init(){
     csv(CSV.generalTT),
     csv(CSV.timePeriod),
     csv(CSV.special),
-    csv(CSV.staffTT)
+    csv(CSV.staffTT),
+    loadSemester()
   ]);
 
   DI=di;
@@ -695,6 +700,32 @@ function fillSubDrop(yr){
   });
 }
 
+/* Current semester, set in Admin > Time Table > Semesters. */
+const REQUEST_MAIL='loyolacollegezoology@gmail.com';
+let SEM=null;
+async function loadSemester(){
+  const KEY='azbt_semester';
+  const fetchSem=async()=>{
+    const res=await fetch(window.AZBT_API+'?fn=semester');
+    const d=await res.json();
+    if(!d.ok)throw new Error(d.error);
+    SEM=d.result;
+    try{localStorage.setItem(KEY,JSON.stringify(SEM));}catch(e){}
+  };
+  try{SEM=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+  /* A remembered semester is used at once and refreshed in the background. */
+  if(SEM){ fetchSem().then(()=>{if(dataReady)refreshSemester();}).catch(()=>{}); return; }
+  try{await fetchSem();}catch(e){ console.warn('Semester dates could not be loaded'); }
+}
+function inSem(iso){return !SEM||(iso>=SEM.start&&iso<=SEM.end);}
+function requestBox(dmy,who){
+  const subject=`Timetable request: ${dmy} (${who})`;
+  const body=`Dear Sir/Madam,\n\nI need the timetable of ${who} for ${dmy}.\n\nName:\nReason:\n\nThank you.`;
+  const href=`mailto:${REQUEST_MAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return `<div class="empty"><div class="ei"><i class="fas fa-calendar-xmark"></i></div><div class="tt-msg">${dmy} is outside the current semester, so its timetable is not shown.</div><a class="tt-req" href="${href}"><i class="fas fa-envelope"></i> Request this timetable by email</a></div>`;
+}
+function isoOf(dmy){return String(dmy||'').split('-').reverse().join('-');}
+function refreshSemester(){ renderDayInfo(); if(curTab==='search')runSearch(); }
 function findDay(dmy){ return DI.find(r=>r.Date===dmy)||null; }
 
 /* ============================
@@ -772,6 +803,12 @@ function renderTT(){
   if((row.Working||"").toLowerCase()!=="yes"){
     const r=(row.Reason||row.Event||"No classes scheduled").trim();
     box.innerHTML=`<div class="hol-box"><i class="fas fa-umbrella-beach" style="margin-right:8px;"></i><strong>Holiday:</strong> ${r}</div>`;
+    return;
+  }
+
+  if(!inSem(isoOf(selDate))){
+    box.innerHTML=requestBox(selDate,curYear);
+    note.textContent=`${curYear} · ${selDate}`;
     return;
   }
 
@@ -889,7 +926,8 @@ function runSearch(){
 
   const results=[];
 
-  DI.forEach(row=>{
+  const semDays=DI.filter(d=>inSem(isoOf(d.Date)));
+  semDays.forEach(row=>{
     const ord=normOrd(row["Day Order"]||"");
     const hv=(row.Hours||"").trim();
     /* Skip non-working, no-class days, and exam days */
@@ -921,7 +959,7 @@ function runSearch(){
         if(!matchName||!matchStaff)return;
 
         /* Find every actual date that uses this day order and has this hour active */
-        DI.filter(d=>{
+        semDays.filter(d=>{
           if(normOrd(d["Day Order"]||"")!==ord)return false;
           if((d.Working||"").toLowerCase()!=="yes")return false;
           if(isExam(d))return false;
@@ -1068,7 +1106,7 @@ async function doPDF(){
     })):[];
     const message=table||!box?[]:(box.classList.contains('exam-box')
       ?[box.querySelector('h3').textContent,box.querySelector('p').textContent]
-      :[box.textContent]).map(pdfClean);
+      :[(box.querySelector('.tt-msg')||box).textContent]).map(pdfClean);
     const exam=!!(box&&box.classList.contains('exam-box'));
     const logo=await loadLogo();
 
