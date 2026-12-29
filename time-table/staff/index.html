@@ -234,6 +234,9 @@
 .page-content .cp-msg { color:#9B1C2C;font-size:11.5px;min-height:15px; }
 .page-content .cp-actions { display:flex;gap:8px;justify-content:flex-end; }
 @media print { .page-content .view-row, .page-content .today-btn, .page-content .pw-btn, .page-content .cp-overlay { display:none!important; } .page-content tr[data-now] td { background:none!important; } .page-content tr[data-now] .hr-label::after { display:none; } }
+.page-content .tt-req{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:11px 18px;border-radius:8px;background:#23365D;color:#fff;font-weight:600;font-size:.85rem;text-decoration:none}
+.page-content .tt-req:hover{background:#6C232E}
+@media print{.page-content .tt-req{display:none!important}}
 </style>
 </head>
 <body>
@@ -407,6 +410,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+<script src="/common/config.js"></script>
 <script>
 (function () {
 /* ════════════════════════════
@@ -419,7 +423,6 @@ const URL_TIME    = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTgt5H7LNGG
 const URL_SPECIAL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTgt5H7LNGG1CB06ocZIe15CiIYT5DALF5UuTDwGXHXg2zkb13-p8lv5cnPSuIA_e2qfYnjaKuE8SaX/pub?gid=1572624085&single=true&output=csv";
 
 /* Paste your Apps Script web app URL (ends in /exec) */
-const API_URL     = "https://script.google.com/macros/s/AKfycbzar0Q1yKHKddmlaY2p7OtxC0bMf4_3dqZ5zsmcHoYRbRYouUjNmRaWJp14SGJb8WID/exec";
 
 const HOD_DESIG   = "Head of the Department";
 const HOURS       = ["1","2","3","4","5"];
@@ -585,29 +588,15 @@ function getStoredSession(){
    APPS SCRIPT CALLS
    A hidden form posts to the web app, which answers with postMessage
 ════════════════════════════ */
-function api(fn,args){
-  return new Promise((resolve,reject)=>{
-    const id='r'+Date.now()+Math.random().toString(36).slice(2);
-    const frame=document.createElement('iframe');
-    frame.name=id; frame.style.display='none';
-    const form=document.createElement('form');
-    form.method='POST'; form.action=API_URL; form.target=id; form.style.display='none';
-    const input=document.createElement('input');
-    input.type='hidden'; input.name='payload';
-    input.value=JSON.stringify({id,fn,args,origin:location.origin});
-    form.appendChild(input);
-    const done=()=>{ clearTimeout(timer); window.removeEventListener('message',onMsg); frame.remove(); form.remove(); };
-    const onMsg=e=>{
-      const d=e.data;
-      if(!d||d.id!==id)return;
-      done();
-      d.ok?resolve(d.result):reject(new Error(d.error||'Request failed'));
-    };
-    const timer=setTimeout(()=>{ done(); reject(new Error('No reply from server. Check your connection.')); },30000);
-    window.addEventListener('message',onMsg);
-    document.body.append(frame,form);
-    form.submit();
-  });
+async function api(fn,args){
+  let d;
+  try{
+    // No custom headers: this keeps the request simple for Apps Script.
+    const res=await fetch(window.AZBT_API,{method:'POST',body:JSON.stringify({module:'staff',fn,args})});
+    d=await res.json();
+  }catch(e){ throw new Error('No reply from server. Check your connection.'); }
+  if(!d.ok)throw new Error(d.error||'Request failed');
+  return d.result;
 }
 
 /* ════════════════════════════
@@ -671,7 +660,8 @@ async function init(){
   toast('Loading data…','',8000);
 
   const [di,sf,tt,tp,sp]=await Promise.all([
-    loadCSV(URL_DAY),loadCSV(URL_STAFF),loadCSV(URL_TT),loadCSV(URL_TIME),loadCSV(URL_SPECIAL)
+    loadCSV(URL_DAY),loadCSV(URL_STAFF),loadCSV(URL_TT),loadCSV(URL_TIME),loadCSV(URL_SPECIAL),
+    loadSemester()
   ]);
 
   /* Normalise Day Info */
@@ -793,7 +783,7 @@ function periodRange(h){
 /* The running hour, or else the next one. Only for hours this staff member teaches today */
 function nowHour(){
   const row=findDay(toIST());
-  if(!viewStaff||!row||row._working!=='yes'||isExam(row)||row._hours==='-'||row._hours==='–')return null;
+  if(!viewStaff||!row||!inSem(toIST())||row._working!=='yes'||isExam(row)||row._hours==='-'||row._hours==='–')return null;
   const t=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':');
   const mins=+t[0]*60+ +t[1];
   const active=row._hours?row._hours.split(',').map(x=>x.trim()):HOURS;
@@ -852,6 +842,31 @@ function renderWeek(){
 /* ════════════════════════════
    DAY INFO — student-style icard grid
 ════════════════════════════ */
+/* Current semester, set in Admin > Time Table > Semesters. */
+const REQUEST_MAIL='loyolacollegezoology@gmail.com';
+let SEM=null;
+async function loadSemester(){
+  const KEY='azbt_semester';
+  const fetchSem=async()=>{
+    const res=await fetch(window.AZBT_API+'?fn=semester');
+    const d=await res.json();
+    if(!d.ok)throw new Error(d.error);
+    SEM=d.result;
+    try{localStorage.setItem(KEY,JSON.stringify(SEM));}catch(e){}
+  };
+  try{SEM=JSON.parse(localStorage.getItem(KEY)||'null');}catch(e){}
+  /* A remembered semester is used at once and refreshed in the background. */
+  if(SEM){ fetchSem().then(()=>{if(dataReady)refreshSemester();}).catch(()=>{}); return; }
+  try{await fetchSem();}catch(e){ console.warn('Semester dates could not be loaded'); }
+}
+function inSem(iso){return !SEM||(iso>=SEM.start&&iso<=SEM.end);}
+function requestBox(dmy,who){
+  const subject=`Timetable request: ${dmy} (${who})`;
+  const body=`Dear Sir/Madam,\n\nI need the timetable of ${who} for ${dmy}.\n\nName:\nReason:\n\nThank you.`;
+  const href=`mailto:${REQUEST_MAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  return `<div class="empty"><div class="ei"><i class="fas fa-calendar-xmark"></i></div><div class="tt-msg">${dmy} is outside the current semester, so its timetable is not shown.</div><a class="tt-req" href="${href}"><i class="fas fa-envelope"></i> Request this timetable by email</a></div>`;
+}
+function refreshSemester(){ renderDayMeta(); renderTT(); if(curTab==='search')runSearch(); }
 function findDay(ymd){ return DI.find(r=>r._iso===ymd)||null; }
 
 function renderDayMeta(){
@@ -1133,6 +1148,11 @@ function renderTT(){
     return;
   }
 
+  if(!inSem(ymd)){
+    area.innerHTML=requestBox(esc(ymd2dmy(ymd)),esc(viewStaff._name));
+    return;
+  }
+
   const order=row._dayOrder;
   if(!order){
     area.innerHTML='<div class="empty"><div class="ei"><i class="fas fa-circle-question"></i></div>Day order not available for this date.</div>';
@@ -1336,7 +1356,7 @@ function runSearch(){
    */
   const doMap={};
   DI.forEach(r=>{
-    if(r._working!=='yes'||!r._dayOrder||isExam(r))return;
+    if(!inSem(r._iso)||r._working!=='yes'||!r._dayOrder||isExam(r))return;
     const hv=r._hours;
     /* Skip no-class days */
     if(hv==='-'||hv==='–')return;
@@ -1509,7 +1529,7 @@ async function doPDF(){
     const exam=!!(box&&box.classList.contains('exam-box'));
     const message=table||!box?[]:(exam
       ?[box.querySelector('h3').textContent,box.querySelector('p').textContent]
-      :[box.textContent]).map(pdfClean);
+      :[(box.querySelector('.tt-msg')||box).textContent]).map(pdfClean);
     const logo=await loadLogo();
 
     const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'});
