@@ -201,6 +201,7 @@
   <section id="p-days" hidden>
     <div class="bar">
       <input class="field grow" id="q" type="search" placeholder="Search event or reason" aria-label="Search events">
+      <select class="field" id="range" aria-label="Date range"><option value="sem">This semester</option><option value="all">All dates</option></select>
       <select class="field" id="month" aria-label="Month"></select>
       <select class="field" id="work" aria-label="Working filter"><option value="all">All days</option><option value="Yes">Working days</option><option value="No">Holidays</option></select>
       <button class="btn" id="todayBtn" type="button">Jump to today</button>
@@ -251,6 +252,7 @@
 
   <!-- PRINT -->
   <section id="p-print" hidden>
+    <p style="margin:0 0 12px"><a class="btn primary" style="text-decoration:none;display:inline-block" href="/admin/timetable/print.html">Open print designer</a></p>
     <div class="printbox">
       <label>What to print
         <select class="field" id="pType">
@@ -362,21 +364,10 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 const ord=n=>['','1st','2nd','3rd','4th','5th','6th'][n]||n+'th';
 const splitExt=v=>String(v||'').split(';').map(x=>x.trim()).filter(Boolean);
 
-const S={days:[],subjects:[],slots:{},stt:{},staff:[],periods:[],batch:{},tab:'days',cls:CLS[0],sem:2,who:null,month:'all',work:'all',q:'',sClass:'all',sSem:'all',sQ:'',mode:'current',semesters:[],special:[],settings:Object.assign({},DEF_SET),past:{}};
+const S={days:[],subjects:[],slots:{},stt:{},staff:[],periods:[],batch:{},tab:'days',cls:CLS[0],sem:2,who:null,month:'all',work:'all',range:'sem',q:'',sClass:'all',sSem:'all',sQ:'',mode:'current',semesters:[],special:[],settings:Object.assign({},DEF_SET),past:{}};
 let uid=1, errMsg='', pending=0; const timers={}, dirty=new Set(); let chain=Promise.resolve();
-/* Paste your Apps Script web app URL (ends in /exec) between the quotes. */
-const API_URL='https://script.google.com/macros/s/AKfycbzar0Q1yKHKddmlaY2p7OtxC0bMf4_3dqZ5zsmcHoYRbRYouUjNmRaWJp14SGJb8WID/exec';
-async function call(fn,...args){
-  let data;
-  try{
-    // No custom headers: this keeps the request simple for Apps Script.
-    const res=await fetch(API_URL,{method:'POST',body:JSON.stringify({fn,args,token:A.getToken()})});
-    data=await res.json();
-  }catch(_){ throw new Error('Could not reach the timetable script. Check the connection and the deployment.'); }
-  if(!data.ok){ const e=new Error(data.error||'Request failed'); e.code=data.code; throw e; }
-  return data.result;
-}
-const SIGNIN='The timetable script did not accept your sign-in. Log in again from the dashboard; if it continues, check ADMIN_API_URL in the script.';
+const call=(fn,...args)=>A.api(fn,args,'timetable');
+const SIGNIN='Please log in again from the dashboard.';
 const staffName=i=>{const s=S.staff.find(x=>x.i===i);return s?s.n:i;};
 const NH=()=>S.periods.length||5;
 
@@ -440,9 +431,13 @@ $('.page-content nav.tabs').addEventListener('click',e=>{const b=e.target.closes
 /* ---------- Day Info ---------- */
 const ORDERS=['','Day - 1','Day - 2','Day - 3','Day - 4','Day - 5','Day - 6'];
 const ymd=iso=>iso.slice(0,7);
+function rangeDays(){
+  const s=semOf(S.mode==='draft'?'Draft':'Current');
+  return S.range==='all'||!s?S.days:S.days.filter(r=>r.date>=s.start&&r.date<=s.end);
+}
 function filteredDays(){
   const q=S.q.trim().toLowerCase();
-  return S.days.filter(r=>(S.month==='all'||ymd(r.date)===S.month)&&(S.work==='all'||r.working===S.work)&&(!q||(r.event+' '+r.reason).toLowerCase().includes(q)));
+  return rangeDays().filter(r=>(S.month==='all'||ymd(r.date)===S.month)&&(S.work==='all'||r.working===S.work)&&(!q||(r.event+' '+r.reason).toLowerCase().includes(q)));
 }
 function autosize(t){t.style.height='auto';t.style.height=t.scrollHeight+2+'px';}
 const autosizeAll=root=>root.querySelectorAll('textarea.cell').forEach(autosize);
@@ -452,7 +447,7 @@ function dayRow(r){
   <th scope="row"><input class="cell mono" type="date" data-f="date" value="${esc(r.date)}" aria-label="Date" style="min-width:140px"></th>
   <td class="pad" style="white-space:nowrap">${esc(r.day)}${r.date===TODAY?'<span class="tag">Today</span>':''}</td>
   <td><select class="cell work ${off?'no':'yes'}" data-f="working" aria-label="Working"><option${!off?' selected':''}>Yes</option><option${off?' selected':''}>No</option></select></td>
-  <td><select class="cell" data-f="order" aria-label="Day order">${ORDERS.map(o=>`<option value="${o}"${o===r.order?' selected':''}>${o||'—'}</option>`).join('')}</select></td>
+  <td><select class="cell" data-f="order" aria-label="Day order">${(ORDERS.includes(r.order)?ORDERS:ORDERS.concat(r.order)).map(o=>`<option value="${o}"${o===r.order?' selected':''}>${o||'—'}</option>`).join('')}</select></td>
   <td><input class="cell mono" style="width:92px" data-f="hours" value="${esc(r.hours)}" aria-label="Hours"></td>
   <td class="event"><textarea class="cell" rows="1" data-f="event" aria-label="Event">${esc(r.event)}</textarea></td>
   <td class="reason"><textarea class="cell" rows="1" data-f="reason" aria-label="Reason">${esc(r.reason)}</textarea></td>
@@ -460,13 +455,14 @@ function dayRow(r){
 }
 function daysSummary(rows){const w=rows.filter(r=>r.working==='Yes').length;$('#daysSummary').textContent=`${rows.length} dates shown · ${w} working · ${rows.length-w} off`;}
 function renderDays(){
-  const ms=[...new Set(S.days.map(r=>ymd(r.date)))].sort(); if(S.month!=='all'&&!ms.includes(S.month))S.month='all';
+  const ms=[...new Set(rangeDays().map(r=>ymd(r.date)))].sort(); if(S.month!=='all'&&!ms.includes(S.month))S.month='all';
   $('#month').innerHTML='<option value="all">All months</option>'+ms.map(m=>`<option value="${m}"${m===S.month?' selected':''}>${monLabel(m)}</option>`).join('');
   const rows=filteredDays();
   $('#daysTbl').innerHTML=`<thead><tr><th>Date</th><th>Day</th><th>Working</th><th>Day order</th><th>Hours</th><th>Event</th><th>Reason</th><th></th></tr></thead><tbody>${rows.map(dayRow).join('')||'<tr><td colspan="8" class="empty">No dates match these filters.</td></tr>'}</tbody>`;
   daysSummary(rows); autosizeAll($('#daysTbl'));
 }
 $('#q').addEventListener('input',e=>{S.q=e.target.value;renderDays();});
+$('#range').addEventListener('change',e=>{S.range=e.target.value;S.month='all';renderDays();});
 $('#month').addEventListener('change',e=>{S.month=e.target.value;renderDays();});
 $('#work').addEventListener('change',e=>{S.work=e.target.value;renderDays();});
 $('#todayBtn').addEventListener('click',()=>{
@@ -476,7 +472,7 @@ $('#todayBtn').addEventListener('click',()=>{
 $('#addDay').addEventListener('click',()=>{
   const last=S.days.length?S.days[S.days.length-1].date:TODAY, date=addDays(last,1);
   const r={uid:uid++,date,day:wdOf(date),working:'Yes',order:'',hours:'',event:'',reason:''};
-  S.days.push(r);S.month='all';S.work='all';S.q='';$('#q').value='';$('#work').value='all';renderDays();saveDays();
+  S.days.push(r);S.range='all';$('#range').value='all';S.month='all';S.work='all';S.q='';$('#q').value='';$('#work').value='all';renderDays();saveDays();
   const tr=$(`#daysTbl tr[data-u="${r.uid}"]`); if(tr){tr.scrollIntoView({block:'center'});tr.querySelector('[data-f="event"]').focus();}
 });
 const dt=$('#daysTbl');
@@ -985,7 +981,7 @@ $('#semCards').addEventListener('click',e=>{
   if(a==='copy'&&confirm('Replace whatever is in the next semester timetable with a copy of the current one?'))semRun('copyToDraft',[]);
   if(a==='delete'&&confirm('Delete the next semester and its timetable?')){S.mode='current';semRun('deleteDraft',[]);}
   if(a==='publish'&&confirm(`Move the current timetable to history and show "${next.name}" to staff and students now?`)){
-    const move=confirm(`Also move Day Info and special entries dated before ${dmy(next.start)} to history?\nOK = move them. Cancel = leave them where they are.`);
+    const move=confirm(`Also move special entries dated before ${dmy(next.start)} to history? Calendar dates always stay.\nOK = move them. Cancel = leave them where they are.`);
     S.mode='current'; semRun('makeCurrent',[move]);
   }
 });
