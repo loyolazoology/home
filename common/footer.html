@@ -62,6 +62,25 @@ h2,.wrap strong,.count,.number-reveal{color:#fff}
 .wrap a{color:var(--text)}
 .nav>.portals{border-top-color:rgba(212,166,74,.3)!important}
 .azbt-footer{background:#030F26;border-top:3px solid var(--maroon)}
+/* ===== alignment and motion ===== */
+.row>div,.f-quick-navigation .nav>div{text-align:left}
+.stats>div{text-align:center!important}
+.link-item{margin:0;background-position:left bottom}
+.portal-links-grid{justify-content:flex-start}
+.social-list{justify-content:flex-start}
+.social-item i{width:44px;height:44px;line-height:44px;text-align:center;border-radius:10px;background:rgba(255,255,255,.08);color:var(--light);transition:transform .3s,background .3s,color .3s}
+.social-item:hover i{background:var(--gold);color:var(--navy)}
+h3 i{width:24px;color:var(--gold)}
+.row>div:not(.stats),.stats>div{position:relative;overflow:hidden;transition:transform .35s,box-shadow .35s}
+.row>div:not(.stats):hover,.stats>div:hover{transform:translateY(-6px);box-shadow:0 18px 36px rgba(0,0,0,.45),0 0 0 1px var(--gold)}
+.row>div:not(.stats)::after,.stats>div::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.08),transparent);transform:skewX(-20deg);transition:left .7s;pointer-events:none}
+.row>div:hover::after,.stats>div:hover::after{left:130%}
+.phd-icon{width:56px;height:56px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--gold);font-size:1.4rem;animation:float 2.4s ease-in-out infinite,glow 2.4s ease-in-out infinite}
+.phd-icon i{color:var(--navy)}
+@keyframes float{50%{transform:translateY(-7px)}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(212,166,74,.55)}50%{box-shadow:0 0 0 12px rgba(212,166,74,0)}}
+@supports (animation-timeline:view()){.row>div,.f-quick-navigation{animation:reveal linear both;animation-timeline:view();animation-range:entry 0% entry 60%}}
+@keyframes reveal{from{opacity:.2;translate:0 28px}to{opacity:1;translate:0 0}}
 @media(max-width:800px){
   .row{grid-template-columns:minmax(0,1fr)}
   .nav,.people{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
@@ -74,29 +93,29 @@ h2,.wrap strong,.count,.number-reveal{color:#fff}
 <div class="f-quick-navigation">
   <h2>Quick Navigation Portal</h2>
   <div class="row nav">
-    <div><h3>Official</h3>
+    <div><h3><i class="fa-solid fa-building-columns"></i> Official</h3>
       <a class="link-item" href="https://www.loyolacollege.edu/" target="_blank"><i class="fa-solid fa-building-columns"></i> Loyola College</a>
       <a class="link-item" href="https://www.loyolacollege.edu/zoology/home" target="_blank"><i class="fa-solid fa-paw"></i> Dept. Web</a>
     </div>
-    <div><h3>About</h3>
+    <div><h3><i class="fa-solid fa-circle-info"></i> About</h3>
       <a class="link-item" href="/about/loyola-college/" target="_top"><i class="fa-solid fa-building"></i> College</a>
       <a class="link-item" href="/about/department/" target="_top"><i class="fa-solid fa-building-user"></i> Department</a>
       <a class="link-item" href="/about/zalc/" target="_top"><i class="fa-solid fa-users"></i> ZALC</a>
       <a class="link-item" href="/about/media-team/" target="_top"><i class="fa-solid fa-book-open-reader"></i> Media Team</a>
     </div>
-    <div><h3>Student</h3>
+    <div><h3><i class="fa-solid fa-user-graduate"></i> Student</h3>
       <a class="link-item" href="https://erp.loyolacollege.edu/loyolaonline/students/loginManager/youLogin.jsp" target="_blank"><i class="fa-solid fa-user-graduate"></i> ERP Login</a>
       <a class="link-item" href="https://lrms.loyolacollege.edu/studenterp/" target="_blank"><i class="fa-solid fa-user-graduate"></i> LRMS Login</a>
       <a class="link-item" href="/time-table/student/" target="_top"><i class="fa-solid fa-calendar-days"></i> Timetable</a>
       <a class="link-item" href="/time-table/exam/" target="_top"><i class="fa-solid fa-pen-to-square"></i> Exams</a>
     </div>
-    <div><h3>Staff</h3>
+    <div><h3><i class="fa-solid fa-chalkboard-user"></i> Staff</h3>
       <a class="link-item" href="https://erp.loyolacollege.edu/evarsitypack/usermanager/loginManager/youLogin.jsp" target="_blank"><i class="fa-solid fa-user-tie"></i> Faculty ERP</a>
       <a class="link-item" href="https://lrms.loyolacollege.edu/lccerp/usermanager/loginpage.jsp" target="_blank"><i class="fa-solid fa-user-tie"></i> Faculty LRMS</a>
       <a class="link-item" href="/time-table/staff/" target="_top"><i class="fa-solid fa-clock"></i> Timetable</a>
       <a class="link-item" href="https://vidwan.inflibnet.ac.in/" target="_blank"><i class="fa-solid fa-book"></i> Vidwan</a>
     </div>
-    <div class="portals"><h3>Portals</h3>
+    <div class="portals"><h3><i class="fa-solid fa-table-cells-large"></i> Portals</h3>
       <div class="portal-links-grid">
         <a class="link-item" href="/portal/achievements/" target="_top"><i class="fa-solid fa-trophy"></i> Achievements</a>
         <a class="link-item" href="/portal/events/" target="_top"><i class="fa-solid fa-calendar-check"></i> Events</a>
@@ -112,12 +131,12 @@ h2,.wrap strong,.count,.number-reveal{color:#fff}
 </div>
 
 <div class="row">
-  <div class="f-address"><h3>Official Address</h3>
+  <div class="f-address"><h3><i class="fa-solid fa-location-dot"></i> Official Address</h3>
     <strong>PG &amp; Research Department of Advanced Zoology &amp; Biotechnology</strong>
     <p>Loyola College (Autonomous),<br>Nungambakkam, Chennai - 600 034,<br>Tamil Nadu, India.</p>
     <p><i class="fa-solid fa-door-open"></i> Office Hours: 08:15 AM – 01:15 PM</p>
   </div>
-  <div class="f-contact"><h3>Connect With Us</h3>
+  <div class="f-contact"><h3><i class="fa-solid fa-share-nodes"></i> Connect With Us</h3>
     <div class="social-list">
       <a class="social-item" href="mailto:loyolacollegezoology@gmail.com"><i class="fas fa-envelope"></i>Email</a>
       <a class="social-item" href="https://youtube.com/@vprbiotalks" target="_blank"><i class="fab fa-youtube"></i>YouTube</a>
@@ -126,11 +145,11 @@ h2,.wrap strong,.count,.number-reveal{color:#fff}
     </div>
   </div>
   <div class="stats">
-    <div class="f-visitors"><h3>Total Visitors</h3>
+    <div class="f-visitors"><h3><i class="fa-solid fa-users"></i> Total Visitors</h3>
       <div class="count shimmer" id="totalCount">000</div>
       <p>Today: <span id="todayCount">--</span></p>
     </div>
-    <div class="f-phd"><h3>PhD Scholars</h3>
+    <div class="f-phd"><div class="phd-icon"><i class="fa-solid fa-user-graduate"></i></div><h3>PhD Scholars</h3>
       <div class="number-reveal">260+</div>
       <p>Research Milestones</p>
     </div>
@@ -138,16 +157,16 @@ h2,.wrap strong,.count,.number-reveal{color:#fff}
 </div>
 
 <div class="row people f-members">
-  <div><h3>Academic Guidance</h3><strong>Dr. V. Pushpa Rani</strong><p>Head of the Department,<br>Dept. of Adv. Zoology and Biotechnology</p></div>
-  <div><h3>Creator &amp; Architect</h3><strong>Mr. Mounish D</strong><span class="id-badge">25-UAZ-016 · Student</span></div>
-  <div><h3>Technical Lead</h3><strong>Mr. Jackwin S</strong><span class="id-badge">25-UAZ-014 · Student</span></div>
-  <div><h3>Review &amp; Quality Check</h3><strong>Ms. Bhawanthi Shrinithi R</strong><span class="id-badge">25-UAZ-027 · Student</span></div>
+  <div><h3><i class="fa-solid fa-user-tie"></i> Academic Guidance</h3><strong>Dr. V. Pushpa Rani</strong><p>Head of the Department,<br>Dept. of Adv. Zoology and Biotechnology</p></div>
+  <div><h3><i class="fa-solid fa-pen-ruler"></i> Creator &amp; Architect</h3><strong>Mr. Mounish D</strong><span class="id-badge">25-UAZ-016 · Student</span></div>
+  <div><h3><i class="fa-solid fa-laptop-code"></i> Technical Lead</h3><strong>Mr. Jackwin S</strong><span class="id-badge">25-UAZ-014 · Student</span></div>
+  <div><h3><i class="fa-solid fa-circle-check"></i> Review &amp; Quality Check</h3><strong>Ms. Bhawanthi Shrinithi R</strong><span class="id-badge">25-UAZ-027 · Student</span></div>
 </div>
 
 <div class="row">
-  <div class="f-launch"><h3>Launched By</h3><strong>Rev. Dr. D. Thomas Alexander SJ</strong><p>Secretary and Correspondent,<br>Loyola College (Autonomous), Chennai - 34.</p></div>
-  <div class="f-launch"><h3>Launch Event</h3><p><i class="fa-solid fa-calendar-check"></i> 12.12.2025</p><p><i class="fa-solid fa-location-dot"></i> JF02, Zoology Smart Room</p></div>
-  <div class="f-legal-note"><h3>Legal &amp; Compliance</h3><strong>Regulatory Standards</strong><p>© 2026 AZ-BT | Academic Rights</p>
+  <div class="f-launch"><h3><i class="fa-solid fa-award"></i> Launched By</h3><strong>Rev. Dr. D. Thomas Alexander SJ</strong><p>Secretary and Correspondent,<br>Loyola College (Autonomous), Chennai - 34.</p></div>
+  <div class="f-launch"><h3><i class="fa-solid fa-rocket"></i> Launch Event</h3><p><i class="fa-solid fa-calendar-check"></i> 12.12.2025</p><p><i class="fa-solid fa-location-dot"></i> JF02, Zoology Smart Room</p></div>
+  <div class="f-legal-note"><h3><i class="fa-solid fa-shield-halved"></i> Legal &amp; Compliance</h3><strong>Regulatory Standards</strong><p>© 2026 AZ-BT | Academic Rights</p>
     <p class="disclaimer">This portal is a departmental academic initiative. All data, including student and staff records, are protected under institutional policies. Unauthorized access or misuse may result in disciplinary action.</p>
   </div>
 </div>
