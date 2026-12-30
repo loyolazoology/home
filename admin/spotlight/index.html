@@ -55,6 +55,20 @@
 .page-content .ed-table .adm-btn{padding:8px 12px;font-size:.8rem}
 .page-content .ed-status{display:inline-block;padding:3px 10px;border-radius:50px;font-size:.72rem;font-weight:700;background:#eceef3;color:#555}
 .page-content .ed-live{background:#e4f3e7;color:#1d6b31}
+.page-content .ed-students .adm-input{margin-bottom:8px}
+.page-content .ed-suggest{list-style:none;margin:-4px 0 8px;padding:4px;max-height:260px;overflow-y:auto;border:1px solid #cfd6e4;border-radius:8px;background:#fff;box-shadow:0 10px 24px rgba(5,24,56,.14);animation:adm-rise .2s both}
+.page-content .ed-suggest li{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;padding:8px 10px;border-radius:6px;cursor:pointer;font-size:.85rem}
+.page-content .ed-suggest li span{color:#666;font-size:.75rem}
+.page-content .ed-suggest li:hover,.page-content .ed-suggest li[aria-selected="true"]{background:#fbf3df}
+.page-content .ed-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.page-content .ed-chip{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;padding:6px 6px 6px 12px;border:1px solid #e6d5ab;border-radius:8px;background:#fdf9ee;font-size:.8rem;animation:adm-rise .25s both}
+.page-content .ed-chip strong{overflow-wrap:anywhere}
+.page-content .ed-chip em{font-style:normal;font-size:.72rem;color:var(--maroon,#6C232E);white-space:nowrap}
+.page-content .ed-chip button{border:0;background:none;cursor:pointer;color:var(--maroon,#6C232E);width:28px;height:28px}
+.page-content .ed-manual{margin-top:10px;font-size:.85rem}
+.page-content .ed-manual summary{cursor:pointer;color:var(--blue,#23365D);font-weight:600}
+.page-content .ed-manual .ed-two{margin:8px 0}
+.page-content .ed-item,.page-content .table-wrap{animation:adm-rise .4s both}
 </style>
 </head>
 <body>
@@ -83,7 +97,15 @@
 <script src="/admin/admin.js"></script>
 <script src="/admin/editor.js"></script>
 <script>
-AZBTEditor.start({ module: 'spotlight', noun: 'spotlight' });
+AZBTEditor.start({
+  module: 'spotlight',
+  noun: 'spotlight',
+  students: {
+    csv: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQi4AovLdJDN3HubeVOQNBKOCtkaJcA5ogxdCe81z8WoDQUaoCxYk7Y48vWQm1u_FRH3k5gikxCLBQk/pub?gid=0&single=true&output=csv',
+    names: 'students_names',
+    depts: 'dept_numbers'
+  }
+});
 </script>
 </body>
 </html>
