@@ -140,6 +140,12 @@
     @keyframes fade { from { opacity: 0; transform: scale(1.04); } }
     @keyframes beat { 50% { transform: scale(1.1); } }
     @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+    /* IMAGE PROTECTION (deterrent) */
+    .container { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    .img-box img { pointer-events: none; -webkit-user-drag: none; }
+    .img-box::after { content: "AZ-BT | LOYOLA COLLEGE   AZ-BT | LOYOLA COLLEGE"; position: absolute; left: -25%; right: -25%; top: 45%; transform: rotate(-24deg); text-align: center; white-space: pre; font-size: 16px; font-weight: 700; letter-spacing: 2px; color: rgba(255,255,255,0.45); text-shadow: 0 0 3px rgba(0,0,0,0.6); pointer-events: none; z-index: 4; }
+    @media print { .container { display: none !important; } }
 </style>
 </head>
 <body>
@@ -170,6 +176,15 @@
 
 <script src="/common/config.js"></script>
 <script>
+/* Deterrents only: no right-click, drag, copy, save or print shortcuts on this content. */
+["contextmenu", "dragstart", "copy", "cut"].forEach(type => document.addEventListener(type, e => {
+    const t = e.target.nodeType === 1 ? e.target : e.target.parentElement;
+    if (t && t.closest(".container") && !t.closest("input, textarea")) e.preventDefault();
+}));
+document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && ["s", "p"].includes(e.key.toLowerCase())) e.preventDefault();
+});
+
 const API_URL = window.AZBT_API;
 
 /* Pairs each student with the department number in the same position. */
@@ -203,7 +218,7 @@ function line(cls, iconName, text) {
 function getImageUrl(input) {
     if(!input) return "";
     const match = input.match(/[-\w]{25,}/);
-    return match ? `https://drive.google.com/thumbnail?id=${match[0]}&sz=w1000` : input;
+    return match ? `https://drive.google.com/thumbnail?id=${match[0]}&sz=w800` : input;
 }
 
 fetch(API_URL + "?fn=list&module=spotlight").then(res => res.json()).then(json => {
