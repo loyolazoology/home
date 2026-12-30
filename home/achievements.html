@@ -87,7 +87,7 @@
 
         .important-wrapper { 
             background: linear-gradient(to right, #FFF9F0, #FFFFFF); border-radius: 10px; border: 1px solid #FFE6B3; 
-            border-left: 4px solid var(--azbt-gold); padding: 8px 12px; margin-bottom: 15px; position: sticky; top: 0; z-index: 5; 
+            border-left: 4px solid var(--azbt-gold); padding: 8px 12px; margin-bottom: 15px; z-index: 5; 
             box-shadow: 0 4px 12px rgba(212, 166, 74, 0.15);
         }
 
@@ -102,12 +102,41 @@
         .azbt-btn { background: var(--azbt-blue); color: #fff; text-decoration: none; padding: 10px 20px; border-radius: 8px; font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; transition: 0.3s; }
         .azbt-btn:hover { background: var(--azbt-gold); color: var(--azbt-blue); }
 
-        @keyframes scrollAch { 0% { transform: translateY(0); } 100% { transform: translateY(-50%); } }
-        .scroll-active { animation: scrollAch 50s linear infinite; }
-        .azbt-container:hover .scroll-active { animation-play-state: paused; }
-
         .skeleton { height: 80px; background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 10px; margin-bottom: 10px; }
         @keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+        .ach-item:last-child { border-bottom: 0; }
+        button.ach-link { border: 0; cursor: pointer; font-family: inherit; }
+        .important-wrapper .ach-item { border-bottom: 0; padding: 6px 0; }
+        .ach-anim { animation: rise 0.5s ease backwards; }
+        .important-wrapper { animation: rise 0.5s ease backwards, glow 2.4s ease-in-out 0.8s 3; }
+        .ach-item { transition: transform 0.25s, background 0.25s; }
+        .ach-item:hover { background: #FAFBFD; transform: translateX(3px); }
+        .azbt-title i { animation: swing 1s ease 0.3s 2; }
+
+        .pop { position: fixed; inset: 0; z-index: 50; background: rgba(10, 20, 45, 0.65); display: flex; align-items: center; justify-content: center; padding: 12px; box-sizing: border-box; animation: fade 0.25s ease; }
+        .pop[hidden] { display: none; }
+        .pop-box { background: #fff; border-radius: 14px; border-top: 4px solid var(--azbt-gold); width: 100%; max-width: 560px; max-height: 100%; display: flex; flex-direction: column; animation: zoom 0.3s ease; }
+        .pop-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #F0F0F0; }
+        .pop-title { flex: 1; font-size: 13px; font-weight: 600; color: var(--azbt-blue); overflow-wrap: anywhere; }
+        .pop-head button { border: 0; background: #E9ECEF; color: var(--azbt-blue); border-radius: 8px; min-width: 34px; height: 34px; padding: 0 10px; cursor: pointer; font: 600 12px 'Poppins', sans-serif; }
+        .pop-head button[hidden] { display: none; }
+        .pop-body { overflow: auto; padding: 12px; }
+        .pop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+        .pop-tile { border: 1px solid #E3E7EF; border-radius: 10px; background: #fff; padding: 8px; cursor: pointer; font: 600 12px 'Poppins', sans-serif; color: var(--azbt-blue); transition: 0.25s; animation: rise 0.4s ease backwards; }
+        .pop-tile:hover { border-color: var(--azbt-gold); transform: translateY(-3px); box-shadow: 0 6px 14px rgba(0,0,0,0.1); }
+        .pop-thumb { height: 100px; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; background: #F4F6F9; border-radius: 6px; overflow: hidden; }
+        .pop-thumb img { width: 100%; height: 100%; object-fit: cover; }
+        .pop-thumb i { font-size: 2rem; }
+        .pop-view { display: flex; flex-direction: column; align-items: center; gap: 10px; animation: zoom 0.3s ease; }
+        .pop-view img { max-width: 100%; max-height: 62vh; object-fit: contain; border-radius: 8px; }
+
+        @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+        @keyframes fade { from { opacity: 0; } }
+        @keyframes zoom { from { opacity: 0; transform: scale(0.92); } }
+        @keyframes glow { 50% { box-shadow: 0 0 0 4px rgba(212, 166, 74, 0.35); } }
+        @keyframes swing { 25% { transform: rotate(-14deg); } 75% { transform: rotate(14deg); } }
+        @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
     </style>
 </head>
 <body>
@@ -123,6 +152,17 @@
         <a href="/portal/achievements/" class="azbt-btn" target="_top">
             Achievements Portal <i class="fa-solid fa-arrow-right"></i>
         </a>
+    </div>
+</div>
+
+<div class="pop" id="pop" hidden>
+    <div class="pop-box" role="dialog" aria-modal="true" aria-labelledby="popTitle">
+        <div class="pop-head">
+            <button type="button" id="popBack" hidden><i class="fa-solid fa-arrow-left"></i> Back</button>
+            <span class="pop-title" id="popTitle"></span>
+            <button type="button" id="popClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="pop-body" id="popBody"></div>
     </div>
 </div>
 
@@ -146,87 +186,213 @@ function csvRows(text) {
     return rows.filter(r => r.some(Boolean));
 }
 
-function esc(s) {
-    return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
 }
+function icon(name) { return el("i", "fa-solid " + name); }
 
 function linkList(v) {
     return String(v || "").split("|").map(s => s.trim()).filter(s => /^https?:\/\//i.test(s));
 }
 
+/* Accepts 18-12-2025, 8/1/2026 and 2026-01-08 */
 function parseDate(d) {
-    if(!d) return new Date(0);
-    const [dd, mm, yyyy] = d.split("-");
-    return new Date(yyyy, mm - 1, dd);
+    const t = String(d || "").trim();
+    let m = t.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (m) return new Date(m[1], m[2] - 1, m[3]);
+    m = t.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})/);
+    return m ? new Date(m[3], m[2] - 1, m[1]) : null;
 }
 
 function formatDate(d) {
-    return parseDate(d).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+    return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 }
 
-function processText(text) {
-    if (!text) return "";
-    return esc(text).replace(/\\n/g, "<br>").replace(/\n/g, "<br>");
+/* Finds each column by its heading; if a heading is not recognised, uses the usual position. */
+function readRows(text) {
+    const rows = csvRows(text);
+    const head = (rows[0] || []).map(h => h.toLowerCase().replace(/[^a-z]/g, ""));
+    const hasHeadings = !parseDate((rows[0] || [])[0]);
+    const find = (pattern, position) => {
+        const i = head.findIndex(h => pattern.test(h));
+        return hasHeadings && i >= 0 ? i : position;
+    };
+    const col = {
+        from: find(/^(from|start|date)/, 0), to: find(/^(to|todate|end|expiry|till|until|validtill)/, 1),
+        title: find(/title|heading|^name|achievementname/, 2), description: find(/desc|detail/, 3),
+        category: find(/categ|type/, 4), link: find(/link|attach|file|image|url/, 5),
+        highlight: find(/highlight|important|pin/, 6), id: find(/^(id|achid|achievementid)$|refno/, 7),
+        status: find(/^status$/, -1)
+    };
+    return rows.slice(hasHeadings ? 1 : 0).map(r => {
+        const item = {};
+        Object.keys(col).forEach(k => item[k] = r[col[k]] || "");
+        return item;
+    });
 }
 
-fetch(CSV_URL).then(res => res.text()).then(data => {
-    const rows = csvRows(data).slice(1);
-    const now = new Date();
-    const viewport = document.getElementById("achViewport");
-    
-    let achList = [];
+/* ---------- attachment pop-up ---------- */
+const $ = id => document.getElementById(id);
+let opener = null, currentLinks = [];
 
-    rows.forEach(row => {
-        const [from, to, title, description, category, link, highlight] = row;
-        if (!from || !title) return;
-        const fDate = parseDate(from);
-        const tDate = to ? parseDate(to) : new Date(now.getFullYear() + 1, 0, 1);
+function driveImage(url, size) {
+    const m = url.match(/(?:drive|docs)\.google\.com\/.*?([-\w]{25,})/);
+    return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=${size}` : url;
+}
+
+function picture(url, size, alt, onFail) {
+    const img = el("img");
+    img.alt = alt;
+    img.addEventListener("error", () => onFail(img));
+    img.src = driveImage(url, size);
+    return img;
+}
+
+function showList() {
+    $("popBack").hidden = true;
+    const grid = el("div", "pop-grid");
+    currentLinks.forEach((link, i) => {
+        const tile = el("button", "pop-tile"), thumb = el("div", "pop-thumb");
+        tile.type = "button";
+        tile.style.animationDelay = i * 80 + "ms";
+        thumb.appendChild(picture(link, "w300", "", img => img.replaceWith(icon("fa-file"))));
+        tile.append(thumb, "View attachment " + (i + 1));
+        tile.addEventListener("click", () => showOne(i));
+        grid.appendChild(tile);
+    });
+    $("popBody").replaceChildren(grid);
+}
+
+function showOne(i) {
+    const link = currentLinks[i];
+    $("popBack").hidden = currentLinks.length < 2;
+    const view = el("div", "pop-view");
+    view.appendChild(picture(link, "w1000", "Attachment " + (i + 1),
+        img => img.replaceWith(el("div", "ach-desc", "No preview available. Use the button below."))));
+    const open = el("a", "ach-link");
+    open.href = link;
+    open.target = "_blank";
+    open.rel = "noopener";
+    open.append(icon("fa-up-right-from-square"), " Open full file");
+    view.appendChild(open);
+    $("popBody").replaceChildren(view);
+}
+
+function openPop(title, links, button) {
+    opener = button;
+    currentLinks = links;
+    $("popTitle").textContent = title.replace(/\\n/g, " ");
+    links.length > 1 ? showList() : showOne(0);
+    $("pop").hidden = false;
+    $("popClose").focus();
+}
+function closePop() {
+    $("pop").hidden = true;
+    $("popBody").textContent = "";
+    if (opener) opener.focus({ preventScroll: true });
+}
+$("popClose").addEventListener("click", closePop);
+$("popBack").addEventListener("click", showList);
+$("pop").addEventListener("click", e => { if (e.target === $("pop")) closePop(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("pop").hidden) closePop(); });
+
+/* ---------- the list: every achievement appears once ---------- */
+function makeItem(info, i) {
+    const item = el("div", "ach-item ach-anim");
+    item.style.animationDelay = Math.min(i, 8) * 100 + "ms";
+    const row = el("div", "ach-info-row"), date = el("span", "ach-date");
+    date.append(icon("fa-calendar-day"), " " + formatDate(info.fDate));
+    row.appendChild(date);
+    if (info.category) {
+        const tag = el("span", "ach-category");
+        tag.append(icon("fa-tag"), " " + info.category);
+        row.appendChild(tag);
+    }
+    const heading = el("div", "ach-heading", info.title);
+    const desc = el("div", "ach-desc", info.description.replace(/\\n/g, "\n").trim());
+    desc.style.whiteSpace = "pre-line";
+    item.append(row, heading, desc);
+
+    const links = linkList(info.link);
+    if (links.length) {
+        const b = el("button", "ach-link");
+        b.type = "button";
+        b.append(icon("fa-paperclip"), links.length > 1 ? ` View Attachments (${links.length})` : " View Achievement");
+        b.addEventListener("click", () => openPop(info.title, links, b));
+        item.appendChild(b);
+    }
+    return item;
+}
+
+/* Scrolls down once, waits, then returns to the top. Pauses while someone is using the card. */
+function autoScroll(viewport) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const box = viewport.closest(".azbt-section");
+    let hover = false, wait = Date.now() + 4000;
+    box.addEventListener("mouseenter", () => hover = true);
+    box.addEventListener("mouseleave", () => hover = false);
+    ["touchstart", "touchend", "wheel", "keydown"].forEach(t =>
+        viewport.addEventListener(t, () => wait = Date.now() + 6000, { passive: true }));
+    setInterval(() => {
+        if (hover || !$("pop").hidden || box.contains(document.activeElement) && document.activeElement.matches(":focus-visible")) return;
+        if (Date.now() < wait) return;
+        const end = viewport.scrollHeight - viewport.clientHeight;
+        if (end <= 1) return;
+        if (viewport.scrollTop >= end - 1) {
+            wait = Date.now() + 8000;
+            setTimeout(() => { if (!hover && $("pop").hidden) viewport.scrollTo({ top: 0, behavior: "smooth" }); }, 3000);
+        } else viewport.scrollTop += 1;
+    }, 45);
+}
+
+function showMessage(viewport, title, message) {
+    const box = el("div", "no-data-container"), medal = el("div", "no-data-icon");
+    medal.appendChild(icon("fa-medal"));
+    box.append(medal, el("div", "no-data-title", title), el("div", "no-data-msg", message),
+        el("div", "portal-hint", "Visit portal for older achievements"));
+    viewport.replaceChildren(box);
+}
+
+const viewport = $("achViewport");
+fetch(CSV_URL, { cache: "no-store" }).then(res => {
+    if (!res.ok) throw new Error("The sheet link returned " + res.status);
+    return res.text();
+}).then(text => {
+    if (/^\s*</.test(text)) throw new Error("The sheet link returned a web page, not CSV. Publish the tab to the web again.");
+    const rows = readRows(text);
+    const now = new Date(), seen = new Set(), list = [];
+
+    rows.forEach(r => {
+        const fDate = parseDate(r.from);
+        const tDate = parseDate(r.to) || new Date(now.getFullYear() + 1, 0, 1);
+        if (!fDate || !r.title || /draft/i.test(r.status)) return;
         tDate.setHours(23, 59, 59, 999);   // include the whole last day
-
-        if (now >= fDate && now <= tDate) {
-            achList.push({ from, fDate, title, description, category, link, isImp: highlight && highlight.toUpperCase() === "YES" });
-        }
+        const key = r.id || r.title + "|" + r.from;
+        if (now < fDate || now > tDate || seen.has(key)) return;
+        seen.add(key);
+        list.push({ ...r, fDate, isImp: r.highlight.toUpperCase() === "YES" });
     });
 
-    if (achList.length === 0) {
-        viewport.innerHTML = `
-            <div class="no-data-container">
-                <div class="no-data-icon"><i class="fa-solid fa-medal"></i></div>
-                <div class="no-data-title">No Recent Achievements</div>
-                <div class="no-data-msg">Stay tuned! We are constantly scaling new heights and celebrating success.</div>
-                <div class="portal-hint">Visit portal for older achievements</div>
-            </div>`;
-    } else {
-        viewport.innerHTML = '<div id="importantArea"></div><div id="normalArea" class="ach-scroll-inner"></div>';
-        const impArea = document.getElementById("importantArea");
-        const normArea = document.getElementById("normalArea");
-
-        achList.sort((a, b) => b.fDate - a.fDate).forEach(info => {
-            const item = document.createElement("div");
-            item.className = "ach-item";
-            item.innerHTML = `
-                <div class="ach-info-row">
-                    <span class="ach-date"><i class="fa-solid fa-calendar-day"></i> ${formatDate(info.from)}</span>
-                    ${info.category ? `<span class="ach-category"><i class="fa-solid fa-tag"></i> ${esc(info.category)}</span>` : ""}
-                </div>
-                <div class="ach-heading">${processText(info.title)}</div>
-                <div class="ach-desc">${processText(info.description)}</div>
-                ${linkList(info.link).length ? `<a class="ach-link" href="${esc(linkList(info.link)[0])}" target="_blank" rel="noopener"><i class="fa-solid fa-paperclip"></i> View Achievement</a>` : ""}`;
-
-            if (info.isImp) {
-                const wrap = document.createElement("div"); wrap.className = "important-wrapper";
-                wrap.appendChild(item); impArea.appendChild(wrap);
-            } else { normArea.appendChild(item); }
-        });
-
-        setTimeout(() => {
-            const area = document.getElementById("normalArea");
-            if (area.offsetHeight > viewport.offsetHeight) {
-                area.innerHTML += area.innerHTML;
-                area.classList.add("scroll-active");
-            }
-        }, 400);
+    if (!list.length) {
+        console.warn(`Achievements: ${rows.length} rows read, none current.`, rows.slice(0, 3));
+        return showMessage(viewport, "No Recent Achievements", "Stay tuned! We are constantly scaling new heights and celebrating success.");
     }
+
+    viewport.textContent = "";
+    list.sort((a, b) => b.isImp - a.isImp || b.fDate - a.fDate).forEach((info, i) => {
+        const item = makeItem(info, i);
+        if (!info.isImp) return viewport.appendChild(item);
+        const wrap = el("div", "important-wrapper");
+        wrap.appendChild(item);
+        viewport.appendChild(wrap);
+    });
+    autoScroll(viewport);
+}).catch(err => {
+    console.error(err);
+    showMessage(viewport, "Achievements Unavailable", "Could not load right now. Please refresh the page.");
 });
 </script>
 </body>
