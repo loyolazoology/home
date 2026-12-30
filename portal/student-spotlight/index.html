@@ -59,6 +59,15 @@
 @keyframes sp-rise { from { opacity: 0; transform: translateY(16px); } }
 @keyframes sp-fade { from { opacity: 0; transform: scale(0.97); } }
 @media (prefers-reduced-motion: reduce) { .page-content .sp-portal * { animation: none !important; transition: none !important; } }
+/* IMAGE PROTECTION (deterrent) */
+.page-content .sp-portal { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.page-content .sp-portal input { -webkit-user-select: text; user-select: text; }
+.page-content .sp-portal img { pointer-events: none; -webkit-user-drag: none; transition: filter 0.2s; }
+.page-content .sp-portal .thumb-box, .page-content .sp-portal .inner-slider { position: relative; overflow: hidden; }
+.page-content .sp-portal .inner-slider::after, .page-content .sp-portal .thumb-box::after { content: "AZ-BT | LOYOLA COLLEGE"; position: absolute; left: -30%; right: -30%; top: 45%; transform: rotate(-24deg); text-align: center; white-space: nowrap; font: 700 18px 'Poppins', sans-serif; letter-spacing: 2px; color: rgba(255,255,255,0.45); text-shadow: 0 0 3px rgba(0,0,0,0.6); pointer-events: none; z-index: 4; }
+.page-content .sp-portal .thumb-box::after { font-size: 8px; letter-spacing: 0; }
+.page-content .sp-portal.sp-away img { filter: blur(18px); }
+@media print { .page-content .sp-portal { display: none !important; } }
 </style>
 </head>
 <body>
@@ -178,14 +187,6 @@ function makeCard(r) {
     meta.append(icon("fa-calendar-days"), ` ${show(r.from_date)}`);
     details.append(tag, title, meta, students, el("div", "item-desc", r.description));
 
-    if (links.length) {
-        const a = el("a", "file-link");
-        a.href = links[0];
-        a.target = "_blank";
-        a.rel = "noopener";
-        a.append(icon("fa-paperclip"), " View Attachment");
-        details.appendChild(a);
-    }
     layout.appendChild(details);
     card.appendChild(layout);
     if (links.length) setUpImages(card, layout, title, links);
@@ -234,7 +235,7 @@ function fillSlider(slider, links) {
         const img = el("img");
         img.alt = "Student spotlight";
         img.addEventListener("error", () => { img.remove(); tidy(); });
-        img.src = getDriveUrl(link, "w1000");
+        img.src = getDriveUrl(link, "w800");
         slider.appendChild(img);
     });
     [["btn-prev", -1, "left"], ["btn-next", 1, "right"]].forEach(([cls, dir, side]) => {
@@ -277,6 +278,20 @@ document.addEventListener("keydown", e => {
     const button = open[0].querySelector(e.key === "ArrowLeft" ? ".btn-prev" : ".btn-next");
     if (button) { e.preventDefault(); button.click(); }
 });
+
+/* Deterrents only: no right-click, drag, copy, save or print shortcuts on this content. */
+["contextmenu", "dragstart", "copy", "cut"].forEach(type => document.addEventListener(type, e => {
+    const t = e.target.nodeType === 1 ? e.target : e.target.parentElement;
+    if (t && t.closest(".sp-portal") && !t.closest("input, textarea")) e.preventDefault();
+}));
+document.addEventListener("keydown", e => {
+    if ((e.ctrlKey || e.metaKey) && ["s", "p"].includes(e.key.toLowerCase())) e.preventDefault();
+});
+/* Blur pictures while another window or tool has the focus. */
+const away = on => document.querySelector(".sp-portal").classList.toggle("sp-away", on);
+window.addEventListener("blur", () => away(true));
+window.addEventListener("focus", () => away(false));
+document.addEventListener("visibilitychange", () => away(document.hidden));
 
 /* The HTML above calls these by name */
 Object.assign(window, { toggleFilters, applyFilters });
