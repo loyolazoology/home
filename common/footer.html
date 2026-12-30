@@ -86,6 +86,21 @@ h3 i{width:24px;color:var(--gold)}
   .nav,.people{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* ===== team: one box, divided ===== */
+.wrap .row.people{gap:0;margin-top:18px;padding:0;background:#102750;border-top:4px solid var(--gold);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.35);overflow:hidden}
+.wrap .row.people>.member{background:none;border:0;border-radius:0;box-shadow:none;text-align:center;animation:none;transition:background .3s}
+.wrap .row.people>.member+.member{border-left:1px solid rgba(212,166,74,.35)}
+.wrap .row.people>.member:hover{background:rgba(255,255,255,.06);transform:none;box-shadow:none}
+.people h3 i{display:none}
+.badge{display:flex;align-items:center;justify-content:center;width:50px;height:50px;margin:0 auto 10px;border-radius:50%;border:2px solid var(--gold);font-size:1.2rem;transition:background .3s,transform .3s}
+.badge i{color:var(--gold);transition:color .3s}
+.member:hover .badge{background:var(--gold);transform:translateY(-4px)}
+.member:hover .badge i{color:var(--navy)}
+.id-badge{display:block}.id-badge i{margin:0 2px}
+@media(max-width:800px){
+  .wrap .row.people>.member+.member{border-left:0}
+  .wrap .row.people>.member{border-bottom:1px solid rgba(212,166,74,.35);padding:20px 10px}
+}
 </style>
 <div class="foot">
 <div class="wrap">
@@ -157,10 +172,10 @@ h3 i{width:24px;color:var(--gold)}
 </div>
 
 <div class="row people f-members">
-  <div><h3><i class="fa-solid fa-user-tie"></i> Academic Guidance</h3><strong>Dr. V. Pushpa Rani</strong><p>Head of the Department,<br>Dept. of Adv. Zoology and Biotechnology</p></div>
-  <div><h3><i class="fa-solid fa-pen-ruler"></i> Creator &amp; Architect</h3><strong>Mr. Mounish D</strong><span class="id-badge">25-UAZ-016 · Student</span></div>
-  <div><h3><i class="fa-solid fa-laptop-code"></i> Technical Lead</h3><strong>Mr. Jackwin S</strong><span class="id-badge">25-UAZ-014 · Student</span></div>
-  <div><h3><i class="fa-solid fa-circle-check"></i> Review &amp; Quality Check</h3><strong>Ms. Bhawanthi Shrinithi R</strong><span class="id-badge">25-UAZ-027 · Student</span></div>
+  <div class="member"><span class="badge"><i class="fa-solid fa-chalkboard-user"></i></span><h3>Academic Guidance</h3><strong>Dr. V. Pushpa Rani</strong><p><i class="fa-solid fa-user-tie"></i> Head of the Department,<br>Dept. of Adv. Zoology and Biotechnology</p></div>
+  <div class="member"><span class="badge"><i class="fa-solid fa-pen-ruler"></i></span><h3>Creator &amp; Architect</h3><strong>Mr. Mounish D</strong><span class="id-badge"><i class="fa-solid fa-id-badge"></i> 25-UAZ-016 · <i class="fa-solid fa-user-graduate"></i> Student</span></div>
+  <div class="member"><span class="badge"><i class="fa-solid fa-laptop-code"></i></span><h3>Technical Lead</h3><strong>Mr. Jackwin S</strong><span class="id-badge"><i class="fa-solid fa-id-badge"></i> 25-UAZ-014 · <i class="fa-solid fa-user-graduate"></i> Student</span></div>
+  <div class="member"><span class="badge"><i class="fa-solid fa-circle-check"></i></span><h3>Review &amp; Quality Check</h3><strong>Ms. Bhawanthi Shrinithi R</strong><span class="id-badge"><i class="fa-solid fa-id-badge"></i> 25-UAZ-027 · <i class="fa-solid fa-user-graduate"></i> Student</span></div>
 </div>
 
 <div class="row">
