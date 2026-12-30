@@ -101,6 +101,14 @@ h3 i{width:24px;color:var(--gold)}
   .wrap .row.people>.member+.member{border-left:0}
   .wrap .row.people>.member{border-bottom:1px solid rgba(212,166,74,.35);padding:20px 10px}
 }
+/* ===== latest tweaks ===== */
+.row>.f-contact{text-align:center;display:flex;flex-direction:column;justify-content:center}
+.social-list{justify-content:center}
+.wrap .row.pair{grid-template-columns:repeat(2,minmax(0,1fr))}
+h3.sub{margin-top:16px;padding-top:14px;border-top:1px solid rgba(212,166,74,.35)}
+@media(max-width:800px){
+  .wrap .row.pair,.wrap .row.people{grid-template-columns:minmax(0,1fr)}
+}
 </style>
 <div class="foot">
 <div class="wrap">
@@ -178,10 +186,9 @@ h3 i{width:24px;color:var(--gold)}
   <div class="member"><span class="badge"><i class="fa-solid fa-circle-check"></i></span><h3>Review &amp; Quality Check</h3><strong>Ms. Bhawanthi Shrinithi R</strong><span class="id-badge"><i class="fa-solid fa-id-badge"></i> 25-UAZ-027 · <i class="fa-solid fa-user-graduate"></i> Student</span></div>
 </div>
 
-<div class="row">
-  <div class="f-launch"><h3><i class="fa-solid fa-award"></i> Launched By</h3><strong>Rev. Dr. D. Thomas Alexander SJ</strong><p>Secretary and Correspondent,<br>Loyola College (Autonomous), Chennai - 34.</p></div>
-  <div class="f-launch"><h3><i class="fa-solid fa-rocket"></i> Launch Event</h3><p><i class="fa-solid fa-calendar-check"></i> 12.12.2025</p><p><i class="fa-solid fa-location-dot"></i> JF02, Zoology Smart Room</p></div>
-  <div class="f-legal-note"><h3><i class="fa-solid fa-shield-halved"></i> Legal &amp; Compliance</h3><strong>Regulatory Standards</strong><p>© 2026 AZ-BT | Academic Rights</p>
+<div class="row pair">
+  <div class="f-launch"><h3><i class="fa-solid fa-award"></i> Launched By</h3><strong>Rev. Dr. D. Thomas Alexander SJ</strong><p>Secretary and Correspondent,<br>Loyola College (Autonomous), Chennai - 34.</p><h3 class="sub"><i class="fa-solid fa-rocket"></i> Launch Event</h3><p><i class="fa-solid fa-calendar-check"></i> 12.12.2025</p><p><i class="fa-solid fa-location-dot"></i> JF02, Zoology Smart Room</p></div>
+  <div class="f-legal-note"><h3><i class="fa-solid fa-shield-halved"></i> Legal &amp; Compliance</h3><strong>Regulatory Standards</strong><p>© <span class="year">2026</span> AZ-BT | Academic Rights</p>
     <p class="disclaimer">This portal is a departmental academic initiative. All data, including student and staff records, are protected under institutional policies. Unauthorized access or misuse may result in disciplinary action.</p>
   </div>
 </div>
@@ -195,7 +202,9 @@ h3 i{width:24px;color:var(--gold)}
     <a class="action-link" href="https://forms.gle/ZS6kRNd6noAqpaPc6" target="_blank"><i class="fa-solid fa-triangle-exclamation"></i> Report an Issue</a>
     <a class="action-link" href="https://forms.gle/FoeRg37PYCiRwEpw8" target="_blank"><i class="fa-solid fa-lightbulb"></i> Suggestions</a>
   </div>
-  <p class="copyright">© 2026 Loyola College (Autonomous), Chennai, India<br>PG &amp; Research Dept. of Advanced Zoology &amp; Biotechnology</p>
+  <p class="copyright">© <span class="year">2026</span> Loyola College (Autonomous), Chennai, India<br>PG &amp; Research Dept. of Advanced Zoology &amp; Biotechnology</p>
 </footer>
+<!-- keeps the copyright year current, also when this footer is inserted by script -->
+<img src="data:," alt="" hidden onerror="this.getRootNode().querySelectorAll('.year').forEach(e=>e.textContent=new Date().getFullYear())">
 </div>
 </div>
