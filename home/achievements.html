@@ -114,23 +114,6 @@
         .ach-item:hover { background: #FAFBFD; transform: translateX(3px); }
         .azbt-title i { animation: swing 1s ease 0.3s 2; }
 
-        .pop { position: fixed; inset: 0; z-index: 50; background: rgba(10, 20, 45, 0.65); display: flex; align-items: center; justify-content: center; padding: 12px; box-sizing: border-box; animation: fade 0.25s ease; }
-        .pop[hidden] { display: none; }
-        .pop-box { background: #fff; border-radius: 14px; border-top: 4px solid var(--azbt-gold); width: 100%; max-width: 560px; max-height: 100%; display: flex; flex-direction: column; animation: zoom 0.3s ease; }
-        .pop-head { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border-bottom: 1px solid #F0F0F0; }
-        .pop-title { flex: 1; font-size: 13px; font-weight: 600; color: var(--azbt-blue); overflow-wrap: anywhere; }
-        .pop-head button { border: 0; background: #E9ECEF; color: var(--azbt-blue); border-radius: 8px; min-width: 34px; height: 34px; padding: 0 10px; cursor: pointer; font: 600 12px 'Poppins', sans-serif; }
-        .pop-head button[hidden] { display: none; }
-        .pop-body { overflow: auto; padding: 12px; }
-        .pop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
-        .pop-tile { border: 1px solid #E3E7EF; border-radius: 10px; background: #fff; padding: 8px; cursor: pointer; font: 600 12px 'Poppins', sans-serif; color: var(--azbt-blue); transition: 0.25s; animation: rise 0.4s ease backwards; }
-        .pop-tile:hover { border-color: var(--azbt-gold); transform: translateY(-3px); box-shadow: 0 6px 14px rgba(0,0,0,0.1); }
-        .pop-thumb { height: 100px; display: flex; align-items: center; justify-content: center; margin-bottom: 6px; background: #F4F6F9; border-radius: 6px; overflow: hidden; }
-        .pop-thumb img { width: 100%; height: 100%; object-fit: cover; }
-        .pop-thumb i { font-size: 2rem; }
-        .pop-view { display: flex; flex-direction: column; align-items: center; gap: 10px; animation: zoom 0.3s ease; }
-        .pop-view img { max-width: 100%; max-height: 62vh; object-fit: contain; border-radius: 8px; }
-
         @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
         @keyframes fade { from { opacity: 0; } }
         @keyframes zoom { from { opacity: 0; transform: scale(0.92); } }
@@ -152,17 +135,6 @@
         <a href="/portal/achievements/" class="azbt-btn" target="_top">
             Achievements Portal <i class="fa-solid fa-arrow-right"></i>
         </a>
-    </div>
-</div>
-
-<div class="pop" id="pop" hidden>
-    <div class="pop-box" role="dialog" aria-modal="true" aria-labelledby="popTitle">
-        <div class="pop-head">
-            <button type="button" id="popBack" hidden><i class="fa-solid fa-arrow-left"></i> Back</button>
-            <span class="pop-title" id="popTitle"></span>
-            <button type="button" id="popClose" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
-        </div>
-        <div class="pop-body" id="popBody"></div>
     </div>
 </div>
 
@@ -234,9 +206,76 @@ function readRows(text) {
     });
 }
 
-/* ---------- attachment pop-up ---------- */
-const $ = id => document.getElementById(id);
-let opener = null, currentLinks = [];
+/* ---------- attachment pop-up: opens over the whole home page ---------- */
+/* The home page and this card are on the same site, so the pop-up is placed in the home page.
+   Opened on its own (or from another site) it stays inside this page. */
+const host = (() => {
+    try { if (window.parent !== window && window.parent.document.body) return window.parent; } catch (e) { /* other site */ }
+    return window;
+})();
+const doc = host.document;
+
+const POP_CSS = `
+.azpop { position: fixed; inset: 0; z-index: 2147483000; background: rgba(10,20,45,0.75); display: flex; align-items: center; justify-content: center; padding: 16px; box-sizing: border-box; font-family: 'Poppins', sans-serif; animation: azpop-fade 0.25s ease; }
+.azpop[hidden] { display: none; }
+.azpop * { box-sizing: border-box; }
+.azpop-box { background: #fff; border-radius: 16px; border-top: 4px solid #D4A64A; width: 100%; max-width: 900px; max-height: 100%; display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(0,0,0,0.35); animation: azpop-zoom 0.3s ease; }
+.azpop-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid #F0F0F0; }
+.azpop-title { flex: 1; font-size: 15px; font-weight: 600; color: #23365D; overflow-wrap: anywhere; }
+.azpop-head button { margin: 0; border: 0; background: #E9ECEF; color: #23365D; border-radius: 8px; min-width: 40px; height: 40px; padding: 0 12px; cursor: pointer; font: 600 13px 'Poppins', sans-serif; }
+.azpop-head button[hidden] { display: none; }
+.azpop-body { overflow: auto; padding: 16px; min-height: 0; }
+.azpop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 14px; }
+.azpop-tile { margin: 0; border: 1px solid #E3E7EF; border-radius: 12px; background: #fff; padding: 10px; cursor: pointer; font: 600 13px 'Poppins', sans-serif; color: #23365D; transition: 0.25s; animation: azpop-rise 0.4s ease backwards; }
+.azpop-tile:hover { border-color: #D4A64A; transform: translateY(-3px); box-shadow: 0 6px 14px rgba(0,0,0,0.1); }
+.azpop-thumb { height: 180px; display: flex; align-items: center; justify-content: center; margin-bottom: 8px; background: #F4F6F9; border-radius: 8px; overflow: hidden; }
+.azpop-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.azpop-thumb i { font-size: 2.5rem; }
+.azpop-view { display: flex; flex-direction: column; align-items: center; gap: 12px; animation: azpop-zoom 0.3s ease; }
+.azpop-view img { max-width: 100%; max-height: 70vh; object-fit: contain; border-radius: 8px; }
+.azpop-open { display: inline-flex; align-items: center; gap: 8px; background: #23365D; color: #fff; text-decoration: none; padding: 9px 16px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+.azpop-open:hover { background: #6C232E; color: #fff; }
+@keyframes azpop-fade { from { opacity: 0; } }
+@keyframes azpop-zoom { from { opacity: 0; transform: scale(0.92); } }
+@keyframes azpop-rise { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: reduce) { .azpop, .azpop * { animation: none !important; transition: none !important; } }
+`;
+
+function make(tag, cls, text) {
+    const n = doc.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+}
+function mark(name) { return make("i", "fa-solid " + name); }
+
+/* remove anything left behind if this card was reloaded */
+doc.querySelectorAll(".azpop, #azpop-style, #azpop-icons").forEach(n => n.remove());
+const style = make("style", "", POP_CSS);
+style.id = "azpop-style";
+const icons = make("link");
+icons.id = "azpop-icons";
+icons.rel = "stylesheet";
+icons.href = "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css";
+doc.head.append(style, icons);
+
+const pop = make("div", "azpop"), popBox = make("div", "azpop-box"), popHead = make("div", "azpop-head");
+const popBack = make("button"), popTitle = make("span", "azpop-title"), popClose = make("button"), popBody = make("div", "azpop-body");
+pop.hidden = true;
+popBox.setAttribute("role", "dialog");
+popBox.setAttribute("aria-modal", "true");
+popTitle.id = "azpop-title";
+popBox.setAttribute("aria-labelledby", "azpop-title");
+popBack.type = popClose.type = "button";
+popBack.append(mark("fa-arrow-left"), " Back");
+popClose.setAttribute("aria-label", "Close");
+popClose.appendChild(mark("fa-xmark"));
+popHead.append(popBack, popTitle, popClose);
+popBox.append(popHead, popBody);
+pop.appendChild(popBox);
+doc.body.appendChild(pop);
+
+let opener = null, currentLinks = [], oldOverflow = "";
 
 function driveImage(url, size) {
     const m = url.match(/(?:drive|docs)\.google\.com\/.*?([-\w]{25,})/);
@@ -244,7 +283,7 @@ function driveImage(url, size) {
 }
 
 function picture(url, size, alt, onFail) {
-    const img = el("img");
+    const img = make("img");
     img.alt = alt;
     img.addEventListener("error", () => onFail(img));
     img.src = driveImage(url, size);
@@ -252,52 +291,63 @@ function picture(url, size, alt, onFail) {
 }
 
 function showList() {
-    $("popBack").hidden = true;
-    const grid = el("div", "pop-grid");
+    popBack.hidden = true;
+    const grid = make("div", "azpop-grid");
     currentLinks.forEach((link, i) => {
-        const tile = el("button", "pop-tile"), thumb = el("div", "pop-thumb");
+        const tile = make("button", "azpop-tile"), thumb = make("div", "azpop-thumb");
         tile.type = "button";
         tile.style.animationDelay = i * 80 + "ms";
-        thumb.appendChild(picture(link, "w300", "", img => img.replaceWith(icon("fa-file"))));
+        thumb.appendChild(picture(link, "w500", "", img => img.replaceWith(mark("fa-file"))));
         tile.append(thumb, "View attachment " + (i + 1));
         tile.addEventListener("click", () => showOne(i));
         grid.appendChild(tile);
     });
-    $("popBody").replaceChildren(grid);
+    popBody.replaceChildren(grid);
 }
 
 function showOne(i) {
     const link = currentLinks[i];
-    $("popBack").hidden = currentLinks.length < 2;
-    const view = el("div", "pop-view");
-    view.appendChild(picture(link, "w1000", "Attachment " + (i + 1),
-        img => img.replaceWith(el("div", "ach-desc", "No preview available. Use the button below."))));
-    const open = el("a", "ach-link");
+    popBack.hidden = currentLinks.length < 2;
+    const view = make("div", "azpop-view");
+    view.appendChild(picture(link, "w1600", "Attachment " + (i + 1),
+        img => img.replaceWith(make("div", "", "No preview available. Use the button below."))));
+    const open = make("a", "azpop-open");
     open.href = link;
     open.target = "_blank";
     open.rel = "noopener";
-    open.append(icon("fa-up-right-from-square"), " Open full file");
+    open.append(mark("fa-up-right-from-square"), " Open full file");
     view.appendChild(open);
-    $("popBody").replaceChildren(view);
+    popBody.replaceChildren(view);
 }
 
 function openPop(title, links, button) {
     opener = button;
     currentLinks = links;
-    $("popTitle").textContent = title.replace(/\\n/g, " ");
+    popTitle.textContent = title.replace(/\\n/g, " ");
     links.length > 1 ? showList() : showOne(0);
-    $("pop").hidden = false;
-    $("popClose").focus();
+    if (pop.hidden) oldOverflow = doc.documentElement.style.overflow;
+    doc.documentElement.style.overflow = "hidden";   // the page behind does not scroll
+    pop.hidden = false;
+    popClose.focus({ preventScroll: true });
 }
 function closePop() {
-    $("pop").hidden = true;
-    $("popBody").textContent = "";
+    if (pop.hidden) return;
+    pop.hidden = true;
+    popBody.textContent = "";
+    doc.documentElement.style.overflow = oldOverflow;
     if (opener) opener.focus({ preventScroll: true });
 }
-$("popClose").addEventListener("click", closePop);
-$("popBack").addEventListener("click", showList);
-$("pop").addEventListener("click", e => { if (e.target === $("pop")) closePop(); });
-document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("pop").hidden) closePop(); });
+popClose.addEventListener("click", closePop);
+popBack.addEventListener("click", showList);
+pop.addEventListener("click", e => { if (e.target === pop) closePop(); });
+const onKey = e => { if (e.key === "Escape") closePop(); };
+doc.addEventListener("keydown", onKey);
+if (host !== window) document.addEventListener("keydown", onKey);
+window.addEventListener("pagehide", () => {
+    closePop();
+    doc.removeEventListener("keydown", onKey);
+    pop.remove(); style.remove(); icons.remove();
+});
 
 /* ---------- the list: every achievement appears once ---------- */
 function makeItem(info, i) {
@@ -337,13 +387,13 @@ function autoScroll(viewport) {
     ["touchstart", "touchend", "wheel", "keydown"].forEach(t =>
         viewport.addEventListener(t, () => wait = Date.now() + 6000, { passive: true }));
     setInterval(() => {
-        if (hover || !$("pop").hidden || box.contains(document.activeElement) && document.activeElement.matches(":focus-visible")) return;
+        if (hover || !pop.hidden || box.contains(document.activeElement) && document.activeElement.matches(":focus-visible")) return;
         if (Date.now() < wait) return;
         const end = viewport.scrollHeight - viewport.clientHeight;
         if (end <= 1) return;
         if (viewport.scrollTop >= end - 1) {
             wait = Date.now() + 8000;
-            setTimeout(() => { if (!hover && $("pop").hidden) viewport.scrollTo({ top: 0, behavior: "smooth" }); }, 3000);
+            setTimeout(() => { if (!hover && pop.hidden) viewport.scrollTo({ top: 0, behavior: "smooth" }); }, 3000);
         } else viewport.scrollTop += 1;
     }, 45);
 }
@@ -356,7 +406,7 @@ function showMessage(viewport, title, message) {
     viewport.replaceChildren(box);
 }
 
-const viewport = $("achViewport");
+const viewport = document.getElementById("achViewport");
 fetch(CSV_URL, { cache: "no-store" }).then(res => {
     if (!res.ok) throw new Error("The sheet link returned " + res.status);
     return res.text();
