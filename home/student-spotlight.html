@@ -89,7 +89,7 @@
     .title { font-family: 'Playfair Display', serif; font-size: clamp(1.1rem, 3.5vw, 1.25rem); font-weight: bold; color: var(--azbt-blue); margin-bottom: 6px; line-height: 1.2; }
     .students { font-size: 13px; font-weight: 600; color: var(--azbt-maroon); margin-bottom: 3px; display: flex; align-items: center; gap: 6px; }
     .dept { font-size: 11px; color: #777; margin-bottom: 10px; font-weight: 500; }
-    .desc { font-size: 12.5px; color: #000; line-height: 1.6; margin-bottom: 15px; }
+    .desc { font-size: 12.5px; color: #000; line-height: 1.6; margin-bottom: 15px; white-space: pre-line; }
     .date { font-size: 11px; color: #888; margin-top: auto; display: flex; align-items: center; gap: 5px; font-weight: 500; }
 
     /* NO DATA EMPTY STATE */
@@ -138,23 +138,26 @@
 </div>
 
 <script>
-const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vT43pqyX0cBpyQl27_XxHXsN--IQ5iwoDLR7sobc2nWGuUwdS_HHVRjlA0xh2YTUP4F8GIk8QGGyEzX/pub?output=csv";
+/* Paste the web app URL of the Admin API (it ends in /exec). */
+const API_URL = "PASTE_WEB_APP_URL_HERE";
 
-function parseCSV(text) {
-    const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
-    const headers = lines[0].split(',').map(h => h.trim().toLowerCase());
-    return lines.slice(1).map(line => {
-        const values = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
-        let obj = {};
-        headers.forEach((h, i) => obj[h] = values[i] ? values[i].replace(/^"|"$/g, '').trim() : "");
-        return obj;
-    });
+function parseDate(iso) {
+    if(!iso) return null;
+    const p = iso.split("-");
+    return new Date(p[0], p[1]-1, p[2]);
 }
 
-function parseDate(d) {
-    if(!d) return null;
-    const p = d.split("-");
-    return new Date(p[2], p[1]-1, p[0]);
+function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+}
+function icon(name) { return el("i", "fa-solid " + name); }
+function line(cls, iconName, text) {
+    const n = el("div", cls);
+    n.append(icon(iconName), " " + text);
+    return n;
 }
 
 function getImageUrl(input) {
@@ -163,67 +166,78 @@ function getImageUrl(input) {
     return match ? `https://drive.google.com/thumbnail?id=${match[0]}&sz=w1000` : input;
 }
 
-fetch(CSV_URL).then(res => res.text()).then(csvText => {
-    let data = parseCSV(csvText);
-    const track = document.getElementById("track");
-    const frame = document.getElementById("slider-frame");
+fetch(API_URL + "?fn=list&module=spotlight").then(res => res.json()).then(json => {
+    if (!json.ok) throw new Error(json.error);
     const today = new Date();
     today.setHours(0,0,0,0);
 
-    let activeItems = data.filter(row => {
+    /* The server already sorts by Order, then newest first. */
+    const activeItems = json.result.filter(row => {
         const from = parseDate(row.from_date);
         const to = parseDate(row.to_date);
         return from && to && today >= from && today <= to;
-    }).sort((a, b) => parseDate(b.from_date) - parseDate(a.from_date));
-
-    document.getElementById("loader").style.display = "none";
-    frame.style.display = "block";
-
-    if (activeItems.length === 0) {
-        frame.innerHTML = `
-            <div class="no-data-container">
-                <div class="no-data-icon"><i class="fa-solid fa-trophy"></i></div>
-                <div class="no-data-title">No Active Spotlights</div>
-                <div class="no-data-msg">No active student achievements to display.</div>
-                <div class="portal-hint">Refer to portal for Student Spotlights</div>
-            </div>`;
-        return;
-    }
-
-    activeItems.forEach((item, cardIdx) => {
-        const imgList = (item.images_links || item.image_links || "").split("|");
-        const images = imgList.map(url => getImageUrl(url.trim()));
-        const isNew = (today - parseDate(item.from_date)) / 86400000 <= 3;
-
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = `
-            <div class="img-box">
-                ${images.map((img, i) => `
-                    <img src="${img}" class="bg-blur" style="display:${i===0?'block':'none'}">
-                    <img src="${img}" class="main-img ${i===0?'active':''}" onerror="this.src='https://via.placeholder.com/600x400?text=AZ+BT'">
-                `).join("")}
-                ${images.length > 1 ? `
-                    <button class="nav-arrow arrow-left" onclick="event.stopPropagation(); changeInnerImg(${cardIdx}, -1)"><i class="fa-solid fa-chevron-left"></i></button>
-                    <button class="nav-arrow arrow-right" onclick="event.stopPropagation(); changeInnerImg(${cardIdx}, 1)"><i class="fa-solid fa-chevron-right"></i></button>
-                ` : ''}
-                <div class="type-badge"><i class="fa-solid fa-user-tag"></i> ${item.type || 'Award'}</div>
-                ${isNew ? `<div class="new-badge"><i class="fa-solid fa-bolt"></i> NEW</div>` : ""}
-            </div>
-            <div class="maroon-line"></div>
-            <div class="content">
-                <div class="title">${item.title}</div>
-                <div class="students"><i class="fa-solid fa-user-graduate"></i> ${item.students_names || item.student_names || ''}</div>
-                <div class="dept"><i class="fa-solid fa-id-card"></i> ${item.dept_numbers || ''}</div>
-                <div class="desc">${(item.description || '').replace(/\\n/g, '<br>')}</div>
-                <div class="date"><i class="fa-solid fa-calendar-day"></i> Published: ${item.from_date}</div>
-            </div>
-        `;
-        track.appendChild(card);
     });
 
+    const frame = showFrame();
+    if (activeItems.length === 0) return showMessage(frame, "No Active Spotlights", "No active student achievements to display.");
+
+    const track = document.getElementById("track");
+    activeItems.forEach((item, cardIdx) => track.appendChild(makeCard(item, cardIdx, today)));
     initMainSlider(activeItems.length);
-});
+}).catch(() => showMessage(showFrame(), "Spotlights Unavailable", "Could not load right now. Please refresh the page."));
+
+function showFrame() {
+    document.getElementById("loader").style.display = "none";
+    const frame = document.getElementById("slider-frame");
+    frame.style.display = "block";
+    return frame;
+}
+
+function showMessage(frame, title, message) {
+    const box = el("div", "no-data-container"), trophy = el("div", "no-data-icon");
+    trophy.appendChild(icon("fa-trophy"));
+    box.append(trophy, el("div", "no-data-title", title), el("div", "no-data-msg", message),
+        el("div", "portal-hint", "Refer to portal for Student Spotlights"));
+    frame.replaceChildren(box);
+}
+
+function makeCard(item, cardIdx, today) {
+    const images = (item.images_links || []).map(getImageUrl);
+    const card = el("div", "card"), box = el("div", "img-box");
+
+    images.forEach((src, i) => {
+        const blur = el("img", "bg-blur"), main = el("img", "main-img" + (i === 0 ? " active" : ""));
+        blur.alt = "";
+        blur.src = src;
+        blur.style.display = i === 0 ? "block" : "none";
+        main.alt = item.title;
+        main.addEventListener("error", () => { main.style.visibility = "hidden"; });
+        main.src = src;
+        box.append(blur, main);
+    });
+    if (images.length > 1) {
+        [["arrow-left", -1, "left", "Previous image"], ["arrow-right", 1, "right", "Next image"]].forEach(([cls, dir, side, name]) => {
+            const b = el("button", "nav-arrow " + cls);
+            b.type = "button";
+            b.setAttribute("aria-label", name);
+            b.appendChild(icon("fa-chevron-" + side));
+            b.addEventListener("click", e => { e.stopPropagation(); changeInnerImg(cardIdx, dir); });
+            box.appendChild(b);
+        });
+    }
+    box.appendChild(line("type-badge", "fa-user-tag", item.type || "Award"));
+    if ((today - parseDate(item.from_date)) / 86400000 <= 3) box.appendChild(line("new-badge", "fa-bolt", "NEW"));
+
+    const content = el("div", "content");
+    content.append(el("div", "title", item.title),
+        line("students", "fa-user-graduate", item.students_names),
+        line("dept", "fa-id-card", item.dept_numbers),
+        el("div", "desc", item.description),
+        line("date", "fa-calendar-day", "Published: " + item.from_date.split("-").reverse().join("-")));
+
+    card.append(box, el("div", "maroon-line"), content);
+    return card;
+}
 
 window.changeInnerImg = function(cardIdx, dir) {
     const card = document.querySelectorAll('.card')[cardIdx];
@@ -240,7 +254,7 @@ window.changeInnerImg = function(cardIdx, dir) {
 function initMainSlider(count) {
     const track = document.getElementById("track");
     const frame = document.getElementById("slider-frame");
-    let curIdx = 0;
+    let curIdx = 0, startX = 0;
 
     const move = (idx) => { 
         curIdx = (idx + count) % count;
