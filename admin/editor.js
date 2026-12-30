@@ -1,111 +1,519 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Manage Student Spotlight | AZ-BT, Loyola College</title>
-<link rel="icon" type="image/svg+xml" href="/loyola_college.svg">
-<link rel="stylesheet" href="/common/common.css">
-<script src="/common/layout.js" defer></script>
-<style>
-.page-content [hidden]{display:none!important}
-.page-content .adm-box{max-width:400px;margin:0 auto 40px;background:#fff;border-radius:14px;border-top:4px solid var(--gold,#D4A64A);box-shadow:0 12px 32px rgba(5,24,56,.14);padding:28px 24px;animation:adm-rise .5s both}
-.page-content .adm-icon{display:block;text-align:center;font-size:2.2rem;color:var(--blue,#23365D);margin-bottom:14px}
-.page-content .adm-label{display:block;font-weight:600;font-size:.85rem;color:var(--blue,#23365D);margin:12px 0 4px}
-.page-content .adm-input{width:100%;box-sizing:border-box;padding:11px 12px;font:inherit;font-size:1rem;border:1px solid #cfd6e4;border-radius:8px}
-.page-content .adm-input:focus{outline:2px solid var(--gold,#D4A64A);border-color:transparent}
-.page-content .adm-row{display:flex;gap:8px}
-.page-content .adm-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:8px;padding:11px 18px;font:600 .9rem Poppins,sans-serif;background:var(--blue,#23365D);color:#fff;cursor:pointer}
-.page-content .adm-btn:hover{background:var(--maroon,#6C232E)}
-.page-content .adm-btn:disabled{opacity:.6;cursor:wait}
-.page-content .adm-wide{width:100%;margin-top:18px}
-.page-content .adm-msg{min-height:1.4em;margin-top:12px;font-size:.85rem;text-align:center;color:var(--maroon,#6C232E)}
-.page-content .adm-bar{display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:18px}
-.page-content .adm-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;margin-bottom:30px}
-.page-content .adm-tile{display:block;text-align:center;text-decoration:none;background:#fff;border-radius:14px;padding:24px 14px;color:var(--blue,#23365D);box-shadow:0 8px 24px rgba(5,24,56,.12);border-bottom:3px solid var(--gold,#D4A64A);transition:transform .2s;animation:adm-rise .5s both}
-.page-content .adm-tile:hover{transform:translateY(-4px)}
-.page-content .adm-tile i{display:block;font-size:1.8rem;color:var(--maroon,#6C232E);margin-bottom:10px}
-.page-content .adm-tile strong{display:block}
-.page-content .adm-tile span{font-size:.8rem;opacity:.75}
-@keyframes adm-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){.page-content *{animation:none!important;transition:none!important}}
-.page-content .ed{max-width:820px;margin:0 auto 40px}
-.page-content .ed .adm-box{max-width:none;margin:0 0 24px}
-.page-content textarea.adm-input{resize:vertical}
-.page-content .ed-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
-.page-content .ed-check{display:flex;gap:8px;align-items:center;margin-top:14px;font-size:.9rem}
-.page-content .ed-hint{font-size:.75rem;color:#666;margin-top:4px}
-.page-content .ed-item{background:#fff;border-radius:12px;padding:14px 16px;margin-bottom:12px;box-shadow:0 4px 14px rgba(5,24,56,.1);border-left:4px solid var(--gold,#D4A64A)}
-.page-content .ed-item h3{color:var(--blue,#23365D);font-size:1rem;line-height:1.4;margin:4px 0;overflow-wrap:anywhere}
-.page-content .ed-meta{font-size:.75rem;color:#666;overflow-wrap:anywhere}
-.page-content .ed-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-.page-content .ed{max-width:960px}
-.page-content .adm-alt{background:#5b6478}
-.page-content .ed-previews{display:flex;flex-wrap:wrap;gap:10px;margin:8px 0}
-.page-content .ed-file{width:120px;display:flex;flex-direction:column;gap:6px;align-items:center;border:1px solid #cfd6e4;border-radius:10px;padding:8px;font-size:.72rem;text-align:center;overflow-wrap:anywhere}
-.page-content .ed-file img{width:100%;height:80px;object-fit:cover;border-radius:6px}
-.page-content .ed-file-icon{font-size:2.4rem;line-height:80px;color:var(--blue,#23365D)}
-.page-content .ed-remove{border:0;background:none;color:var(--maroon,#6C232E);font:600 .75rem Poppins,sans-serif;cursor:pointer;margin-top:auto}
-.page-content .table-wrap{overflow-x:auto;background:#fff;border-radius:12px;box-shadow:0 4px 14px rgba(5,24,56,.1)}
-.page-content .ed-table{width:100%;min-width:680px;border-collapse:collapse;font-size:.85rem}
-.page-content .ed-table th,.page-content .ed-table td{padding:10px 12px;text-align:left;vertical-align:top;border-bottom:1px solid #e6eaf2}
-.page-content .ed-table th{color:var(--blue,#23365D);background:#f1f3f6}
-.page-content .ed-table .ed-actions{margin-top:0;flex-wrap:nowrap}
-.page-content .ed-table .adm-btn{padding:8px 12px;font-size:.8rem}
-.page-content .ed-status{display:inline-block;padding:3px 10px;border-radius:50px;font-size:.72rem;font-weight:700;background:#eceef3;color:#555}
-.page-content .ed-live{background:#e4f3e7;color:#1d6b31}
-.page-content .ed-students .adm-input{margin-bottom:8px}
-.page-content .ed-suggest{list-style:none;margin:-4px 0 8px;padding:4px;max-height:260px;overflow-y:auto;border:1px solid #cfd6e4;border-radius:8px;background:#fff;box-shadow:0 10px 24px rgba(5,24,56,.14);animation:adm-rise .2s both}
-.page-content .ed-suggest li{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;padding:8px 10px;border-radius:6px;cursor:pointer;font-size:.85rem}
-.page-content .ed-suggest li span{color:#666;font-size:.75rem}
-.page-content .ed-suggest li:hover,.page-content .ed-suggest li[aria-selected="true"]{background:#fbf3df}
-.page-content .ed-chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
-.page-content .ed-chip{display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:8px;padding:6px 6px 6px 12px;border:1px solid #e6d5ab;border-radius:8px;background:#fdf9ee;font-size:.8rem;animation:adm-rise .25s both}
-.page-content .ed-chip strong{overflow-wrap:anywhere}
-.page-content .ed-chip em{font-style:normal;font-size:.72rem;color:var(--maroon,#6C232E);white-space:nowrap}
-.page-content .ed-chip button{border:0;background:none;cursor:pointer;color:var(--maroon,#6C232E);width:28px;height:28px}
-.page-content .ed-manual{margin-top:10px;font-size:.85rem}
-.page-content .ed-manual summary{cursor:pointer;color:var(--blue,#23365D);font-weight:600}
-.page-content .ed-manual .ed-two{margin:8px 0}
-.page-content .ed-item,.page-content .table-wrap{animation:adm-rise .4s both}
-</style>
-</head>
-<body>
-<site-header></site-header>
+/**
+ * Shared admin editor. A module page needs the #editor markup (see admin/spotlight/index.html)
+ * and calls AZBTEditor.start({ module: 'spotlight', noun: 'spotlight' }).
+ * The fields come from the server (MODULES in Code.gs) with adminList.
+ * Field types: text, textarea, date, category, files.
+ * Optional student picker: start({..., students: { csv, names: 'students_names', depts: 'dept_numbers' }})
+ * replaces those two fields. The CSV needs the columns Name, Class, DeptNo.
+ */
+window.AZBTEditor = (function () {
+  var NEW = '__new__', MAX = 10 * 1024 * 1024;
+  var TYPES = /\.(jpe?g|png|webp|pdf|docx|xlsx|pptx)$/i;
 
-<main class="page-content">
-  <div class="container">
-    <h1 class="page-title">Manage Student Spotlight</h1>
-    <div class="ed">
-      <div class="adm-bar">
-        <a class="adm-btn" href="/admin/"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
-        <button class="adm-btn" type="button" id="logout"><i class="fa-solid fa-right-from-bracket"></i> Log out</button>
-      </div>
-
-      <form class="adm-box" id="form"></form>
-
-      <p class="adm-msg" id="msg" role="status" aria-live="polite">Loading...</p>
-      <input class="adm-input" id="search" placeholder="Search title, student, category, ID or status" aria-label="Search">
-      <div id="list" style="margin-top:14px"></div>
-    </div>
-  </div>
-</main>
-
-<site-footer></site-footer>
-<script src="/common/config.js"></script>
-<script src="/admin/admin.js"></script>
-<script src="/admin/editor.js"></script>
-<script>
-AZBTEditor.start({
-  module: 'spotlight',
-  noun: 'spotlight',
-  students: {
-    csv: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQi4AovLdJDN3HubeVOQNBKOCtkaJcA5ogxdCe81z8WoDQUaoCxYk7Y48vWQm1u_FRH3k5gikxCLBQk/pub?gid=0&single=true&output=csv',
-    names: 'students_names',
-    depts: 'dept_numbers'
+  function el(tag, cls, text) {
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
   }
-});
-</script>
-</body>
-</html>
+  function icon(name) { var i = el('i', 'fa-solid ' + name); i.setAttribute('aria-hidden', 'true'); return i; }
+  function button(cls, iconName, text, type) {
+    var b = el('button', cls);
+    b.type = type || 'button';
+    b.append(icon(iconName), ' ' + text);
+    return b;
+  }
+  function show(iso) { return iso ? iso.split('-').reverse().join('-') : '?'; }
+  /* The academic year starts in June. */
+  function academicStart(iso) {
+    var d = iso ? new Date(iso + 'T00:00') : new Date();
+    return d.getMonth() >= 5 ? d.getFullYear() : d.getFullYear() - 1;
+  }
+  function driveThumb(url) {
+    var m = url.match(/drive\.google\.com\/.*?([-\w]{25,})/);
+    return m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w200' : (/\.(jpe?g|png|webp)(\?|$)/i.test(url) ? url : '');
+  }
+  function read(file) {
+    return new Promise(function (resolve, reject) {
+      var r = new FileReader();
+      r.onload = function () { resolve({ name: file.name, data: r.result.split(',')[1] }); };
+      r.onerror = function () { reject(new Error('Could not read ' + file.name)); };
+      r.readAsDataURL(file);
+    });
+  }
+
+  function csvRows(text) {
+    var rows = [[]], cell = '', quoted = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (quoted) {
+        if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+        else if (c === '"') quoted = false;
+        else cell += c;
+      } else if (c === '"') quoted = true;
+      else if (c === ',') { rows[rows.length - 1].push(cell.trim()); cell = ''; }
+      else if (c === '\n') { rows[rows.length - 1].push(cell.trim()); cell = ''; rows.push([]); }
+      else if (c !== '\r') cell += c;
+    }
+    rows[rows.length - 1].push(cell.trim());
+    return rows.filter(function (r) { return r.some(Boolean); });
+  }
+
+  /* Search the student list, pick students; each keeps its department number. */
+  function studentPicker(url, say) {
+    var all = [], chosen = [], matches = [], active = 0;
+    var root = el('div', 'ed-students');
+    var label = el('label', 'adm-label', 'Students and department numbers');
+    var cls = el('select', 'adm-input'), box = el('input', 'adm-input');
+    var list = el('ul', 'ed-suggest'), chips = el('div', 'ed-chips'), status = el('p', 'ed-hint', 'Loading student list...');
+    label.htmlFor = box.id = 'f_student';
+    cls.setAttribute('aria-label', 'Class');
+    cls.add(new Option('All classes', ''));
+    box.placeholder = 'Type a name or department number';
+    box.autocomplete = 'off';
+    box.setAttribute('role', 'combobox');
+    box.setAttribute('aria-expanded', 'false');
+    box.setAttribute('aria-controls', list.id = 'f_suggest');
+    list.setAttribute('role', 'listbox');
+    list.hidden = true;
+
+    var manual = el('details', 'ed-manual'), mName = el('input', 'adm-input'), mDept = el('input', 'adm-input');
+    mName.placeholder = 'Student name';
+    mDept.placeholder = 'Department number';
+    mName.setAttribute('aria-label', 'Student name');
+    mDept.setAttribute('aria-label', 'Department number');
+    var mAdd = button('adm-btn', 'fa-user-plus', 'Add');
+    var row = el('div', 'ed-two');
+    row.append(mName, mDept);
+    manual.append(el('summary', '', 'Not in the list? Add by hand'), row, mAdd);
+    root.append(label, cls, box, list, status, chips, manual);
+
+    function clean(v) { return v.replace(/,/g, ' ').trim(); }
+    function has(s) {
+      return chosen.some(function (c) {
+        return s.dept ? c.dept === s.dept : c.name.toLowerCase() === s.name.toLowerCase();
+      });
+    }
+    function add(s) {
+      if (!has(s)) chosen.push({ name: s.name, dept: s.dept });
+      draw();
+    }
+    function draw() {
+      chips.textContent = '';
+      chosen.forEach(function (s, i) {
+        var chip = el('span', 'ed-chip');
+        var x = el('button');
+        x.type = 'button';
+        x.setAttribute('aria-label', 'Remove ' + s.name);
+        x.appendChild(icon('fa-xmark'));
+        x.addEventListener('click', function () { chosen.splice(i, 1); draw(); });
+        chip.append(el('strong', '', s.name), el('em', '', s.dept || 'No number'), x);
+        chips.appendChild(chip);
+      });
+    }
+    function close() {
+      list.hidden = true;
+      box.setAttribute('aria-expanded', 'false');
+      box.removeAttribute('aria-activedescendant');
+    }
+    function suggest() {
+      var q = box.value.trim().toLowerCase();
+      if (!q && !cls.value) return close();
+      matches = all.filter(function (s) {
+        return (!cls.value || s.cls === cls.value) && (s.name + ' ' + s.dept).toLowerCase().indexOf(q) >= 0 && !has(s);
+      }).slice(0, q ? 30 : 100);
+      active = 0;
+      list.textContent = '';
+      matches.forEach(function (s, i) {
+        var li = el('li');
+        li.id = 'f_opt' + i;
+        li.setAttribute('role', 'option');
+        li.append(el('strong', '', s.name), el('span', '', s.dept + ' | ' + s.cls));
+        li.addEventListener('mousedown', function (e) { e.preventDefault(); pick(i); });
+        list.appendChild(li);
+      });
+      if (!matches.length) list.appendChild(el('li', 'ed-none', 'No match. Use "Add by hand" below.'));
+      list.hidden = false;
+      box.setAttribute('aria-expanded', 'true');
+      mark();
+    }
+    function mark() {
+      matches.forEach(function (s, i) {
+        var li = list.children[i];
+        li.setAttribute('aria-selected', i === active ? 'true' : 'false');
+        if (i === active) { li.scrollIntoView({ block: 'nearest' }); box.setAttribute('aria-activedescendant', li.id); }
+      });
+    }
+    function pick(i) {
+      if (!matches[i]) return;
+      add(matches[i]);
+      box.value = '';
+      suggest();
+      box.focus();
+    }
+    box.addEventListener('input', suggest);
+    box.addEventListener('focus', suggest);
+    box.addEventListener('blur', close);
+    cls.addEventListener('change', function () { box.focus(); suggest(); });
+    box.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); if (!list.hidden) pick(active); }
+      else if (e.key === 'Escape') close();
+      else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && matches.length) {
+        e.preventDefault();
+        if (list.hidden) return suggest();
+        active = (active + (e.key === 'ArrowDown' ? 1 : -1) + matches.length) % matches.length;
+        mark();
+      }
+    });
+    function addByHand() {
+      if (!clean(mName.value)) return mName.focus();
+      add({ name: clean(mName.value), dept: clean(mDept.value) });
+      mName.value = mDept.value = '';
+    }
+    mAdd.addEventListener('click', addByHand);
+    [mName, mDept].forEach(function (input) {
+      input.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addByHand(); } });
+    });
+
+    fetch(url).then(function (r) {
+      if (!r.ok) throw new Error();
+      return r.text();
+    }).then(function (text) {
+      var rows = csvRows(text);
+      var head = (rows.shift() || []).map(function (h) { return h.toLowerCase(); });
+      var n = head.indexOf('name'), c = head.indexOf('class'), d = head.indexOf('deptno');
+      if (n < 0 || d < 0) throw new Error();
+      all = rows.map(function (r) { return { name: clean(r[n] || ''), cls: (c < 0 ? '' : r[c]) || '', dept: clean(r[d] || '') }; })
+        .filter(function (s) { return s.name; });
+      Array.from(new Set(all.map(function (s) { return s.cls; }))).filter(Boolean)
+        .forEach(function (v) { cls.add(new Option(v, v)); });
+      status.textContent = all.length + ' students in the list. Use the up and down arrows and Enter to select.';
+    }).catch(function () {
+      status.textContent = 'Could not load the student list. Add students by hand, or reload the page.';
+    });
+
+    return {
+      node: root,
+      clear: function () { chosen = []; box.value = ''; cls.value = ''; mName.value = mDept.value = ''; manual.open = false; close(); draw(); },
+      set: function (names, depts) {
+        var n = String(names || '').split(',').map(clean).filter(Boolean);
+        var d = String(depts || '').trim() ? String(depts).split(',').map(function (v) { v = v.trim(); return v === '-' ? '' : v; }) : [];
+        chosen = n.map(function (name, i) { return { name: name, dept: d[i] || '' }; });
+        draw();
+        if (d.length && d.length !== n.length) {
+          say('This entry has ' + n.length + ' name(s) and ' + d.length + ' number(s): ' + d.join(', ') + '. Check each student before saving.');
+        }
+      },
+      count: function () { return chosen.length; },
+      names: function () { return chosen.map(function (s) { return s.name; }).join(', '); },
+      depts: function () {
+        if (!chosen.some(function (s) { return s.dept; })) return '';
+        return chosen.map(function (s) { return s.dept || '-'; }).join(', ');
+      }
+    };
+  }
+
+  function start(options) {
+    var A = window.AZBTAdmin, MODULE = options.module, noun = options.noun || 'entry';
+    var $ = function (id) { return document.getElementById(id); };
+    var form = $('form'), fields = [], inputs = {}, items = [];
+    var editing = '', yearTouched = false, busy = false;
+    var kept = [], added = [], previews = [];   // existing links, new files, their object URLs
+    var picker = null, pick = options.students;
+    var yearSelect, orderInput, linkBox, fileInput, previewBox, title, filesKey;
+
+    var say = function (t) { $('msg').textContent = t || ''; };
+    function fail(e) {
+      if (e.code === 'auth') { location.href = '/admin/'; return; }
+      say(e.message);
+    }
+
+    function labelled(labelText, control, id) {
+      var wrap = el('div'), label = el('label', 'adm-label', labelText);
+      control.id = id;
+      label.htmlFor = id;
+      wrap.append(label, control);
+      return wrap;
+    }
+
+    function build() {
+      form.textContent = '';
+      title = el('strong', '', 'Add ' + noun);
+      form.appendChild(title);
+
+      yearSelect = el('select', 'adm-input');
+      for (var y = academicStart('') + 1; y >= 2025; y--) yearSelect.add(new Option(y + '-' + (y + 1), y));
+      yearSelect.addEventListener('change', function () { yearTouched = true; });
+      form.appendChild(labelled('Academic year (used for the ID and folder)', yearSelect, 'f_year'));
+
+      var dates = el('div', 'ed-two');
+      fields.forEach(function (f) {
+        var id = 'f_' + f.key, control;
+        var text = f.label + (f.required || f.type === 'files' ? '' : ' (optional)');
+        if (f.type === 'files') { filesKey = f.key; buildFiles(text); return; }
+        if (pick && f.key === pick.depts) return;
+        if (pick && f.key === pick.names) {
+          picker = studentPicker(pick.csv, say);
+          form.appendChild(picker.node);
+          return;
+        }
+        if (f.type === 'category') control = el('select', 'adm-input');
+        else if (f.type === 'textarea') { control = el('textarea', 'adm-input'); control.rows = f.key === 'description' ? 4 : 2; }
+        else { control = el('input', 'adm-input'); control.type = f.type === 'date' ? 'date' : 'text'; }
+        control.required = !!f.required;
+        inputs[f.key] = control;
+        var wrap = labelled(text, control, id);
+        if (f.type === 'date') {
+          dates.appendChild(wrap);
+          if (!dates.parentNode) form.appendChild(dates);
+        } else form.appendChild(wrap);
+        if (f.type === 'category') {
+          var newWrap = el('div'), other = el('input', 'adm-input');
+          newWrap.appendChild(labelled('New category name', other, id + '_new'));
+          newWrap.hidden = true;
+          form.appendChild(newWrap);
+          control.addEventListener('change', function () {
+            newWrap.hidden = control.value !== NEW;
+            other.required = control.value === NEW;
+          });
+          control.newInput = other;
+          control.newWrap = newWrap;
+        }
+      });
+
+      if (inputs.from_date) {
+        inputs.from_date.addEventListener('change', function () {
+          if (inputs.to_date) inputs.to_date.min = this.value;
+          if (!editing && !yearTouched && this.value) yearSelect.value = academicStart(this.value);
+        });
+      }
+
+      orderInput = el('input', 'adm-input');
+      orderInput.type = 'number';
+      orderInput.min = 0;
+      orderInput.max = 9999;
+      orderInput.step = 1;
+      form.appendChild(labelled('Display order (optional: 1 shows first, blank means newest first)', orderInput, 'f_order'));
+
+      var actions = el('div', 'ed-actions');
+      var publish = button('adm-btn', 'fa-paper-plane', 'Publish', 'submit');
+      publish.value = 'Published';
+      var draft = button('adm-btn adm-alt', 'fa-floppy-disk', 'Save as draft', 'submit');
+      draft.value = 'Draft';
+      var clear = button('adm-btn adm-alt', 'fa-xmark', 'Clear');
+      clear.addEventListener('click', reset);
+      actions.append(publish, draft, clear);
+      form.appendChild(actions);
+    }
+
+    function buildFiles(text) {
+      fileInput = el('input', 'adm-input');
+      fileInput.type = 'file';
+      fileInput.multiple = true;
+      fileInput.accept = '.jpg,.jpeg,.png,.webp,.pdf,.docx,.xlsx,.pptx';
+      fileInput.addEventListener('change', function () {
+        var picked = Array.from(fileInput.files);
+        var wrong = picked.filter(function (f) { return !TYPES.test(f.name); });
+        added = added.concat(picked.filter(function (f) { return TYPES.test(f.name); }))
+          .sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true }); });
+        fileInput.value = '';
+        say(wrong.length ? 'File type not allowed: ' + wrong.map(function (f) { return f.name; }).join(', ') : '');
+        drawFiles();
+      });
+      form.appendChild(labelled(text, fileInput, 'f_files'));
+      form.appendChild(el('p', 'ed-hint', 'Up to 10 MB in total. The first one is the cover picture.'));
+      previewBox = el('div', 'ed-previews');
+      form.appendChild(previewBox);
+      linkBox = el('textarea', 'adm-input');
+      linkBox.rows = 2;
+      linkBox.placeholder = 'https://...';
+      form.appendChild(labelled('Add links (optional, one per line)', linkBox, 'f_links'));
+    }
+
+    function tile(src, name, href, onRemove) {
+      var box = el('div', 'ed-file');
+      var fallback = function () { return icon('fa-file ed-file-icon'); };
+      if (src) {
+        var img = el('img');
+        img.alt = name;
+        img.addEventListener('error', function () { img.replaceWith(fallback()); });
+        img.src = src;
+        box.appendChild(img);
+      } else box.appendChild(fallback());
+      if (href) {
+        var a = el('a', '', name);
+        a.href = href;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        box.appendChild(a);
+      } else box.appendChild(el('span', '', name));
+      var remove = button('ed-remove', 'fa-trash', 'Remove');
+      remove.addEventListener('click', onRemove);
+      box.appendChild(remove);
+      return box;
+    }
+
+    function drawFiles() {
+      if (!previewBox) return;
+      previews.forEach(function (u) { URL.revokeObjectURL(u); });
+      previews = [];
+      previewBox.textContent = '';
+      kept.forEach(function (link, i) {
+        var safe = /^https?:\/\//i.test(link);
+        previewBox.appendChild(tile(safe ? driveThumb(link) : '', 'Saved file ' + (i + 1), safe ? link : '', function () {
+          kept.splice(i, 1);
+          drawFiles();
+        }));
+      });
+      added.forEach(function (file, i) {
+        var url = '';
+        if (/^image\//.test(file.type)) { url = URL.createObjectURL(file); previews.push(url); }
+        previewBox.appendChild(tile(url, file.name, '', function () { added.splice(i, 1); drawFiles(); }));
+      });
+    }
+
+    function fillCategories(list) {
+      fields.filter(function (f) { return f.type === 'category'; }).forEach(function (f) {
+        var select = inputs[f.key], keep = select.value;
+        select.textContent = '';
+        select.add(new Option('Choose a category', ''));
+        list.forEach(function (c) { select.add(new Option(c, c)); });
+        select.add(new Option('+ Add new category', NEW));
+        select.value = list.indexOf(keep) >= 0 ? keep : '';
+        select.newWrap.hidden = true;
+        select.newInput.required = false;
+      });
+    }
+
+    function reset() {
+      form.reset();
+      editing = '';
+      yearTouched = false;
+      kept = [];
+      added = [];
+      drawFiles();
+      if (picker) picker.clear();
+      yearSelect.disabled = false;
+      yearSelect.value = academicStart('');
+      if (inputs.to_date) inputs.to_date.min = '';
+      title.textContent = 'Add ' + noun;
+      fields.forEach(function (f) {
+        if (f.type !== 'category') return;
+        inputs[f.key].newWrap.hidden = true;
+        inputs[f.key].newInput.required = false;
+      });
+    }
+
+    function edit(item) {
+      say('');
+      reset();
+      editing = item.id;
+      title.textContent = 'Edit ' + (item.uno || 'entry') + ' (' + item.status + ')';
+      Object.keys(inputs).forEach(function (k) { inputs[k].value = item[k] || ''; });
+      if (inputs.to_date) inputs.to_date.min = item.from_date || '';
+      var m = item.uno.match(/^[A-Z]+(\d\d)\d\d\//);
+      if (m) {
+        var y = 2000 + Number(m[1]);
+        if (!Array.from(yearSelect.options).some(function (o) { return Number(o.value) === y; })) yearSelect.add(new Option(y + '-' + (y + 1), y));
+        yearSelect.value = y;
+        yearSelect.disabled = true;
+      } else if (item.from_date) yearSelect.value = academicStart(item.from_date);
+      orderInput.value = item.order;
+      kept = (item[filesKey] || []).slice();
+      drawFiles();
+      if (picker) picker.set(item[pick.names], item[pick.depts]);
+      form.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    async function remove(item) {
+      if (busy || !confirm('Delete "' + (item.title || item.uno) + '"? Its uploaded files go to Drive trash.')) return;
+      busy = true;
+      say('Deleting...');
+      try {
+        await A.api('remove', [item.id], MODULE);
+        if (editing === item.id) reset();
+        await load();
+        say('Deleted.');
+      } catch (e) { fail(e); }
+      finally { busy = false; }
+    }
+
+    function render() {
+      var q = $('search').value.toLowerCase(), list = $('list');
+      list.textContent = '';
+      var found = items.filter(function (i) {
+        return [i.uno, i.title, i.type, i.students_names, i.dept_numbers, i.status].join(' ').toLowerCase().indexOf(q) >= 0;
+      });
+      if (!found.length) { list.appendChild(el('p', 'ed-meta', 'No entries found.')); return; }
+      var table = el('table', 'ed-table'), head = table.createTHead().insertRow(), body = table.createTBody();
+      ['ID', 'Title', 'Shown on home page', 'Status', 'Actions'].forEach(function (h) { head.appendChild(el('th', '', h)); });
+      found.forEach(function (i) {
+        var row = body.insertRow();
+        row.insertCell().textContent = i.uno || 'No ID';
+        var main = row.insertCell();
+        main.append(el('strong', '', i.title || '(No title: press Edit to fill it)'),
+          el('div', 'ed-meta', (i.type || 'No category') + ' | ' + ((i[filesKey] || []).length) + ' attachment(s)'),
+          el('div', 'ed-meta', i.students_names));
+        row.insertCell().textContent = show(i.from_date) + ' to ' + show(i.to_date);
+        row.insertCell().appendChild(el('span', 'ed-status ' + (i.status === 'Published' ? 'ed-live' : ''), i.status));
+        var actions = el('div', 'ed-actions');
+        var b1 = button('adm-btn', 'fa-pen', 'Edit'), b2 = button('adm-btn', 'fa-trash', 'Delete');
+        b1.addEventListener('click', function () { edit(i); });
+        b2.addEventListener('click', function () { remove(i); });
+        actions.append(b1, b2);
+        row.insertCell().appendChild(actions);
+      });
+      var wrap = el('div', 'table-wrap');
+      wrap.appendChild(table);
+      list.appendChild(wrap);
+    }
+
+    async function load() {
+      var data = await A.api('adminList', [], MODULE);
+      if (!fields.length) {
+        fields = data.fields;
+        build();
+        reset();
+      }
+      items = data.items;
+      fillCategories(data.categories);
+      render();
+    }
+
+    form.addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      if (busy) return;
+      if (added.reduce(function (n, f) { return n + f.size; }, 0) > MAX) return say('Files together must be under 10 MB.');
+      if (picker && !picker.count()) return say('Select at least one student.');
+      var status = ev.submitter && ev.submitter.value === 'Published' ? 'Published' : 'Draft';
+      var buttons = form.querySelectorAll('[type=submit]');
+      var item = { id: editing, year: yearSelect.value, order: orderInput.value, status: status };
+      fields.forEach(function (f) {
+        if (f.type === 'files') item[f.key] = kept.concat(linkBox.value.split('\n'));
+        else if (picker && f.key === pick.names) item[f.key] = picker.names();
+        else if (picker && f.key === pick.depts) item[f.key] = picker.depts();
+        else if (f.type === 'category' && inputs[f.key].value === NEW) item[f.key] = inputs[f.key].newInput.value;
+        else item[f.key] = inputs[f.key].value;
+      });
+      busy = true;
+      buttons.forEach(function (b) { b.disabled = true; });
+      say(added.length ? 'Uploading and saving...' : 'Saving...');
+      try {
+        var saved = await A.api('save', [item, await Promise.all(added.map(read))], MODULE);
+        reset();
+        await load();
+        say(status === 'Published' ? 'Published as ' + saved.uno + '.' : 'Draft saved as ' + saved.uno + '. It is not visible to the public.');
+      } catch (e) { fail(e); }
+      finally {
+        busy = false;
+        buttons.forEach(function (b) { b.disabled = false; });
+      }
+    });
+    $('search').addEventListener('input', render);
+    $('logout').addEventListener('click', A.logout);
+
+    A.requireLogin().then(load).then(function () { say(''); }).catch(fail);
+  }
+
+  return { start: start };
+})();
