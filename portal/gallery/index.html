@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gallery Portal | AZ-BT, Loyola College</title>
+<link rel="icon" type="image/svg+xml" href="/loyola_college.svg">
+<link rel="stylesheet" href="/common/common.css">
+<script src="/common/layout.js" defer></script>
+<style>
+.page-content .gp-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin-bottom:10px}
+.page-content .gp-bar input,.page-content .gp-bar select{box-sizing:border-box;width:100%;padding:11px;font:inherit;border:1px solid #cfd6e4;border-radius:8px}
+.page-content .gp-count{font-size:.8rem;color:#666;text-align:center}
+.page-content .gp-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px;margin:16px 0 40px}
+.page-content .gp-event,.page-content .gp-photo{position:relative;border:0;padding:0;overflow:hidden;cursor:pointer;text-align:left;font:inherit;border-radius:14px;background:#fff;box-shadow:0 8px 24px rgba(5,24,56,.12);animation:gp-rise .5s both;transition:transform .25s}
+.page-content .gp-event:hover,.page-content .gp-photo:hover{transform:translateY(-5px)}
+.page-content .gp-list img{display:block;width:100%;height:180px;object-fit:cover;pointer-events:none;transition:transform .5s}
+.page-content .gp-list button:hover img{transform:scale(1.08)}
+.page-content .gp-text{position:relative;display:block;background:#fff;padding:12px 14px;border-top:3px solid var(--gold,#D4A64A);color:var(--blue,#23365D);font-weight:600}
+.page-content .gp-text small{display:block;font-weight:400;color:#666;margin-top:4px}
+.page-content .gp-back{border:0;border-radius:8px;padding:10px 16px;background:var(--blue,#23365D);color:#fff;cursor:pointer}
+.page-content .gp-title{color:var(--blue,#23365D);text-align:center}
+.page-content .gp-view{position:fixed;inset:0;z-index:9999;background:rgba(5,10,25,.95);display:flex;align-items:center;justify-content:center;animation:gp-fade .3s both}
+.page-content .gp-view[hidden],.page-content [hidden]{display:none}
+.page-content .gp-view img{max-width:94%;max-height:84%;pointer-events:none;animation:gp-fade .4s both}
+.page-content .gp-view button{position:absolute;width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;cursor:pointer}
+.page-content .gp-mark{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-24deg);color:rgba(255,255,255,.3);font-size:clamp(1.2rem,5vw,2.4rem);white-space:nowrap;pointer-events:none;text-shadow:0 0 6px #000}
+.page-content .gp-safe{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+@keyframes gp-rise{from{opacity:0;transform:translateY(18px)}}
+@keyframes gp-fade{from{opacity:0}}
+@media(prefers-reduced-motion:reduce){.page-content *{animation:none!important;transition:none!important}}
+@media print{.page-content .gp-safe{display:none}}
+</style>
+</head>
+<body>
+<site-header></site-header>
+<main class="page-content">
+<div class="container">
+  <h1 class="page-title">Gallery Portal</h1>
+  <div id="home">
+    <div class="gp-bar">
+      <input id="search" placeholder="Search event or date" aria-label="Search">
+      <select id="year" aria-label="Academic year"><option value="">All years</option></select>
+      <select id="sort" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option></select>
+    </div>
+  </div>
+  <div id="detail" hidden><button class="gp-back" type="button" id="back"><i class="fa-solid fa-arrow-left"></i> All events</button><h2 class="gp-title" id="title"></h2></div>
+  <p class="gp-count" id="count" role="status">Loading gallery...</p>
+  <div class="gp-list gp-safe" id="list"></div>
+  <div class="gp-view gp-safe" id="view" hidden>
+    <img id="big" alt="">
+    <span class="gp-mark">AZ-BT, Loyola College</span>
+    <button type="button" id="close" style="top:14px;right:14px" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
+    <button type="button" id="prev" style="left:10px" aria-label="Previous"><i class="fa-solid fa-chevron-left"></i></button>
+    <button type="button" id="next" style="right:10px" aria-label="Next"><i class="fa-solid fa-chevron-right"></i></button>
+  </div>
+</div>
+</main>
+<site-footer></site-footer>
+<script src="/gallery/data.js"></script>
+<script>
+(function () {
+  const G = AZBTGallery, $ = id => document.getElementById(id);
+  let events = [], open = null, at = 0, startX = 0;
+  function tile(cls, link, name, sub, index, click) {
+    const b = document.createElement('button'), img = document.createElement('img');
+    b.type = 'button'; b.className = cls; b.style.animationDelay = Math.min(index, 8) * 60 + 'ms';
+    img.alt = name; img.loading = 'lazy'; img.src = G.src(link, 600);
+    b.append(img);
+    if (sub) {
+      const t = document.createElement('span'), s = document.createElement('small');
+      t.className = 'gp-text'; t.textContent = name; s.textContent = sub; t.append(s); b.append(t);
+    }
+    b.onclick = click;
+    return b;
+  }
+  function draw() {
+    const id = new URLSearchParams(location.search).get('event');
+    open = events.find(e => e.id === id) || null;
+    $('home').hidden = !!open; $('detail').hidden = !open;
+    if (open) {
+      $('title').textContent = open.name;
+      $('count').textContent = open.date + ' | ' + open.photos.length + ' photos';
+      $('list').replaceChildren(...open.photos.map((p, i) => tile('gp-photo', p, open.name, '', i, () => show(i))));
+      return;
+    }
+    const q = $('search').value.toLowerCase(), year = $('year').value;
+    const found = events.filter(e => (e.name + ' ' + e.date).toLowerCase().includes(q) && (!year || String(e.year) === year));
+    if ($('sort').value === 'old') found.reverse();
+    $('count').textContent = found.length ? 'Events: ' + found.length : 'No events found.';
+    $('list').replaceChildren(...found.map((e, i) =>
+      tile('gp-event', e.photos[0], e.name, e.date + ' | ' + e.photos.length + ' photos', i, () => visit('?event=' + encodeURIComponent(e.id)))));
+  }
+  function visit(query) { history.pushState(null, '', location.pathname + query); draw(); scrollTo(0, 0); }
+  function show(n) {
+    at = (n + open.photos.length) % open.photos.length;
+    $('big').src = G.src(open.photos[at], 1600);
+    $('view').hidden = false;
+  }
+  const close = () => { $('view').hidden = true; };
+  G.guard($('list')); G.guard($('view'));
+  $('back').onclick = () => visit('');
+  $('close').onclick = close;
+  $('prev').onclick = () => show(at - 1);
+  $('next').onclick = () => show(at + 1);
+  ['search', 'year', 'sort'].forEach(id => $(id).addEventListener('input', draw));
+  addEventListener('popstate', () => { close(); draw(); });
+  addEventListener('keydown', e => {
+    if ($('view').hidden) return;
+    if (e.key === 'Escape') close();
+    if (e.key === 'ArrowLeft') show(at - 1);
+    if (e.key === 'ArrowRight') show(at + 1);
+  });
+  $('view').addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
+  $('view').addEventListener('touchend', e => {
+    const d = startX - e.changedTouches[0].clientX;
+    if (Math.abs(d) > 40) show(at + (d > 0 ? 1 : -1));
+  }, { passive: true });
+  G.load().then(list => {
+    events = list;
+    [...new Set(list.map(e => e.year))].sort().reverse().forEach(y => $('year').add(new Option(y + '-' + (y + 1), y)));
+    draw();
+  }).catch(() => { $('count').textContent = 'Could not load the gallery. Please refresh the page.'; });
+})();
+</script>
+</body>
+</html>
