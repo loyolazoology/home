@@ -48,8 +48,17 @@
 .page-content .sp-portal .collapse-btn { display: block; width: 100%; padding: 10px; background: none; border: 0; color: #fff; font-size: 10px; cursor: pointer; }
 .page-content .sp-portal .view-link { text-align: center; padding: 10px; }
 .page-content .sp-portal .view-link a { color: var(--gold); font-size: 12px; }
-.page-content .sp-portal .item-students { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; font: 600 12px 'Poppins', sans-serif; color: var(--maroon); }
 .page-content .sp-portal .item-title { margin: 2px 0; }
+.page-content .sp-portal .student-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr)); gap: 6px; margin-top: 8px; }
+.page-content .sp-portal .student { display: grid; grid-template-columns: 14px 1fr auto; align-items: center; gap: 8px; width: 100%; padding: 6px 10px; border: 1px solid #eee3c4; border-radius: 8px; background: #fdf9ee; cursor: pointer; text-align: left; font: 600 12px 'Poppins', sans-serif; color: var(--maroon); transition: background 0.2s, transform 0.2s; }
+.page-content .sp-portal .student:hover { background: #f8ecc9; transform: translateX(3px); }
+.page-content .sp-portal .student-name { overflow-wrap: anywhere; }
+.page-content .sp-portal .student-dept { font-size: 10px; color: #666; white-space: nowrap; }
+.page-content .sp-portal .item-card { animation: sp-rise 0.45s ease backwards; }
+.page-content .sp-portal .inner-slider img.active { animation: sp-fade 0.4s ease; }
+@keyframes sp-rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes sp-fade { from { opacity: 0; transform: scale(0.97); } }
+@media (prefers-reduced-motion: reduce) { .page-content .sp-portal * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
@@ -79,10 +88,10 @@
 </main>
 
 <site-footer></site-footer>
+<script src="/common/config.js"></script>
 <script>
 (function () {
-/* Paste the web app URL of the Admin API (it ends in /exec). */
-const API_URL = "PASTE_WEB_APP_URL_HERE";
+const API_URL = window.AZBT_API;
 let allRecords = [];
 const $ = id => document.getElementById(id);
 
@@ -105,6 +114,15 @@ function getDriveUrl(url, size = "w800") {
     if (/^https?:/i.test(url) && !/(drive|docs)\.google\.com/.test(url)) return url;
     const match = url.match(/[-\w]{25,}/);
     return match ? `https://drive.google.com/thumbnail?id=${match[0]}&sz=${size}` : "";
+}
+
+/* Pairs each student with the department number in the same position. */
+function pairStudents(names, depts) {
+    const n = String(names || "").split(",").map(s => s.trim()).filter(Boolean);
+    const d = String(depts || "").split(",").map(s => s.trim());
+    const matched = d.length === n.length;
+    return { list: n.map((name, i) => ({ name, dept: matched && d[i] !== "-" ? d[i] : "" })),
+             extra: matched ? "" : String(depts || "").trim() };
 }
 
 function toggleFilters() {
@@ -131,7 +149,11 @@ function render(data) {
     const body = $("archiveBody");
     body.textContent = "";
     $("statsBar").textContent = `Displaying ${data.length} Achievements`;
-    data.forEach(r => body.appendChild(makeCard(r)));
+    data.forEach((r, i) => {
+        const card = makeCard(r);
+        card.style.animationDelay = Math.min(i, 8) * 70 + "ms";
+        body.appendChild(card);
+    });
 }
 
 function makeCard(r) {
@@ -141,13 +163,20 @@ function makeCard(r) {
     const tag = el("div", "item-tag");
     tag.append(icon("fa-tag"), ` ${r.type} | ${r.year_label}`);
     const title = el("div", "item-title", r.title);
-    const students = el("button", "item-students", r.students_names);
-    students.type = "button";
-    students.addEventListener("click", () => { $("searchBox").value = r.students_names; applyFilters(); });
+    const pairs = pairStudents(r.students_names, r.dept_numbers);
+    const students = el("div", "student-grid");
+    pairs.list.forEach(s => {
+        const b = el("button", "student");
+        b.type = "button";
+        b.title = "Show all spotlights of " + s.name;
+        b.append(icon("fa-user-graduate"), el("span", "student-name", s.name), el("span", "student-dept", s.dept));
+        b.addEventListener("click", () => { $("searchBox").value = s.name; applyFilters(); });
+        students.appendChild(b);
+    });
     const meta = el("div", "item-meta");
-    if (r.dept_numbers) meta.append(icon("fa-id-card"), ` ${r.dept_numbers} | `);
+    if (pairs.extra) meta.append(icon("fa-id-card"), ` ${pairs.extra} | `);
     meta.append(icon("fa-calendar-days"), ` ${show(r.from_date)}`);
-    details.append(tag, title, students, meta, el("div", "item-desc", r.description));
+    details.append(tag, title, meta, students, el("div", "item-desc", r.description));
 
     if (links.length) {
         const a = el("a", "file-link");
@@ -234,6 +263,19 @@ fetch(API_URL + "?fn=list&module=spotlight").then(res => res.json()).then(data =
     applyFilters();
 }).catch(() => {
     $("statsBar").textContent = "Could not load spotlights. Please refresh the page.";
+});
+
+/* Left and right arrow keys move through the open preview. */
+document.addEventListener("keydown", e => {
+    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    if (e.target.closest("input, select, textarea") || e.altKey || e.ctrlKey || e.metaKey) return;
+    const open = [...document.querySelectorAll(".sp-portal .expanded-container.open")];
+    if (!open.length) return;
+    /* the open preview nearest the middle of the screen */
+    const gap = p => { const r = p.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); };
+    open.sort((a, b) => gap(a) - gap(b));
+    const button = open[0].querySelector(e.key === "ArrowLeft" ? ".btn-prev" : ".btn-next");
+    if (button) { e.preventDefault(); button.click(); }
 });
 
 /* The HTML above calls these by name */
