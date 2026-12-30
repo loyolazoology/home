@@ -56,6 +56,7 @@
             flex-grow: 1; /* Takes up all available space between title and button */
             overflow-y: auto; 
             overflow-x: hidden; 
+            overflow-anchor: none;
             position: relative; 
             display: block; 
         }
@@ -377,25 +378,59 @@ function makeItem(info, i) {
     return item;
 }
 
-/* Scrolls down once, waits, then returns to the top. Pauses while someone is using the card. */
+/* Scrolls continuously. An item that leaves the top moves to the bottom, so none is ever shown twice.
+   Pauses under the mouse, after a touch or wheel, and while the pop-up is open. */
 function autoScroll(viewport) {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const SPEED = 25;   // pixels per second
     const box = viewport.closest(".azbt-section");
-    let hover = false, wait = Date.now() + 4000;
-    box.addEventListener("mouseenter", () => hover = true);
-    box.addEventListener("mouseleave", () => hover = false);
-    ["touchstart", "touchend", "wheel", "keydown"].forEach(t =>
-        viewport.addEventListener(t, () => wait = Date.now() + 6000, { passive: true }));
-    setInterval(() => {
-        if (hover || !pop.hidden || box.contains(document.activeElement) && document.activeElement.matches(":focus-visible")) return;
-        if (Date.now() < wait) return;
-        const end = viewport.scrollHeight - viewport.clientHeight;
-        if (end <= 1) return;
-        if (viewport.scrollTop >= end - 1) {
-            wait = Date.now() + 8000;
-            setTimeout(() => { if (!hover && pop.hidden) viewport.scrollTo({ top: 0, behavior: "smooth" }); }, 3000);
-        } else viewport.scrollTop += 1;
-    }, 45);
+    const items = [...viewport.children];
+    /* nothing to scroll when everything already fits */
+    if (viewport.scrollHeight <= viewport.clientHeight + 1) return;
+
+    const spacer = el("div");   // gives the top item room to leave when the list is short
+    viewport.appendChild(spacer);
+    const step = () => viewport.children[1].offsetTop - viewport.children[0].offsetTop;
+    const fit = () => {
+        const content = spacer.offsetTop - viewport.firstElementChild.offsetTop;
+        spacer.style.height = Math.max(0, step() + viewport.clientHeight + 2 - content) + "px";
+    };
+    /* entry animations must not replay when an item is moved */
+    setTimeout(() => items.forEach(n => {
+        n.style.animation = "none";
+        n.querySelectorAll(".ach-anim").forEach(c => c.style.animation = "none");
+    }), 3000);
+
+    let hover = false, wait = performance.now() + 3500, last = 0, position = 0;
+    box.addEventListener("pointerenter", e => { if (e.pointerType === "mouse") hover = true; });
+    box.addEventListener("pointerleave", () => hover = false);
+    ["touchstart", "touchmove", "touchend", "wheel", "keydown", "pointerdown"].forEach(type =>
+        viewport.addEventListener(type, () => wait = performance.now() + 3000, { passive: true }));
+
+    function frame(now) {
+        const passed = Math.min(now - (last || now), 100);
+        last = now;
+        const focused = box.contains(document.activeElement) && document.activeElement.matches(":focus-visible");
+        if (hover || focused || !pop.hidden || now < wait) position = viewport.scrollTop;
+        else if (items.length > 1) {
+            position += SPEED * passed / 1000;
+            fit();
+            const first = step();
+            if (position >= first) {
+                position -= first;
+                viewport.insertBefore(viewport.firstElementChild, spacer);
+                fit();
+            }
+            viewport.scrollTop = position;
+        } else {
+            /* a single long item: go down, then start again */
+            position += SPEED * passed / 1000;
+            viewport.scrollTop = position;
+            if (position >= viewport.scrollHeight - viewport.clientHeight) { position = 0; wait = now + 3000; viewport.scrollTop = 0; }
+        }
+        requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
 }
 
 function showMessage(viewport, title, message) {
