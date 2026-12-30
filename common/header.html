@@ -8,9 +8,9 @@
 .topbar{background:var(--navy);color:var(--light);display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-size:.74rem;padding:6px 10px;font-weight:600;font-variant-numeric:tabular-nums;border-bottom:1px solid #2D4470}
 
 /* name area */
-.masthead{display:flex;align-items:center;gap:18px;min-height:132px;padding:16px 250px 16px 40px;background:var(--navy)}
+.masthead{display:flex;align-items:center;justify-content:center;gap:18px;min-height:132px;padding:16px 220px;background:var(--navy)}
 .brand{display:flex;align-items:center;gap:18px;text-decoration:none}
-.brand img{width:88px;height:88px;flex-shrink:0;object-fit:contain;background:#fff;border-radius:50%;padding:5px;animation:rise .7s both}
+.brand img{width:88px;height:88px;flex-shrink:0;object-fit:contain;animation:rise .7s both}
 .brand>span{display:block;animation:rise .7s .15s both}
 .brand b{display:block;font-family:'Playfair Display',serif;color:#fff;font-size:clamp(.9rem,2.2vw,1.65rem);line-height:1.35}
 .brand small{display:block;color:var(--light);font-size:.8rem;font-weight:600}
@@ -19,7 +19,7 @@
 /* menu */
 .menu{background:#fff;border-top:3px solid var(--gold);border-bottom:3px solid var(--maroon)}
 .menu ul{list-style:none}
-.menu>ul{display:flex;justify-content:space-between;flex-wrap:wrap;padding:0 24px}
+.menu>ul{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:0 24px}
 .menu li{position:relative}
 .menu>ul>li>a,.menu>ul>li>button{position:relative;display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:var(--navy);font:600 .86rem Poppins,sans-serif;padding:13px 16px;text-decoration:none;cursor:pointer;transition:color .25s}
 .menu>ul>li>a::after,.menu>ul>li>button::after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:3px;background:var(--gold);transform:scaleX(0);transition:transform .3s var(--ease)}
@@ -44,7 +44,7 @@
 }
 
 @media(max-width:900px){
-  .masthead{gap:10px;min-height:0;padding:12px}
+  .masthead{justify-content:space-between;gap:10px;min-height:0;padding:12px}
   .brand{gap:10px}.brand img{width:52px;height:52px}
   .brand .sep{display:none}.brand .city{display:block}
   .brand small{font-size:.72rem}
