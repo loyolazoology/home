@@ -3,24 +3,242 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Student Spotlight | AZ-BT, Loyola College</title>
-<link rel="icon" href="https://loyolazoology.github.io/home/loyola_college_crest.svg">
+<title>Student Spotlights Portal | AZ-BT, Loyola College</title>
+<link rel="icon" type="image/svg+xml" href="/loyola_college.svg">
 <link rel="stylesheet" href="/common/common.css">
 <script src="/common/layout.js" defer></script>
+<style>
+.page-content .sp-portal, .page-content .sp-portal :where(*) { box-sizing: border-box; }
+.page-content .sp-portal :where(label, input, select, button) { margin-top: 0; }
+.page-content .sp-portal { font-family: 'Poppins', sans-serif; background: #F4F6F9; padding: 5px; border-radius: 16px; }
+.page-content .sp-portal .archive-wrapper { background: #fff; border-radius: 16px; box-shadow: 0 10px 40px rgba(35,54,93,0.12); display: flex; flex-direction: column; overflow: hidden; min-height: 320px; border-top: 4px solid var(--maroon); }
+.page-content .sp-portal .filter-toggle { background: #f1f3f6; color: var(--blue); border: none; width: 100%; padding: 12px 20px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center; }
+.page-content .sp-portal .filter-content { max-height: 0; overflow: hidden; visibility: hidden; transition: max-height 0.4s ease, visibility 0.4s; background: #fbfbfb; }
+.page-content .sp-portal .filter-content.active { max-height: 800px; visibility: visible; border-bottom: 2px solid #eee; }
+.page-content .sp-portal .filter-grid { display: grid; padding: 15px; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+.page-content .sp-portal input, .page-content .sp-portal select { padding: 8px; border: 1px solid #ddd; border-radius: 8px; font-size: 13px; width: 100%; }
+.page-content .sp-portal label { font-size: 11px; font-weight: 600; color: var(--blue); margin-bottom: 4px; display: block; }
+.page-content .sp-portal .stats-bar { padding: 8px 20px; font-size: 11px; background: #f1f3f6; color: #666; font-weight: 600; text-align: center; }
+.page-content .sp-portal .archive-content { flex: 1; padding: 15px; background: #fafafa; }
+.page-content .sp-portal .item-card { background: #fff; margin-bottom: 15px; border-radius: 14px; padding: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); transition: 0.3s; border-left: 0 solid var(--gold); }
+.page-content .sp-portal .item-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,0.08); border-left: 5px solid var(--gold); }
+.page-content .sp-portal .item-layout { display: flex; gap: 15px; align-items: flex-start; flex-wrap: wrap; }
+/* The image slot appears only after an image has actually loaded */
+.page-content .sp-portal .thumb-box { display: none; width: 85px; height: 85px; min-width: 85px; border-radius: 10px; overflow: hidden; cursor: pointer; background: #eee; }
+.page-content .sp-portal .has-image .thumb-box { display: block; }
+.page-content .sp-portal .thumb-box img { width: 100%; height: 100%; object-fit: cover; }
+.page-content .sp-portal .details { flex: 1; min-width: 200px; }
+.page-content .sp-portal .item-tag { font-size: 9px; font-weight: 700; color: var(--gold); text-transform: uppercase; }
+.page-content .sp-portal .item-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--blue); margin: 5px 0; font-weight: bold; white-space: pre-line; overflow-wrap: anywhere; line-height: 1.35; }
+.page-content .sp-portal .has-image .item-title { cursor: pointer; }
+.page-content .sp-portal .item-meta { font-size: 10px; color: #777; }
+.page-content .sp-portal .item-desc { font-size: 12px; color: #444; margin-top: 8px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.page-content .sp-portal .file-link { display: inline-block; margin-top: 8px; font-size: 12px; font-weight: 600; color: var(--maroon); }
+.page-content .sp-portal .has-image .file-link { display: none; }
+.page-content .sp-portal .expanded-container { max-height: 0; overflow: hidden; transition: max-height 0.5s ease; margin-top: 10px; background: #111; border-radius: 12px; }
+.page-content .sp-portal .expanded-container.open { max-height: 600px; padding: 10px; border: 2px solid var(--gold); }
+.page-content .sp-portal .inner-slider { width: 100%; height: clamp(250px, 60vw, 400px); display: flex; align-items: center; justify-content: center; position: relative; }
+.page-content .sp-portal .inner-slider img { max-width: 100%; max-height: 100%; object-fit: contain; display: none; }
+.page-content .sp-portal .inner-slider img.active { display: block; }
+.page-content .sp-portal .inner-nav { position: absolute; top: 50%; transform: translateY(-50%); background: rgba(255,255,255,0.2); color: #fff; border: none; width: 35px; height: 35px; border-radius: 50%; cursor: pointer; z-index: 10; }
+.page-content .sp-portal .btn-prev { left: 10px; }
+.page-content .sp-portal .btn-next { right: 10px; }
+.page-content .sp-portal .item-info { font-size: 12px; font-weight: 600; color: var(--maroon); }
+.page-content .sp-portal .inner-nav:hover { background: var(--gold); }
+.page-content .sp-portal .collapse-btn { display: block; width: 100%; padding: 10px; background: none; border: 0; color: #fff; font-size: 10px; cursor: pointer; }
+.page-content .sp-portal .view-link { text-align: center; padding: 10px; }
+.page-content .sp-portal .view-link a { color: var(--gold); font-size: 12px; }
+.page-content .sp-portal .item-students { border: 0; background: none; padding: 0; text-align: left; cursor: pointer; font: 600 12px 'Poppins', sans-serif; color: var(--maroon); }
+.page-content .sp-portal .item-title { margin: 2px 0; }
+</style>
 </head>
 <body>
 <site-header></site-header>
 
 <main class="page-content">
-<div class="container">
-  <h1 class="page-title">Student Spotlight</h1>
-  <div class="card">
-    <!-- PASTE THIS PAGE'S CONTENT HERE -->
-    <p>Content coming soon.</p>
+  <div class="container">
+    <h1 class="page-title">Student Spotlights Portal</h1>
+    <div class="sp-portal">
+      <div class="archive-wrapper">
+        <button class="filter-toggle" type="button" onclick="toggleFilters()"><span><i class="fas fa-search"></i> Search &amp; Filter Tools</span><span id="filterArrow"><i class="fas fa-chevron-down"></i></span></button>
+        <div class="filter-content" id="filterArea">
+          <div class="filter-grid">
+            <div><label for="searchBox">Search</label><input type="text" id="searchBox" placeholder="Name, Title..." oninput="applyFilters()"></div>
+            <div><label for="filterYear">Academic Year</label><select id="filterYear" onchange="applyFilters()"><option value="">All Years</option></select></div>
+            <div><label for="filterType">Category</label><select id="filterType" onchange="applyFilters()"><option value="">All Categories</option></select></div>
+            <div><label for="startDate">From Date</label><input type="date" id="startDate" onchange="applyFilters()"></div>
+            <div><label for="endDate">To Date</label><input type="date" id="endDate" onchange="applyFilters()"></div>
+            <div><label for="sortOrder">Sort By</label><select id="sortOrder" onchange="applyFilters()"><option value="new">Newest First</option><option value="old">Oldest First</option></select></div>
+          </div>
+        </div>
+        <div class="stats-bar" id="statsBar">Fetching student achievements...</div>
+        <div class="archive-content" id="archiveBody"></div>
+      </div>
+    </div>
   </div>
-</div>
 </main>
 
 <site-footer></site-footer>
+<script>
+(function () {
+/* Paste the web app URL of the Admin API (it ends in /exec). */
+const API_URL = "PASTE_WEB_APP_URL_HERE";
+let allRecords = [];
+const $ = id => document.getElementById(id);
+
+function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+}
+function icon(name) { return el("i", "fas " + name); }
+function show(iso) { return iso ? iso.split("-").reverse().join("-") : ""; }
+
+function yearLabel(id) {
+    const m = String(id || "").match(/\d{4}/);
+    return m ? `20${m[0].substring(0, 2)}–20${m[0].substring(2, 4)}` : "";
+}
+
+/* Google Drive makes preview images for images, PDFs and Office files */
+function getDriveUrl(url, size = "w800") {
+    if (/^https?:/i.test(url) && !/(drive|docs)\.google\.com/.test(url)) return url;
+    const match = url.match(/[-\w]{25,}/);
+    return match ? `https://drive.google.com/thumbnail?id=${match[0]}&sz=${size}` : "";
+}
+
+function toggleFilters() {
+    const open = $("filterArea").classList.toggle("active");
+    $("filterArrow").replaceChildren(icon(open ? "fa-chevron-up" : "fa-chevron-down"));
+}
+
+function applyFilters() {
+    const q = $("searchBox").value.toLowerCase();
+    const yr = $("filterYear").value, ty = $("filterType").value;
+    const sd = $("startDate").value, ed = $("endDate").value;
+    const sort = $("sortOrder").value;
+
+    const filtered = allRecords.filter(r =>
+        (r.students_names + " " + r.title + " " + r.dept_numbers).toLowerCase().includes(q) &&
+        (!yr || r.year_label === yr) && (!ty || r.type === ty) &&
+        (!sd || r.from_date >= sd) && (!ed || r.from_date <= ed));
+
+    filtered.sort((a, b) => sort === "new" ? b.from_date.localeCompare(a.from_date) : a.from_date.localeCompare(b.from_date));
+    render(filtered);
+}
+
+function render(data) {
+    const body = $("archiveBody");
+    body.textContent = "";
+    $("statsBar").textContent = `Displaying ${data.length} Achievements`;
+    data.forEach(r => body.appendChild(makeCard(r)));
+}
+
+function makeCard(r) {
+    const links = (r.images_links || []).filter(l => /^https?:\/\//i.test(l));
+    const card = el("div", "item-card"), layout = el("div", "item-layout"), details = el("div", "details");
+
+    const tag = el("div", "item-tag");
+    tag.append(icon("fa-tag"), ` ${r.type} | ${r.year_label}`);
+    const title = el("div", "item-title", r.title);
+    const students = el("button", "item-students", r.students_names);
+    students.type = "button";
+    students.addEventListener("click", () => { $("searchBox").value = r.students_names; applyFilters(); });
+    const meta = el("div", "item-meta");
+    if (r.dept_numbers) meta.append(icon("fa-id-card"), ` ${r.dept_numbers} | `);
+    meta.append(icon("fa-calendar-days"), ` ${show(r.from_date)}`);
+    details.append(tag, title, students, meta, el("div", "item-desc", r.description));
+
+    if (links.length) {
+        const a = el("a", "file-link");
+        a.href = links[0];
+        a.target = "_blank";
+        a.rel = "noopener";
+        a.append(icon("fa-paperclip"), " View Attachment");
+        details.appendChild(a);
+    }
+    layout.appendChild(details);
+    card.appendChild(layout);
+    if (links.length) setUpImages(card, layout, title, links);
+    return card;
+}
+
+/* The picture slot appears only once an image has loaded; otherwise the link stays. */
+function setUpImages(card, layout, title, links) {
+    const box = el("div", "thumb-box"), thumb = el("img"), panel = el("div", "expanded-container");
+    const slider = el("div", "inner-slider"), collapse = el("button", "collapse-btn");
+    thumb.alt = "Spotlight preview";
+    collapse.type = "button";
+    collapse.append(icon("fa-chevron-up"), " COLLAPSE");
+    collapse.addEventListener("click", () => panel.classList.remove("open"));
+    box.appendChild(thumb);
+    layout.prepend(box);
+    panel.append(slider, collapse);
+    card.appendChild(panel);
+
+    let n = 0;
+    thumb.addEventListener("load", () => card.classList.add("has-image"));
+    thumb.addEventListener("error", () => {
+        n += 1;
+        if (n < links.length) thumb.src = getDriveUrl(links[n], "w200");
+        else { box.remove(); panel.remove(); }
+    });
+    thumb.src = getDriveUrl(links[0], "w200");
+
+    const toggle = () => {
+        if (!card.classList.contains("has-image")) return;
+        if (!slider.childElementCount) fillSlider(slider, links);
+        panel.classList.toggle("open");
+    };
+    box.addEventListener("click", toggle);
+    title.addEventListener("click", toggle);
+}
+
+/* Large images are downloaded only when the preview is first opened */
+function fillSlider(slider, links) {
+    const tidy = () => {
+        const imgs = slider.querySelectorAll("img");
+        if (imgs.length && !slider.querySelector("img.active")) imgs[0].classList.add("active");
+        if (imgs.length < 2) slider.querySelectorAll(".inner-nav").forEach(b => b.remove());
+    };
+    links.forEach(link => {
+        const img = el("img");
+        img.alt = "Student spotlight";
+        img.addEventListener("error", () => { img.remove(); tidy(); });
+        img.src = getDriveUrl(link, "w1000");
+        slider.appendChild(img);
+    });
+    [["btn-prev", -1, "left"], ["btn-next", 1, "right"]].forEach(([cls, dir, side]) => {
+        const b = el("button", "inner-nav " + cls);
+        b.type = "button";
+        b.setAttribute("aria-label", dir < 0 ? "Previous image" : "Next image");
+        b.appendChild(icon("fa-chevron-" + side));
+        b.addEventListener("click", () => {
+            const imgs = [...slider.querySelectorAll("img")];
+            const current = imgs.findIndex(i => i.classList.contains("active"));
+            if (current < 0) return;
+            imgs[current].classList.remove("active");
+            imgs[(current + dir + imgs.length) % imgs.length].classList.add("active");
+        });
+        slider.appendChild(b);
+    });
+    tidy();
+}
+
+fetch(API_URL + "?fn=list&module=spotlight").then(res => res.json()).then(data => {
+    if (!data.ok) throw new Error(data.error);
+    allRecords = data.result.map(r => ({ ...r, year_label: yearLabel(r.id) }));
+    const addOptions = (id, list) => list.forEach(v => $(id).add(new Option(v, v)));
+    addOptions("filterYear", [...new Set(allRecords.map(r => r.year_label))].filter(Boolean).sort().reverse());
+    addOptions("filterType", [...new Set(allRecords.map(r => r.type))].filter(Boolean).sort());
+    applyFilters();
+}).catch(() => {
+    $("statsBar").textContent = "Could not load spotlights. Please refresh the page.";
+});
+
+/* The HTML above calls these by name */
+Object.assign(window, { toggleFilters, applyFilters });
+})();
+</script>
 </body>
 </html>
