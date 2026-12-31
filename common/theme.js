@@ -10,7 +10,6 @@
     { name: 'newyear', from: '12-31', to: '01-02', script: '/common/effects/newyear.js' },
     { name: 'pongal', from: '01-13', to: '01-17', script: '/common/effects/pongal.js' },
     {name: 'holyweek', from: '03-25', to:'03-28', script: '/common/effects/holyweek.js'},
-    {name:'elephant', from: '10-08', to: '20-08', script: '/common/effects/elephant.js'},
 
     // Exams (sample dates, change to your college timetable)
     { name: 'cia1',      from: '01-20', to: '01-28', script: '/common/effects/exam.js?type=cia1' },
