@@ -59,8 +59,8 @@
 .page-content dialog[open]{display:flex;flex-direction:column;animation:zoom .28s cubic-bezier(.2,.9,.3,1.2)}
 .page-content dialog::backdrop{background:rgba(15,25,50,.55);backdrop-filter:blur(3px);animation:fade .25s}
 .page-content dialog.closing{animation:zoom-out .2s forwards}
-.page-content .head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line);border-top:4px solid var(--gold,#D4A64A)}
-.page-content .head h2{margin:0;font-size:18px;line-height:1.4;color:var(--navy);overflow-wrap:anywhere}
+.page-content .pop-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 20px;border-bottom:1px solid var(--line);border-top:4px solid var(--gold,#D4A64A)}
+.page-content .pop-head h2{margin:0;font-size:18px;line-height:1.4;color:var(--navy);overflow-wrap:anywhere}
 .page-content .close{width:34px;height:34px;flex:none;border:0;border-radius:50%;background:var(--soft);color:var(--navy);font-size:22px;line-height:1;transition:transform .25s}
 .page-content .close:hover{transform:rotate(90deg)}
 .page-content .body{padding:18px 20px;overflow-y:auto}
@@ -83,17 +83,30 @@
 .page-content .file-head span{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--navy)}
 .page-content .file iframe{display:block;width:100%;height:55vh;border:0}
 
+/* Header colours */
+.page-content .pop-head{background:#23365D!important}
+.page-content .pop-head h2{color:#fff!important;background:none!important;-webkit-text-fill-color:#fff;text-shadow:none}
+.page-content .pop-head .close{background:#fff!important;color:#23365D!important}
+.page-content #t th{background:#23365D!important;color:#fff!important}
+.page-content #t th:first-child{border-radius:10px 0 0 10px}
+.page-content #t th:last-child{border-radius:0 10px 10px 0}
+
+/* Selected menu item and filter chip: always white text */
+.page-content #tabs button[aria-pressed="true"],
+.page-content #tabs button[aria-pressed="true"] *,
+.page-content #filter .chip[aria-pressed="true"]{color:#fff!important;-webkit-text-fill-color:#fff!important;opacity:1}
+
 /* Image carousel */
-.page-content .carousel{position:relative;width:160px;border-radius:12px;overflow:hidden;background:var(--soft)}
+.page-content .carousel{position:relative;width:100%;border-radius:12px;overflow:hidden;background:var(--soft)}
 .page-content .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
 .page-content .track::-webkit-scrollbar{display:none}
-.page-content .track img{flex:0 0 100%;width:100%;height:108px;object-fit:cover;scroll-snap-align:start}
+.page-content .track img{flex:0 0 100%;width:100%;scroll-snap-align:start}
 .page-content .nav{position:absolute;top:50%;translate:0 -50%;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:var(--navy);font-size:20px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .page-content .nav:hover{background:var(--maroon);color:#fff}
 .page-content .prev{left:6px}
 .page-content .next{right:6px}
 .page-content .count{position:absolute;right:6px;bottom:6px;padding:2px 8px;border-radius:20px;background:rgba(15,25,50,.72);color:#fff;font-size:11px}
-.page-content #viewBody .carousel{width:100%;margin-bottom:14px}
+.page-content #viewBody .carousel{margin-bottom:14px}
 .page-content #viewBody .track img{height:min(52vh,420px);object-fit:contain}
 
 .page-content .box{animation:rise .5s both}
@@ -103,8 +116,6 @@
 .page-content .body>:nth-child(n+4){animation-delay:.21s}
 .page-content .track img{animation:fade .5s}
 .page-content .filter-btn:active,.page-content .btn:active,.page-content .chip:active{transform:scale(.94)}
-.page-content .carousel{transition:transform .25s,box-shadow .25s}
-.page-content td .carousel:hover{transform:scale(1.03);box-shadow:0 8px 18px rgba(35,54,93,.2)}
 
 @keyframes fade{from{opacity:0}}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
@@ -122,8 +133,6 @@
   .page-content td[data-label]:not(:first-child)::before{content:attr(data-label) ": ";color:var(--muted);font-size:13px}
   .page-content td.files::before{content:none!important}
   .page-content td.files:empty{display:none}
-  .page-content td .carousel{width:100%;margin-top:8px}
-  .page-content td .track img{height:190px}
   .page-content .tabs button{flex:1 1 0;min-width:0;padding:8px 2px;font-size:12.5px}
   .page-content .tabs .full{display:none}
   .page-content .tabs .short{display:block}
@@ -153,7 +162,7 @@
 </div></div>
 
 <dialog id="filter" aria-labelledby="filterTitle">
-  <div class="head"><h2 id="filterTitle">Filter and sort</h2><button class="close" type="button" aria-label="Close">&times;</button></div>
+  <div class="pop-head"><h2 id="filterTitle">Filter and sort</h2><button class="close" type="button" aria-label="Close">&times;</button></div>
   <div class="body">
     <fieldset id="yearSet"><legend id="yearLabel">Year</legend><div class="chips" id="years"></div></fieldset>
     <fieldset id="personSet"><label class="lbl" id="personLabel" for="person">Guide</label><select id="person"></select></fieldset>
@@ -164,7 +173,7 @@
 </dialog>
 
 <dialog id="view" aria-labelledby="viewTitle">
-  <div class="head"><h2 id="viewTitle"></h2><button class="close" type="button" aria-label="Close">&times;</button></div>
+  <div class="pop-head"><h2 id="viewTitle"></h2><button class="close" type="button" aria-label="Close">&times;</button></div>
   <div class="body" id="viewBody"></div>
 </dialog>
 </main>
@@ -174,6 +183,7 @@
 const TABS = { Doctorate: ['Ph.D. Awardees', 'Scholar', 'Guide', 'Ph.D.'], Recognition: ['Staff Honours', 'Honour / Award', 'Staff', 'Honours'],
   Milestone: ['Milestones', 'Milestone', '', 'Milestones'], 'Thrust Area': ['Thrust Areas', 'Research area', '', 'Thrust'] };
 const KINDS = {
+  view: ['View', '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'],
   thesis: ['Document', '<path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8"/>'],
   image: ['Image', '<path d="M3 4h18v16H3zM3 17l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/>'],
   other: ['Attachment', '<path d="M21 11l-9 9a6 6 0 01-8-8l9-9a4 4 0 016 6l-9 9a2 2 0 01-3-3l8-8"/>']
@@ -348,12 +358,12 @@ function draw() {
   const cols = [['title', head]];
   if (person) cols.push(['person', person]);
   if (hasYear) cols.push(['year', tab === 'Milestone' ? 'Year / No.' : 'Year']);
-  const showFiles = inTab().some(r => filesOf(r).some(u => kindOf(u) === 'image'));
+  const showFiles = inTab().some(r => filesOf(r).length);
   const table = $('t');
   table.replaceChildren();
   const top = table.createTHead().insertRow();
   cols.forEach(([, label]) => top.append(el('th', '', label)));
-  if (showFiles) top.append(el('th', '', 'Preview'));
+  if (showFiles) top.append(el('th', '', 'Files'));
   const body = table.createTBody();
   list.forEach((r, i) => {
     const row = body.insertRow();
@@ -371,8 +381,13 @@ function draw() {
     if (!showFiles) return;
     const cell = row.insertCell();
     cell.className = 'files';
-    const images = filesOf(r).filter(u => kindOf(u) === 'image');
-    if (images.length) cell.append(carousel(images, r.title));
+    if (!filesOf(r).length) return;
+    const b = el('button', 'icon-btn');
+    b.type = 'button';
+    b.title = 'View attachments';
+    b.setAttribute('aria-label', 'View attachments of ' + r.title);
+    b.append(icon('view'));
+    cell.append(b); // the click reaches the row, which opens the pop-up
   });
   if (!list.length) {
     const c = body.insertRow().insertCell();
