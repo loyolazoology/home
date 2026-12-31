@@ -116,11 +116,6 @@
     legs += '<rect x="' + x + '" y="88" width="10" height="34" rx="4" fill="#f5efe6" stroke="#8d6e63" stroke-width="2"/>' +
             '<rect x="' + x + '" y="115" width="10" height="8" rx="2" fill="#4e342e"/>';
   });
-  let garland = '';
-  ['120 68', '124 78', '132 84', '142 87', '152 83'].forEach(function (p, i) {
-    const d = p.split(' ');
-    garland += '<circle cx="' + d[0] + '" cy="' + d[1] + '" r="5.5" fill="' + (i % 2 ? '#ffd740' : '#ff7043') + '"/>';
-  });
   const cow =
     '<svg viewBox="0 0 180 126" aria-hidden="true">' +
       '<g class="tail"><path d="M36 58 Q14 66 18 100" fill="none" stroke="#8d6e63" stroke-width="4" stroke-linecap="round"/>' +
@@ -130,19 +125,20 @@
       '<ellipse cx="104" cy="52" rx="17" ry="14" fill="#f5efe6" stroke="#8d6e63" stroke-width="2"/>' +
       '<rect x="32" y="50" width="98" height="48" rx="23" fill="#f5efe6" stroke="#8d6e63" stroke-width="2"/>' +
       '<path d="M52 56 q18 -4 16 12 q-4 12 -18 6 q-8 -10 2 -18Z M86 80 q14 -6 16 8 q-8 10 -18 6Z" fill="#bf8f6b"/>' +
-      // head with painted horns
+      // head: small curved horns, soft ears, big eyes
       '<g class="head">' +
-        '<path d="M132 36 Q122 18 132 8" fill="none" stroke="#1e88e5" stroke-width="6" stroke-linecap="round"/>' +
-        '<path d="M152 36 Q164 18 154 8" fill="none" stroke="#e53935" stroke-width="6" stroke-linecap="round"/>' +
-        '<ellipse cx="122" cy="47" rx="12" ry="6" fill="#bf8f6b" transform="rotate(20 122 47)"/>' +
-        '<ellipse cx="163" cy="47" rx="12" ry="6" fill="#bf8f6b" transform="rotate(-20 163 47)"/>' +
-        '<ellipse cx="142" cy="55" rx="18" ry="24" fill="#f5efe6" stroke="#8d6e63" stroke-width="2"/>' +
-        '<ellipse cx="142" cy="71" rx="14" ry="10" fill="#f8bbd0"/>' +
-        '<circle cx="137" cy="71" r="2" fill="#5d4037"/><circle cx="147" cy="71" r="2" fill="#5d4037"/>' +
-        '<circle cx="134" cy="51" r="3" fill="#3e2723"/><circle cx="150" cy="51" r="3" fill="#3e2723"/>' +
-        '<circle cx="142" cy="41" r="4" fill="#c62828"/>' +
+        '<path d="M132 38 Q123 33 124 22 Q132 26 139 33Z M152 38 Q161 33 160 22 Q152 26 145 33Z" fill="#d7b98e" stroke="#8d6e63" stroke-width="1.5" stroke-linejoin="round"/>' +
+        '<path d="M126 45 Q112 38 105 48 Q114 58 127 53Z M158 45 Q172 38 179 48 Q170 58 157 53Z" fill="#bf8f6b" stroke="#8d6e63" stroke-width="1.5"/>' +
+        '<path d="M142 31 C160 31 165 46 160 62 C158 80 152 85 142 85 C132 85 126 80 124 62 C119 46 124 31 142 31Z" fill="#f5efe6" stroke="#8d6e63" stroke-width="2"/>' +
+        '<ellipse cx="142" cy="73" rx="16" ry="11" fill="#f3c1b6"/>' +
+        '<ellipse cx="136" cy="72" rx="2" ry="3" fill="#8d5a50"/><ellipse cx="148" cy="72" rx="2" ry="3" fill="#8d5a50"/>' +
+        '<ellipse cx="133" cy="54" rx="3.5" ry="4.5" fill="#3e2723"/><ellipse cx="151" cy="54" rx="3.5" ry="4.5" fill="#3e2723"/>' +
+        '<circle cx="134" cy="52" r="1.3" fill="#fff"/><circle cx="152" cy="52" r="1.3" fill="#fff"/>' +
+        // neck rope and brass bell
+        '<path d="M128 83 Q142 94 156 83" fill="none" stroke="#c62828" stroke-width="4" stroke-linecap="round"/>' +
+        '<path d="M136 101 Q136 89 142 89 Q148 89 148 101Z" fill="#f9a825" stroke="#a66b00" stroke-width="1.5"/>' +
+        '<circle cx="142" cy="102" r="2.5" fill="#a66b00"/>' +
       '</g>' +
-      garland +
     '</svg>';
 
   const root = document.createElement('div');
