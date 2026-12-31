@@ -1,4 +1,4 @@
-/* Pongal theme: pot + sugarcane, paddy field and sun. Dates are controlled by theme.js. */
+/* Pongal theme: pot + sugarcane, cow, paddy field and sun. Dates are controlled by theme.js. */
 (function () {
   if (document.getElementById('pongal-theme')) return;
 
@@ -11,11 +11,11 @@
     #pongal-paddy .clump{animation:sway 3.5s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
     @keyframes sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
 
-    #pongal-sun{position:absolute;left:12px;bottom:70px;width:120px;pointer-events:auto;cursor:pointer;animation:rise 2s ease-out both}
+    #pongal-sun{position:absolute;left:12px;top:12px;width:100px;pointer-events:auto;cursor:pointer;animation:rise 2s ease-out both}
     #pongal-sun svg{width:100%;height:auto;filter:drop-shadow(0 0 12px #ffb300)}
     #pongal-sun .rays{animation:spin 30s linear infinite;transform-origin:60px 60px}
     @keyframes spin{to{transform:rotate(360deg)}}
-    @keyframes rise{from{opacity:0;transform:translateY(60px)}}
+    @keyframes rise{from{opacity:0;transform:translateY(-60px)}}
 
     #pongal-corner{position:absolute;right:8px;bottom:12px;width:210px}
     #pongal-corner>svg{width:100%;height:auto}
@@ -25,12 +25,28 @@
     #pongal-corner .steam{animation:steam 2.5s ease-out infinite;opacity:0}
     @keyframes steam{20%{opacity:.8}100%{opacity:0;transform:translateY(-28px)}}
 
+    #pongal-cow{position:absolute;left:8px;bottom:12px;width:170px}
+    #pongal-cow svg{width:100%;height:auto}
+    #pongal-cow svg *{pointer-events:auto;cursor:pointer}
+    #pongal-cow .tail{animation:wag 1.8s ease-in-out infinite;transform-origin:36px 58px}
+    @keyframes wag{50%{transform:rotate(14deg)}}
+    #pongal-cow .head{animation:nod 3s ease-in-out infinite;transform-origin:130px 62px}
+    @keyframes nod{50%{transform:rotate(5deg)}}
+
     #pongal-theme .close{position:absolute;top:0;right:0;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:#c62828;color:#fff;font:700 18px/28px system-ui,sans-serif;cursor:pointer;pointer-events:auto;box-shadow:0 2px 6px rgba(0,0,0,.35)}
     #pongal-theme .close:hover{background:#8e1b1b}
     #pongal-theme .msg{position:absolute;right:0;bottom:calc(100% + 8px);padding:10px 14px;border:2px solid #ffd43b;border-radius:12px;background:#2e7d32;color:#fff;font:700 16px/1.4 system-ui,sans-serif;text-align:center;white-space:nowrap;box-shadow:0 0 14px #ffb300;opacity:0;visibility:hidden;transform:translateY(8px);transition:.3s}
     #pongal-theme .msg.show{opacity:1;visibility:visible;transform:none}
 
-    @media (max-width:700px){#pongal-corner{width:135px}#pongal-sun{width:70px;bottom:55px}#pongal-paddy{height:56px}#pongal-theme .msg{font-size:13px}}
+    /* Phones: everything much smaller */
+    @media (max-width:700px){
+      #pongal-corner{width:96px;right:4px;bottom:8px}
+      #pongal-cow{width:84px;left:4px;bottom:8px}
+      #pongal-sun{width:44px;left:6px;top:6px}
+      #pongal-paddy{height:36px}
+      #pongal-theme .msg{font-size:12px;padding:6px 9px}
+      #pongal-theme .close{width:22px;height:22px;font:700 14px/22px system-ui,sans-serif}
+    }
     @media (prefers-reduced-motion:reduce){#pongal-theme *,#pongal-sun{animation:none!important}}
   `;
   document.head.appendChild(style);
@@ -94,11 +110,47 @@
       '<path d="M54 95 Q34 92 30 112 Q48 112 54 95Z M110 95 Q130 92 134 112 Q116 112 110 95Z" fill="#388e3c"/>' +
     '</svg>';
 
+  /* ---------- Cow (decorated for Mattu Pongal) ---------- */
+  let legs = '';
+  [44, 60, 96, 112].forEach(function (x) {
+    legs += '<rect x="' + x + '" y="88" width="10" height="34" rx="4" fill="#f5efe6" stroke="#8d6e63" stroke-width="2"/>' +
+            '<rect x="' + x + '" y="115" width="10" height="8" rx="2" fill="#4e342e"/>';
+  });
+  let garland = '';
+  ['120 68', '124 78', '132 84', '142 87', '152 83'].forEach(function (p, i) {
+    const d = p.split(' ');
+    garland += '<circle cx="' + d[0] + '" cy="' + d[1] + '" r="5.5" fill="' + (i % 2 ? '#ffd740' : '#ff7043') + '"/>';
+  });
+  const cow =
+    '<svg viewBox="0 0 180 126" aria-hidden="true">' +
+      '<g class="tail"><path d="M36 58 Q14 66 18 100" fill="none" stroke="#8d6e63" stroke-width="4" stroke-linecap="round"/>' +
+        '<ellipse cx="18" cy="104" rx="5" ry="9" fill="#4e342e"/></g>' +
+      legs +
+      // hump, body and patches
+      '<ellipse cx="104" cy="52" rx="17" ry="14" fill="#f5efe6" stroke="#8d6e63" stroke-width="2"/>' +
+      '<rect x="32" y="50" width="98" height="48" rx="23" fill="#f5efe6" stroke="#8d6e63" stroke-width="2"/>' +
+      '<path d="M52 56 q18 -4 16 12 q-4 12 -18 6 q-8 -10 2 -18Z M86 80 q14 -6 16 8 q-8 10 -18 6Z" fill="#bf8f6b"/>' +
+      // head with painted horns
+      '<g class="head">' +
+        '<path d="M132 36 Q122 18 132 8" fill="none" stroke="#1e88e5" stroke-width="6" stroke-linecap="round"/>' +
+        '<path d="M152 36 Q164 18 154 8" fill="none" stroke="#e53935" stroke-width="6" stroke-linecap="round"/>' +
+        '<ellipse cx="122" cy="47" rx="12" ry="6" fill="#bf8f6b" transform="rotate(20 122 47)"/>' +
+        '<ellipse cx="163" cy="47" rx="12" ry="6" fill="#bf8f6b" transform="rotate(-20 163 47)"/>' +
+        '<ellipse cx="142" cy="55" rx="18" ry="24" fill="#f5efe6" stroke="#8d6e63" stroke-width="2"/>' +
+        '<ellipse cx="142" cy="71" rx="14" ry="10" fill="#f8bbd0"/>' +
+        '<circle cx="137" cy="71" r="2" fill="#5d4037"/><circle cx="147" cy="71" r="2" fill="#5d4037"/>' +
+        '<circle cx="134" cy="51" r="3" fill="#3e2723"/><circle cx="150" cy="51" r="3" fill="#3e2723"/>' +
+        '<circle cx="142" cy="41" r="4" fill="#c62828"/>' +
+      '</g>' +
+      garland +
+    '</svg>';
+
   const root = document.createElement('div');
   root.id = 'pongal-theme';
   root.innerHTML =
     '<div id="pongal-paddy" aria-hidden="true"></div>' +
     '<div id="pongal-sun">' + sun + '</div>' +
+    '<div id="pongal-cow">' + cow + '</div>' +
     '<div id="pongal-corner">' + corner +
       '<div class="msg" role="status"></div>' +
       '<button type="button" class="close" aria-label="Close Pongal decoration" title="Close">&times;</button>' +
@@ -108,7 +160,8 @@
   /* ---------- Paddy field, redrawn to fit the screen width ---------- */
   const paddy = root.querySelector('#pongal-paddy');
   function drawPaddy() {
-    const w = innerWidth;
+    // widen the drawing on short strips so the plants keep their shape on phones
+    const w = innerWidth * 80 / (paddy.clientHeight || 80);
     let clumps = '';
     for (let x = 0, n = 0; x <= w + 26; x += 26, n++) {
       const h = 46 + (n * 17) % 28;
@@ -137,7 +190,7 @@
   addEventListener('resize', onResize);
 
   /* ---------- Greeting ---------- */
-  // Clicking the pot, sugarcane or sun shows the greeting for 4 seconds
+  // Clicking the pot, sugarcane, cow or sun shows the greeting for 4 seconds
   const msg = root.querySelector('.msg');
   let timer;
   function greet() {
@@ -147,7 +200,7 @@
     timer = setTimeout(function () { msg.classList.remove('show'); }, 4000);
   }
   root.addEventListener('click', function (e) {
-    if (e.target.closest('#pongal-corner>svg, #pongal-sun')) greet();
+    if (e.target.closest('#pongal-corner>svg, #pongal-cow svg, #pongal-sun')) greet();
   });
 
   root.querySelector('.close').addEventListener('click', function () {
