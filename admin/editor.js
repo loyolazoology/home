@@ -2,7 +2,9 @@
  * Shared admin editor. A module page needs the #editor markup (see admin/spotlight/index.html)
  * and calls AZBTEditor.start({ module: 'spotlight', noun: 'spotlight' }).
  * The fields come from the server (MODULES in Code.gs) with adminList.
- * Field types: text, textarea, date, category, files.
+ * Field types: text, textarea, date, number, email, url, category, files.
+ * Options: year (false hides the academic year), titleKey, searchKeys, summary(item),
+ * dates (false hides the "Shown on home page" column).
  * Optional student picker: start({..., students: { csv, names: 'students_names', depts: 'dept_numbers' }})
  * replaces those two fields. The CSV needs the columns Name, Class, DeptNo.
  */
@@ -215,6 +217,8 @@ window.AZBTEditor = (function () {
 
   function start(options) {
     var A = window.AZBTAdmin, MODULE = options.module, noun = options.noun || 'entry';
+    var useYear = options.year !== false, useDates = options.dates !== false, titleKey = options.titleKey || 'title';
+    var searchKeys = options.searchKeys || ['title', 'type', 'students_names', 'dept_numbers'];
     var $ = function (id) { return document.getElementById(id); };
     var form = $('form'), fields = [], inputs = {}, items = [];
     var editing = '', yearTouched = false, busy = false;
@@ -244,13 +248,13 @@ window.AZBTEditor = (function () {
       yearSelect = el('select', 'adm-input');
       for (var y = academicStart('') + 1; y >= 2025; y--) yearSelect.add(new Option(y + '-' + (y + 1), y));
       yearSelect.addEventListener('change', function () { yearTouched = true; });
-      form.appendChild(labelled('Academic year (used for the ID and folder)', yearSelect, 'f_year'));
+      if (useYear) form.appendChild(labelled('Academic year (used for the ID and folder)', yearSelect, 'f_year'));
 
       var dates = el('div', 'ed-two');
       fields.forEach(function (f) {
         var id = 'f_' + f.key, control;
         var text = f.label + (f.required || f.type === 'files' ? '' : ' (optional)');
-        if (f.type === 'files') { filesKey = f.key; buildFiles(text); return; }
+        if (f.type === 'files') { filesKey = f.key; buildFiles(text, f.accept); return; }
         if (pick && f.key === pick.depts) return;
         if (pick && f.key === pick.names) {
           picker = studentPicker(pick.csv, say);
@@ -259,7 +263,7 @@ window.AZBTEditor = (function () {
         }
         if (f.type === 'category') control = el('select', 'adm-input');
         else if (f.type === 'textarea') { control = el('textarea', 'adm-input'); control.rows = f.key === 'description' ? 4 : 2; }
-        else { control = el('input', 'adm-input'); control.type = f.type === 'date' ? 'date' : 'text'; }
+        else { control = el('input', 'adm-input'); control.type = ['date', 'number', 'email'].indexOf(f.type) >= 0 ? f.type : 'text'; }
         control.required = !!f.required;
         inputs[f.key] = control;
         var wrap = labelled(text, control, id);
@@ -268,8 +272,9 @@ window.AZBTEditor = (function () {
           if (!dates.parentNode) form.appendChild(dates);
         } else form.appendChild(wrap);
         if (f.type === 'category') {
+          control.fieldLabel = f.label.toLowerCase();
           var newWrap = el('div'), other = el('input', 'adm-input');
-          newWrap.appendChild(labelled('New category name', other, id + '_new'));
+          newWrap.appendChild(labelled('New ' + f.label.toLowerCase(), other, id + '_new'));
           newWrap.hidden = true;
           form.appendChild(newWrap);
           control.addEventListener('change', function () {
@@ -306,15 +311,17 @@ window.AZBTEditor = (function () {
       form.appendChild(actions);
     }
 
-    function buildFiles(text) {
+    function buildFiles(text, accept) {
+      var allowed = accept || '.jpg,.jpeg,.png,.webp,.pdf,.docx,.xlsx,.pptx';
+      var okName = function (name) { return TYPES.test(name) && allowed.split(',').indexOf('.' + name.split('.').pop().toLowerCase()) >= 0; };
       fileInput = el('input', 'adm-input');
       fileInput.type = 'file';
       fileInput.multiple = true;
-      fileInput.accept = '.jpg,.jpeg,.png,.webp,.pdf,.docx,.xlsx,.pptx';
+      fileInput.accept = allowed;
       fileInput.addEventListener('change', function () {
         var picked = Array.from(fileInput.files);
-        var wrong = picked.filter(function (f) { return !TYPES.test(f.name); });
-        added = added.concat(picked.filter(function (f) { return TYPES.test(f.name); }))
+        var wrong = picked.filter(function (f) { return !okName(f.name); });
+        added = added.concat(picked.filter(function (f) { return okName(f.name); }))
           .sort(function (a, b) { return a.name.localeCompare(b.name, undefined, { numeric: true }); });
         fileInput.value = '';
         say(wrong.length ? 'File type not allowed: ' + wrong.map(function (f) { return f.name; }).join(', ') : '');
@@ -375,11 +382,12 @@ window.AZBTEditor = (function () {
     function fillCategories(list) {
       fields.filter(function (f) { return f.type === 'category'; }).forEach(function (f) {
         var select = inputs[f.key], keep = select.value;
+        var values = Array.isArray(list) ? list : list[f.key] || [];
         select.textContent = '';
-        select.add(new Option('Choose a category', ''));
-        list.forEach(function (c) { select.add(new Option(c, c)); });
-        select.add(new Option('+ Add new category', NEW));
-        select.value = list.indexOf(keep) >= 0 ? keep : '';
+        select.add(new Option(f.required ? 'Choose ' + select.fieldLabel : 'None', ''));
+        values.forEach(function (c) { select.add(new Option(c, c)); });
+        select.add(new Option('+ Add new ' + select.fieldLabel, NEW));
+        select.value = values.indexOf(keep) >= 0 ? keep : '';
         select.newWrap.hidden = true;
         select.newInput.required = false;
       });
@@ -426,7 +434,7 @@ window.AZBTEditor = (function () {
     }
 
     async function remove(item) {
-      if (busy || !confirm('Delete "' + (item.title || item.uno) + '"? Its uploaded files go to Drive trash.')) return;
+      if (busy || !confirm('Delete "' + (item[titleKey] || item.uno) + '"? Its uploaded files go to Drive trash.')) return;
       busy = true;
       say('Deleting...');
       try {
@@ -442,19 +450,20 @@ window.AZBTEditor = (function () {
       var q = $('search').value.toLowerCase(), list = $('list');
       list.textContent = '';
       var found = items.filter(function (i) {
-        return [i.uno, i.title, i.type, i.students_names, i.dept_numbers, i.status].join(' ').toLowerCase().indexOf(q) >= 0;
+        return [i.uno, i.status].concat(searchKeys.map(function (k) { return i[k]; })).join(' ').toLowerCase().indexOf(q) >= 0;
       });
       if (!found.length) { list.appendChild(el('p', 'ed-meta', 'No entries found.')); return; }
       var table = el('table', 'ed-table'), head = table.createTHead().insertRow(), body = table.createTBody();
-      ['ID', 'Title', 'Shown on home page', 'Status', 'Actions'].forEach(function (h) { head.appendChild(el('th', '', h)); });
+      ['ID', titleKey === 'name' ? 'Name' : 'Title'].concat(useDates ? ['Shown on home page'] : [], ['Status', 'Actions']).forEach(function (h) { head.appendChild(el('th', '', h)); });
       found.forEach(function (i) {
         var row = body.insertRow();
         row.insertCell().textContent = i.uno || 'No ID';
         var main = row.insertCell();
-        main.append(el('strong', '', i.title || '(No title: press Edit to fill it)'),
-          el('div', 'ed-meta', (i.type || 'No category') + ' | ' + ((i[filesKey] || []).length) + ' attachment(s)'),
-          el('div', 'ed-meta', i.students_names));
-        row.insertCell().textContent = show(i.from_date) + ' to ' + show(i.to_date);
+        var count = (i[filesKey] || []).length + ' attachment(s)';
+        main.appendChild(el('strong', '', i[titleKey] || '(Empty: press Edit to fill it)'));
+        if (options.summary) main.appendChild(el('div', 'ed-meta', [options.summary(i), count].filter(Boolean).join(' | ')));
+        else main.append(el('div', 'ed-meta', (i.type || 'No category') + ' | ' + count), el('div', 'ed-meta', i.students_names));
+        if (useDates) row.insertCell().textContent = show(i.from_date) + ' to ' + show(i.to_date);
         row.insertCell().appendChild(el('span', 'ed-status ' + (i.status === 'Published' ? 'ed-live' : ''), i.status));
         var actions = el('div', 'ed-actions');
         var b1 = button('adm-btn', 'fa-pen', 'Edit'), b2 = button('adm-btn', 'fa-trash', 'Delete');
