@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AZ-BT | Alumni Spotlight</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -63,10 +63,6 @@
     .img-box .bg-blur { position: absolute; width: 100%; height: 100%; object-fit: cover; filter: blur(12px); opacity: 0.4; z-index: 1; }
     .img-box img.main-img { max-width: 100%; max-height: 100%; object-fit: contain; position: relative; z-index: 2; }
 
-    /* BADGES */
-    .tag-badge { position: absolute; top: 12px; left: 12px; background: rgba(255, 255, 255, 0.9); color: var(--azbt-blue); padding: 4px 12px; font-size: 9px; font-weight: 700; border-radius: 50px; text-transform: uppercase; z-index: 5; }
-    .year-badge { position: absolute; top: 12px; right: 12px; background: var(--azbt-maroon); color: #fff; padding: 4px 10px; font-size: 9px; font-weight: 700; border-radius: 6px; z-index: 5; }
-
     .maroon-line { height: 4px; background: var(--azbt-maroon); width: 100%; flex-shrink: 0; }
 
     /* CONTENT SCROLLABLE */
@@ -74,13 +70,18 @@
     .content::-webkit-scrollbar { width: 3px; }
     .content::-webkit-scrollbar-thumb { background: var(--azbt-gold); border-radius: 10px; }
 
-    .title { font-family: 'Playfair Display', serif; font-size: clamp(1.1rem, 3.5vw, 1.25rem); font-weight: bold; color: var(--azbt-blue); margin-bottom: 4px; line-height: 1.2; }
-    .career { font-size: 12px; font-weight: 600; color: var(--azbt-maroon); margin-bottom: 10px; letter-spacing: 0.5px; line-height: 1.4; }
-    .org { font-size: 11px; font-weight: 600; color: #000; margin-bottom: 10px; letter-spacing: 0.5px; line-height: 1.4; }
-    .meta { font-size: 11px; color: #555; margin-bottom: 10px; display: flex; flex-wrap: wrap; gap: 12px; font-weight: 500; }
-    .meta i { color: var(--azbt-gold); margin-right: 4px; }
-    .desc { font-size: 12.5px; color: #000; line-height: 1.6; margin-bottom: 15px; }
-
+    .content > * { flex-shrink: 0; }
+    /* without a photo the details sit in the middle instead of leaving a gap below */
+    .content.no-photo { justify-content: safe center; padding: 24px 22px; }
+    .content.no-photo .actions { margin-top: 12px; }
+    .al-tag { align-self: flex-start; font-size: 9px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--azbt-maroon); background: #fbf3df; border-radius: 50px; padding: 3px 10px; margin-bottom: 8px; }
+    .title { font-family: 'Playfair Display', serif; font-size: clamp(1.1rem, 3.5vw, 1.3rem); font-weight: bold; color: var(--azbt-blue); margin-bottom: 4px; line-height: 1.25; overflow-wrap: anywhere; }
+    .career { font-size: 12.5px; font-weight: 600; color: var(--azbt-maroon); margin-bottom: 2px; line-height: 1.45; }
+    .org { font-size: 12px; color: #333; line-height: 1.45; }
+    .meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .al-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 600; color: var(--azbt-blue); background: #eef1f7; border-radius: 6px; padding: 3px 8px; }
+    .al-chip i { color: var(--azbt-gold); }
+    .desc { font-size: 12.5px; color: #333; line-height: 1.65; margin: 10px 0 12px; white-space: pre-line; }
     .actions { display: flex; flex-wrap: wrap; gap: 12px; border-top: 1px solid #eee; padding-top: 12px; margin-top: auto; }
     .action-btn { font-size: 11px; text-decoration: none; color: var(--azbt-blue); font-weight: 600; display: flex; align-items: center; gap: 6px; transition: 0.2s; }
     .action-btn i { color: var(--azbt-gold); }
@@ -107,6 +108,20 @@
     }
     .btn-wrap a:hover { background: var(--azbt-maroon); transform: translateY(-2px); }
 
+    .controls { display: flex; justify-content: center; align-items: center; gap: 16px; padding-top: 10px; font-size: 12px; font-weight: 600; color: var(--azbt-blue); flex-shrink: 0; }
+    .controls[hidden] { display: none; }
+    .controls button { width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--azbt-blue); color: #fff; cursor: pointer; transition: 0.2s; }
+    .controls button:hover { background: var(--azbt-maroon); transform: scale(1.1); }
+    .container { animation: rise 0.6s ease backwards; }
+    .card.current .content > * { animation: rise 0.5s ease backwards; }
+    .card.current .content > :nth-child(2) { animation-delay: 0.08s; }
+    .card.current .content > :nth-child(3) { animation-delay: 0.16s; }
+    .card.current .content > :nth-child(4) { animation-delay: 0.24s; }
+    .card.current .content > :nth-child(n+5) { animation-delay: 0.32s; }
+    .card.current .main-img { animation: zoom 0.7s ease; }
+    @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
+    @keyframes zoom { from { opacity: 0; transform: scale(1.06); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
     .skeleton { flex-grow: 1; background: #eee; border-radius: 20px; animation: pulseSkel 1.5s infinite; }
     @keyframes pulseSkel { 50% { opacity: 0.5; } }
 </style>
@@ -124,6 +139,12 @@
         <div class="track" id="track"></div>
     </div>
 
+    <div class="controls" id="controls" hidden>
+        <button type="button" id="prev" aria-label="Previous profile"><i class="fa-solid fa-chevron-left"></i></button>
+        <span id="counter"></span>
+        <button type="button" id="next" aria-label="Next profile"><i class="fa-solid fa-chevron-right"></i></button>
+    </div>
+
     <div class="btn-wrap">
         <a href="/portal/alumni/" target="_blank">
             Alumni Portal <i class="fa-solid fa-arrow-right" style="margin-left:5px; font-size:10px;"></i>
@@ -131,107 +152,148 @@
     </div>
 </div>
 
+<script src="/common/config.js"></script>
 <script>
-const CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSq5wL3ee_xQvTjZlo0pERVEZfOMprKaOE9rxEKM0GdWAeuQ3tNCoqHC4EkglYqeV9thXlTwx_lsnGJ/pub?gid=0&single=true&output=csv";
 
-function parseCSV(text) {
-    const lines = text.split(/\r?\n/).filter(line => line.trim() !== "");
-    const headers = lines[0].split(',').map(h => h.trim());
-    return lines.slice(1).map(line => {
-        const values = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
-        let obj = {};
-        headers.forEach((h, i) => {
-            let val = values[i] ? values[i].replace(/^"|"$/g, '').trim() : "";
-            obj[h] = val;
-        });
-        return obj;
-    });
+function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+}
+/* appends only the parts that exist, so missing data leaves no empty slot */
+function add(parent, ...parts) { parts.filter(Boolean).forEach(p => parent.appendChild(p)); }
+function icon(cls) { const i = el("i", cls); i.setAttribute("aria-hidden", "true"); return i; }
+function chip(name, text) { const c = el("span", "al-chip"); c.append(icon("fa-solid " + name), text); return c; }
+function isWeb(u) { return /^https?:\/\//i.test(u || ""); }
+function isEmail(e) { return /^[^\s@?]+@[^\s@?]+\.[^\s@?]+$/.test(e || ""); }
+function link(cls, href, iconClass, label) {
+    const a = el("a", cls);
+    a.href = href;
+    if (isWeb(href)) { a.target = "_blank"; a.rel = "noopener"; }
+    a.setAttribute("aria-label", label);
+    a.appendChild(icon(iconClass));
+    return a;
+}
+function driveImage(url, size) {
+    const m = url.match(/(?:drive|docs)\.google\.com\/.*?([-\w]{25,})/);
+    return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=${size}` : url;
 }
 
-function getImageUrl(url) {
-    if(!url) return "";
-    const match = url.match(/[-\w]{25,}/);
-    return match ? `https://drive.google.com/thumbnail?id=${match[0]}&sz=w800` : url;
-}
-
-fetch(CSV_URL).then(res => res.text()).then(csv => {
-    let data = parseCSV(csv);
-    const track = document.getElementById("track");
-    const frame = document.getElementById("slider-frame");
-
-    // Sorting by Year (Latest first) and picking top 10
-    let alumni = data.sort((a, b) => (parseInt(b.Year) || 0) - (parseInt(a.Year) || 0)).slice(0, 10);
-
+function showFrame() {
     document.getElementById("loader").style.display = "none";
+    const frame = document.getElementById("slider-frame");
     frame.style.display = "block";
+    return frame;
+}
+function showMessage(title, message) {
+    const box = el("div", "no-data-container"), big = el("div", "no-data-icon");
+    big.appendChild(icon("fa-solid fa-user-graduate"));
+    add(box, big, el("div", "no-data-title", title), el("div", "no-data-msg", message), el("div", "portal-hint", "Refer to portal for Alumni Details"));
+    showFrame().replaceChildren(box);
+}
 
-    if (alumni.length === 0) {
-        frame.innerHTML = `
-            <div class="no-data-container">
-                <div class="no-data-icon"><i class="fa-solid fa-user-slash"></i></div>
-                <div class="no-data-title">No Profiles Found</div>
-                <div class="no-data-msg">We are currently updating our alumni database.</div>
-                <div class="portal-hint">Refer to portal for Alumni Details</div>
-            </div>`;
-        return;
+function makeCard(r) {
+    const card = el("div", "card"), content = el("div", "content");
+    const src = (r.images || []).find(isWeb);
+    /* no photo: no photo box at all */
+    if (src) {
+        const box = el("div", "img-box"), blur = el("img", "bg-blur"), main = el("img", "main-img"), line = el("div", "maroon-line");
+        blur.alt = "";
+        main.alt = r.name;
+        main.addEventListener("error", () => { box.remove(); line.remove(); content.classList.add("no-photo"); });
+        blur.src = main.src = driveImage(src, "w800");
+        add(box, blur, main);
+        add(card, box, line);
     }
+    const meta = el("div", "meta");
+    if (r.batch) meta.appendChild(chip("fa-graduation-cap", "Class of " + r.batch));
+    if (r.degree) meta.appendChild(chip("fa-book-open", r.degree));
+    if (r.register_no) meta.appendChild(chip("fa-id-card", r.register_no));
+    if (r.specialization) meta.appendChild(chip("fa-flask", r.specialization));
 
-    alumni.forEach((item) => {
-        const card = document.createElement("div");
-        card.className = "card";
-        card.innerHTML = `
-            <div class="img-box">
-                <img src="${getImageUrl(item.Image_URL)}" class="bg-blur">
-                <img src="${getImageUrl(item.Image_URL)}" class="main-img" onerror="this.src='https://via.placeholder.com/600x400?text=Alumni+Profile'">
-                <div class="tag-badge"><i class="fa-solid fa-circle-user"></i> ${item.Highlight_Tag || 'Alumni'}</div>
-                <div class="year-badge"><i class="fa-solid fa-users"></i> Class of ${item.Year}</div>
-            </div>
-            <div class="maroon-line"></div>
-            <div class="content">
-                <div class="title">${item.Name}</div>
-                <div class="career">${item.Current_Position}</div>
-                <div class="org"> @ ${item.Organization}</div>
-                <div class="meta">
-                    <span><i class="fa-solid fa-graduation-cap"></i> ${item.Degree}</span>
-                    <span><i class="fa-solid fa-id-card"></i> ${item.Register_No}</span>
-                </div>
-                <div class="desc">${(item.Description || '').replace(/\\n/g, '<br>')}</div>
-                <div class="actions">
-                    ${item.LinkedIn ? `<a href="${item.LinkedIn}" target="_blank" class="action-btn"><i class="fa-brands fa-linkedin"></i> LinkedIn</a>` : ''}
-                    ${item.Email ? `<a href="mailto:${item.Email}" class="action-btn"><i class="fa-solid fa-envelope"></i> Email</a>` : ''}
-                </div>
-            </div>
-        `;
-        track.appendChild(card);
-    });
+    const actions = el("div", "actions");
+    const action = (href, iconClass, text) => {
+        const a = link("action-btn", href, iconClass, text + " " + r.name);
+        a.append(" " + text);
+        actions.appendChild(a);
+    };
+    if (isWeb(r.linkedin)) action(r.linkedin, "fa-brands fa-linkedin", "LinkedIn");
+    if (isEmail(r.email)) action("mailto:" + r.email, "fa-solid fa-envelope", "Email");
 
-    if(alumni.length > 1) initMainSlider(alumni.length);
+    add(content,
+        r.tag && el("span", "al-tag", r.tag),
+        el("div", "title", r.name),
+        r.position && el("div", "career", r.position),
+        r.organization && el("div", "org", r.organization),
+        meta.childElementCount && meta,
+        r.description && el("div", "desc", r.description),
+        actions.childElementCount && actions);
+    if (!src) content.classList.add("no-photo");
+    card.appendChild(content);
+    return card;
+}
+
+fetch(window.AZBT_API + "?fn=list&module=alumni").then(r => r.json()).then(data => {
+    if (!data.ok) throw new Error(data.error);
+    /* the server sorts by display order, then latest class; the card shows the first 10 */
+    const alumni = data.result.slice(0, 10);
+    if (!alumni.length) return showMessage("No Profiles Found", "We are currently updating our alumni database.");
+    showFrame();
+    const track = document.getElementById("track");
+    alumni.forEach(r => track.appendChild(makeCard(r)));
+    initMainSlider(alumni.length);
+}).catch(err => {
+    console.error(err);
+    showMessage("Profiles Unavailable", "Could not load right now. Please refresh the page.");
 });
 
 function initMainSlider(count) {
     const track = document.getElementById("track");
     const frame = document.getElementById("slider-frame");
-    let curIdx = 0;
-    let startX = 0;
+    const cards = track.querySelectorAll('.card');
+    const controls = document.getElementById("controls");
+    const counter = document.getElementById("counter");
+    let curIdx = 0, startX = 0, auto = null, paused = false;
 
-    const move = (idx) => { 
+    const move = (idx) => {
         curIdx = (idx + count) % count;
         track.style.transform = `translateX(-${curIdx * 100}%)`;
+        cards.forEach((c, i) => {
+            c.classList.toggle("current", i === curIdx);
+            c.inert = i !== curIdx;   // keyboard focus stays on the visible card
+        });
+        counter.textContent = `${curIdx + 1} / ${count}`;
     };
+    const restart = () => {
+        clearInterval(auto);
+        if (count > 1 && !paused) auto = setInterval(() => move(curIdx + 1), 8000);
+    };
+    const go = (dir) => { move(curIdx + dir); restart(); };
 
-    let auto = setInterval(() => move(curIdx + 1), 8000);
-
+    move(0);
+    if (count < 2) return;
+    controls.hidden = false;
+    document.getElementById("prev").addEventListener("click", () => go(-1));
+    document.getElementById("next").addEventListener("click", () => go(1));
+    document.addEventListener("keydown", (e) => {
+        if (e.altKey || e.ctrlKey || e.metaKey) return;
+        if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); }
+        if (e.key === "ArrowRight") { e.preventDefault(); go(1); }
+    });
+    frame.addEventListener('mouseenter', () => { paused = true; restart(); });
+    frame.addEventListener('mouseleave', () => { paused = false; restart(); });
     frame.addEventListener('touchstart', (e) => {
         clearInterval(auto);
         startX = e.touches[0].clientX;
     }, {passive: true});
-
     frame.addEventListener('touchend', (e) => {
-        let endX = e.changedTouches[0].clientX;
-        if(startX - endX > 50) move(curIdx + 1);
-        else if(startX - endX < -50) move(curIdx - 1);
-        auto = setInterval(() => move(curIdx + 1), 8000);
+        const moved = startX - e.changedTouches[0].clientX;
+        if (moved > 50) move(curIdx + 1);
+        else if (moved < -50) move(curIdx - 1);
+        restart();
     }, {passive: true});
+    restart();
 }
 </script>
 </body>
