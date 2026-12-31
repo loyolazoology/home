@@ -79,8 +79,21 @@
 .page-content .file{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:14px;animation:rise .4s both}
 .page-content .file-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;background:#f7f8fc}
 .page-content .file-head span{display:flex;align-items:center;gap:8px;font-weight:600;color:var(--navy)}
-.page-content .file img{display:block;max-width:100%;max-height:60vh;margin:auto}
 .page-content .file iframe{display:block;width:100%;height:55vh;border:0}
+
+/* Image carousel */
+.page-content .carousel{position:relative;width:160px;border-radius:12px;overflow:hidden;background:var(--soft)}
+.page-content .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.page-content .track::-webkit-scrollbar{display:none}
+.page-content .track img{flex:0 0 100%;width:100%;height:108px;object-fit:cover;scroll-snap-align:start}
+.page-content .nav{position:absolute;top:50%;translate:0 -50%;width:28px;height:28px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.92);color:var(--navy);font-size:20px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.page-content .nav:hover{background:var(--maroon);color:#fff}
+.page-content .prev{left:6px}
+.page-content .next{right:6px}
+.page-content .count{position:absolute;right:6px;bottom:6px;padding:2px 8px;border-radius:20px;background:rgba(15,25,50,.72);color:#fff;font-size:11px}
+.page-content #viewBody .carousel{width:100%;margin-bottom:14px}
+.page-content #viewBody .track img{height:min(52vh,420px);object-fit:contain}
+.page-content .files .icons{margin-top:6px}
 
 @keyframes fade{from{opacity:0}}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
@@ -100,6 +113,8 @@
   .page-content td[data-label]:not(:first-child)::before{content:attr(data-label) ": ";color:var(--muted);font-size:13px}
   .page-content td.files::before{content:none!important}
   .page-content td.files:empty{display:none}
+  .page-content td .carousel{width:100%;margin-top:8px}
+  .page-content td .track img{height:190px}
   .page-content dialog,.page-content dialog#view{width:100%;max-width:100%;margin:auto 0 0;border-radius:18px 18px 0 0}
   .page-content dialog[open]{animation:sheet .3s ease-out}
   .page-content dialog.closing{animation:sheet-out .2s ease-in forwards}
@@ -180,10 +195,48 @@ function kindOf(url) {
   if (/\.(pdf|docx?|pptx?)([?#&]|$)|docs\.google\.com\/(document|presentation)/i.test(url)) return 'thesis';
   return 'other';
 }
+const driveId = url => url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)([\w-]+)/);
+const imageSrc = url => driveId(url) ? 'https://drive.google.com/thumbnail?id=' + driveId(url)[1] + '&sz=w1200' : url;
+function carousel(urls, title) {
+  const box = el('div', 'carousel'), track = el('div', 'track'), count = el('span', 'count');
+  const at = () => Math.round(track.scrollLeft / (track.clientWidth || 1));
+  const update = () => count.textContent = (at() + 1) + ' / ' + track.children.length;
+  const go = step => {
+    const n = track.children.length;
+    track.scrollTo({ left: (at() + step + n) % n * track.clientWidth, behavior: 'smooth' });
+  };
+  const arrows = [[-1, 'prev', '‹', 'Previous image'], [1, 'next', '›', 'Next image']].map(([step, cls, text, label]) => {
+    const b = el('button', 'nav ' + cls, text);
+    b.type = 'button';
+    b.setAttribute('aria-label', label);
+    b.onclick = e => { e.stopPropagation(); go(step); };
+    return b;
+  });
+  urls.forEach((u, i) => {
+    const img = el('img');
+    img.alt = (title || 'Attached') + ' image ' + (i + 1);
+    img.loading = 'lazy';
+    img.onerror = () => {
+      img.remove();
+      const n = track.children.length;
+      if (!n) box.remove();
+      else if (n === 1) [...arrows, count].forEach(x => x.remove());
+      else update();
+    };
+    img.src = imageSrc(u);
+    track.append(img);
+  });
+  box.append(track);
+  if (urls.length > 1) {
+    box.append(...arrows, count);
+    track.onscroll = update;
+    update();
+  }
+  return box;
+}
 function previewOf(url) {
-  const drive = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)([\w-]+)/);
+  const drive = driveId(url);
   if (drive) return ['iframe', 'https://drive.google.com/file/d/' + drive[1] + '/preview'];
-  if (kindOf(url) === 'image') return ['img', url];
   if (/\.pdf([?#&]|$)/i.test(url)) return ['iframe', url];
   return null;
 }
@@ -220,8 +273,10 @@ function show(r) {
   [[person, r.person], [tab === 'Milestone' ? 'Year / No.' : 'Year', r.year], ['Details', r.description]]
     .filter(([k, v]) => k && v)
     .forEach(([k, v]) => dl.append(el('dt', '', k), el('dd', '', v)));
+  const images = filesOf(r).filter(u => kindOf(u) === 'image');
+  if (images.length) body.append(carousel(images, r.title));
   body.append(dl);
-  filesOf(r).forEach((u, i) => {
+  filesOf(r).filter(u => kindOf(u) !== 'image').forEach((u, i) => {
     const kind = kindOf(u), box = el('div', 'file'), head = el('div', 'file-head'), name = el('span');
     name.append(icon(kind), KINDS[kind][0] + ' ' + (i + 1));
     const a = el('a', 'btn primary', 'Open');
@@ -232,8 +287,7 @@ function show(r) {
     if (p) {
       const m = el(p[0]);
       m.src = p[1];
-      if (p[0] === 'img') { m.alt = r.title || 'Attached image'; m.onerror = () => m.remove(); }
-      else m.title = KINDS[kind][0] + ' preview';
+      m.title = KINDS[kind][0] + ' preview';
       box.append(m);
     }
     body.append(box);
@@ -265,12 +319,12 @@ function draw() {
   const cols = [['title', head]];
   if (person) cols.push(['person', person]);
   if (hasYear) cols.push(['year', tab === 'Milestone' ? 'Year / No.' : 'Year']);
-  const showFiles = inTab().some(r => filesOf(r).length);
+  const showFiles = inTab().some(r => filesOf(r).some(u => kindOf(u) !== 'thesis'));
   const table = $('t');
   table.replaceChildren();
   const top = table.createTHead().insertRow();
   cols.forEach(([, label]) => top.append(el('th', '', label)));
-  if (showFiles) top.append(el('th', '', 'Files'));
+  if (showFiles) top.append(el('th', '', 'Preview'));
   const body = table.createTBody();
   list.forEach((r, i) => {
     const row = body.insertRow();
@@ -288,21 +342,22 @@ function draw() {
     if (!showFiles) return;
     const cell = row.insertCell();
     cell.className = 'files';
-    const files = filesOf(r);
-    if (!files.length) return;
-    const wrap = el('div', 'icons');
-    Object.keys(KINDS).forEach(kind => {
-      const n = files.filter(u => kindOf(u) === kind).length;
-      if (!n) return;
-      const b = el('button', 'icon-btn');
-      b.type = 'button';
-      b.title = 'View ' + KINDS[kind][0].toLowerCase();
-      b.setAttribute('aria-label', b.title);
-      b.append(icon(kind));
-      if (n > 1) b.append(String(n));
-      wrap.append(b);
-    });
-    cell.append(wrap);
+    const images = filesOf(r).filter(u => kindOf(u) === 'image');
+    const others = filesOf(r).filter(u => kindOf(u) === 'other').length;
+    if (images.length) {
+      const c = carousel(images, r.title);
+      cell.append(c);
+    }
+    if (others) {
+      const wrap = el('div', 'icons'), btn = el('button', 'icon-btn');
+      btn.type = 'button';
+      btn.title = 'View attachment';
+      btn.setAttribute('aria-label', btn.title);
+      btn.append(icon('other'));
+      if (others > 1) btn.append(String(others));
+      wrap.append(btn);
+      cell.append(wrap);
+    }
   });
   if (!list.length) {
     const c = body.insertRow().insertCell();
