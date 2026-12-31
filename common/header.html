@@ -1,80 +1,11 @@
-<!-- COMMON HEADER. Edit the menu or name here once; every page changes. -->
-<style>
-:host{display:block;position:relative;z-index:1000;font-family:Poppins,sans-serif;line-height:1.7;text-align:left;--blue:#23365D;--navy:#051838;--maroon:#6C232E;--gold:#D4A64A;--light:#F0D48A;--ease:cubic-bezier(.4,0,.2,1)}
-*{box-sizing:border-box;margin:0;padding:0}
-.head{position:relative;background:#fff;box-shadow:0 4px 18px rgba(5,24,56,.12)}
-
-/* date and time: top bar on mobile, right side of masthead on desktop */
-.topbar{background:var(--navy);color:var(--light);display:flex;justify-content:center;gap:18px;flex-wrap:wrap;font-size:.74rem;padding:6px 10px;font-weight:600;font-variant-numeric:tabular-nums;border-bottom:1px solid #2D4470}
-
-/* name area */
-.masthead{display:flex;align-items:center;justify-content:center;gap:18px;min-height:132px;padding:16px 220px;background:var(--navy)}
-.brand{display:flex;align-items:center;gap:18px;text-decoration:none}
-.brand img{width:88px;height:88px;flex-shrink:0;object-fit:contain;animation:rise .7s both}
-.brand>span{display:block;animation:rise .7s .15s both}
-.brand b{display:block;font-family:'Playfair Display',serif;color:#fff;font-size:clamp(.9rem,2.2vw,1.65rem);line-height:1.35}
-.brand small{display:block;color:var(--light);font-size:.8rem;font-weight:600}
-.burger{display:none;margin-left:auto;background:var(--blue);color:#fff;border:0;border-radius:8px;width:44px;height:44px;flex-shrink:0;cursor:pointer;font-size:1.1rem}
-
-/* menu */
-.menu{background:#fff;border-top:3px solid var(--gold);border-bottom:3px solid var(--maroon)}
-.menu ul{list-style:none}
-.menu>ul{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:0 24px}
-.menu li{position:relative}
-.menu>ul>li>a,.menu>ul>li>button{position:relative;display:flex;align-items:center;gap:8px;width:100%;background:none;border:0;color:var(--navy);font:600 .86rem Poppins,sans-serif;padding:13px 16px;text-decoration:none;cursor:pointer;transition:color .25s}
-.menu>ul>li>a::after,.menu>ul>li>button::after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:3px;background:var(--gold);transform:scaleX(0);transition:transform .3s var(--ease)}
-.menu>ul>li:hover>a,.menu>ul>li:hover>button{color:var(--maroon)}
-.menu>ul>li:hover>a::after,.menu>ul>li:hover>button::after,
-.menu>ul>li>a[aria-current=page]::after,
-.drop:has(a[aria-current=page])>button::after{transform:scaleX(1)}
-.fa-chevron-down{font-size:.6rem;transition:transform .35s var(--ease)}
-.drop.open .fa-chevron-down{transform:rotate(180deg)}
-
-/* dropdowns */
-.drop>ul{position:absolute;top:100%;left:0;min-width:290px;background:#fff;border-top:3px solid var(--maroon);border-radius:0 0 12px 12px;box-shadow:0 18px 40px rgba(5,24,56,.25);opacity:0;visibility:hidden;transform:translateY(12px);transition:opacity .3s var(--ease),transform .3s var(--ease),visibility .3s;z-index:60}
-.menu>ul>li:nth-child(n+4)>ul{left:auto;right:0}
-.drop.open>ul{opacity:1;visibility:visible;transform:none}
-@media(hover:hover) and (min-width:901px){.drop:hover>ul{opacity:1;visibility:visible;transform:none}}
-.drop>ul a{display:flex;align-items:center;gap:12px;padding:11px 18px;color:var(--blue);text-decoration:none;font-size:.84rem;font-weight:500;transition:.25s}
-.drop>ul a i{width:18px;color:var(--gold)}
-.drop>ul a:hover,.drop>ul a[aria-current=page]{background:#FFF7E6;padding-left:25px;color:var(--maroon)}
-
-@media(min-width:901px){
-  .topbar{position:absolute;top:0;right:40px;height:132px;flex-direction:column;justify-content:center;align-items:flex-end;gap:2px;background:none;border:0;padding:0}
-}
-
-@media(max-width:900px){
-  .masthead{justify-content:space-between;gap:10px;min-height:0;padding:12px}
-  .brand{gap:10px}.brand img{width:52px;height:52px}
-  .brand .sep{display:none}.brand .city{display:block}
-  .brand small{font-size:.72rem}
-  .burger{display:block}
-  /* smooth open and close */
-  .menu{display:grid;grid-template-rows:0fr;visibility:hidden;border-width:0;transition:grid-template-rows .5s var(--ease),visibility .5s,border-width .5s}
-  .menu.open{grid-template-rows:1fr;visibility:visible;border-width:3px 0}
-  .menu>ul{display:block;overflow:hidden;min-height:0;padding:0}
-  .drop>ul{position:static;display:block;min-width:0;max-height:0;overflow:hidden;border:0;border-radius:0;box-shadow:none;transform:none;background:#F6F7FA;transition:max-height .5s var(--ease),opacity .4s,visibility .5s}
-  .drop.open>ul{max-height:420px}
-}
-
-@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
-</style>
-<div class="head">
-<div class="topbar"><span><i class="fa-solid fa-calendar-day"></i> <span id="date"></span></span><span><i class="fa-solid fa-clock"></i> <span id="time"></span></span></div>
-<div class="masthead">
-  <a class="brand" href="/" aria-label="Go to home page">
-    <img src="/loyola_college.svg" alt="Loyola College logo">
-    <span><b>PG &amp; Research Department of Advanced Zoology and Biotechnology</b><small>Loyola College (Autonomous)<span class="sep">, </span><span class="city">Chennai - 34</span></small></span>
-  </a>
-  <button class="burger" type="button" aria-label="Menu" aria-expanded="false"><i class="fa-solid fa-bars"></i></button>
-</div>
 <nav class="menu"><ul>
   <li><a href="/"><i class="fa-solid fa-house"></i> Home</a></li>
   <li class="drop"><button type="button" aria-expanded="false"><i class="fa-solid fa-circle-info"></i> About Us <i class="fa-solid fa-chevron-down"></i></button>
     <ul>
       <li><a href="/about/loyola-college/"><i class="fa-solid fa-building-columns"></i> Loyola College</a></li>
       <li><a href="/about/department/"><i class="fa-solid fa-microscope"></i> Department</a></li>
+      <li><a href="/records/"><i class="fa-solid fa-award"></i> Doctorates, Honours and Milestones</a></li>
+      <li><a href="/museum/"><i class="fa-solid fa-landmark"></i> Zoology Museum</a></li>
       <li><a href="/about/zalc/"><i class="fa-solid fa-people-group"></i> ZALC</a></li>
       <li><a href="/about/media-team/"><i class="fa-solid fa-photo-film"></i> Media and Digital Innovation Team</a></li>
     </ul>
@@ -88,6 +19,7 @@
       <li><a href="/portal/gallery/"><i class="fa-solid fa-images"></i> Gallery</a></li>
       <li><a href="/portal/resources/"><i class="fa-solid fa-book-open"></i> Resources</a></li>
       <li><a href="/portal/student-spotlight/"><i class="fa-solid fa-star"></i> Student Spotlight</a></li>
+      <li><a href="/syllabus/"><i class="fa-solid fa-scroll"></i> Syllabus</a></li>
       <li><a href="/portal/zalc-members/"><i class="fa-solid fa-id-badge"></i> ZALC Members</a></li>
     </ul>
   </li>
@@ -106,4 +38,3 @@
   </li>
   <li><a href="/contact/"><i class="fa-solid fa-envelope"></i> Contact</a></li>
 </ul></nav>
-</div>
