@@ -13,12 +13,14 @@
 .page-content button{font-family:inherit;cursor:pointer}
 .page-content :focus-visible{outline:3px solid var(--gold,#D4A64A);outline-offset:2px}
 
-/* Tabs */
-.page-content .tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
-.page-content .tabs button{padding:10px 18px;border:0;border-radius:50px;background:var(--soft);color:var(--navy);font-weight:600;transition:background .25s,color .25s,transform .2s,box-shadow .25s}
-.page-content .tabs button:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(35,54,93,.15)}
-.page-content .tabs button[aria-pressed=true]{background:var(--maroon);color:#fff}
+/* Menu bar */
+.page-content .tabs{position:relative;display:flex;gap:4px;margin-bottom:14px;padding:5px;background:var(--soft);border-radius:14px;overflow-x:auto;scrollbar-width:none}
+.page-content .tabs::before{content:"";position:absolute;top:5px;bottom:5px;left:0;width:var(--w,0);transform:translateX(var(--x,0));background:var(--maroon);border-radius:10px;box-shadow:0 4px 12px rgba(108,35,46,.3);transition:transform .35s cubic-bezier(.4,0,.2,1),width .35s}
+.page-content .tabs button{position:relative;flex:1 0 auto;padding:11px 12px;border:0;border-radius:10px;background:none;color:var(--navy);font-weight:600;white-space:nowrap;transition:color .3s,transform .15s}
+.page-content .tabs button:active{transform:scale(.95)}
+.page-content .tabs button[aria-pressed=true]{color:#fff}
 .page-content .tabs small{margin-left:6px;opacity:.7}
+.page-content .tabs .short{display:none}
 
 /* Toolbar */
 .page-content .toolbar{display:flex;gap:10px}
@@ -52,7 +54,7 @@
 .page-content .empty{text-align:center;color:var(--muted);padding:30px;cursor:default}
 
 /* Pop-ups */
-.page-content dialog{width:min(520px,calc(100% - 24px));max-height:88vh;max-height:88dvh;padding:0;border:0;border-radius:18px;box-shadow:0 30px 70px rgba(10,20,45,.35);color:#1f2a44;overflow:hidden}
+.page-content dialog{margin:auto;width:min(520px,calc(100% - 24px));max-height:88vh;max-height:88dvh;padding:0;border:0;border-radius:18px;box-shadow:0 30px 70px rgba(10,20,45,.35);color:#1f2a44;overflow:hidden}
 .page-content dialog#view{width:min(760px,calc(100% - 24px))}
 .page-content dialog[open]{display:flex;flex-direction:column;animation:zoom .28s cubic-bezier(.2,.9,.3,1.2)}
 .page-content dialog::backdrop{background:rgba(15,25,50,.55);backdrop-filter:blur(3px);animation:fade .25s}
@@ -93,15 +95,22 @@
 .page-content .count{position:absolute;right:6px;bottom:6px;padding:2px 8px;border-radius:20px;background:rgba(15,25,50,.72);color:#fff;font-size:11px}
 .page-content #viewBody .carousel{width:100%;margin-bottom:14px}
 .page-content #viewBody .track img{height:min(52vh,420px);object-fit:contain}
-.page-content .files .icons{margin-top:6px}
+
+.page-content .box{animation:rise .5s both}
+.page-content .body>*{animation:rise .4s both}
+.page-content .body>:nth-child(2){animation-delay:.07s}
+.page-content .body>:nth-child(3){animation-delay:.14s}
+.page-content .body>:nth-child(n+4){animation-delay:.21s}
+.page-content .track img{animation:fade .5s}
+.page-content .filter-btn:active,.page-content .btn:active,.page-content .chip:active{transform:scale(.94)}
+.page-content .carousel{transition:transform .25s,box-shadow .25s}
+.page-content td .carousel:hover{transform:scale(1.03);box-shadow:0 8px 18px rgba(35,54,93,.2)}
 
 @keyframes fade{from{opacity:0}}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
 @keyframes pop{from{transform:scale(.6);opacity:0}}
 @keyframes zoom{from{opacity:0;transform:translateY(30px) scale(.94)}}
 @keyframes zoom-out{to{opacity:0;transform:translateY(20px) scale(.96)}}
-@keyframes sheet{from{transform:translateY(100%)}}
-@keyframes sheet-out{to{transform:translateY(100%)}}
 
 @media(max-width:640px){
   .page-content .box{padding:14px}
@@ -115,9 +124,10 @@
   .page-content td.files:empty{display:none}
   .page-content td .carousel{width:100%;margin-top:8px}
   .page-content td .track img{height:190px}
-  .page-content dialog,.page-content dialog#view{width:100%;max-width:100%;margin:auto 0 0;border-radius:18px 18px 0 0}
-  .page-content dialog[open]{animation:sheet .3s ease-out}
-  .page-content dialog.closing{animation:sheet-out .2s ease-in forwards}
+  .page-content .tabs button{flex:1 1 0;min-width:0;padding:8px 2px;font-size:12.5px}
+  .page-content .tabs .full{display:none}
+  .page-content .tabs .short{display:block}
+  .page-content .tabs small{display:block;margin:2px 0 0;font-size:11px}
 }
 @media(prefers-reduced-motion:reduce){
   .page-content *,.page-content ::backdrop{animation-duration:1ms!important;animation-delay:0ms!important;transition:none!important}
@@ -128,8 +138,8 @@
 <site-header></site-header>
 <main class="page-content"><div class="container">
 <h1 class="page-title">Doctorates, Honours and Milestones</h1>
-<div class="tabs" id="tabs"></div>
 <div class="box">
+  <nav class="tabs" id="tabs" aria-label="Sections"></nav>
   <div class="toolbar">
     <input class="search" id="q" type="search" placeholder="Search name, year or guide" aria-label="Search">
     <button class="filter-btn" id="openFilter" type="button" aria-haspopup="dialog" aria-label="Filter">
@@ -161,8 +171,8 @@
 <site-footer></site-footer>
 <script src="/common/config.js"></script>
 <script>
-const TABS = { Doctorate: ['Ph.D. Awardees', 'Scholar', 'Guide'], Recognition: ['Staff Honours', 'Honour / Award', 'Staff'],
-  Milestone: ['Milestones', 'Milestone', ''], 'Thrust Area': ['Thrust Areas', 'Research area', ''] };
+const TABS = { Doctorate: ['Ph.D. Awardees', 'Scholar', 'Guide', 'Ph.D.'], Recognition: ['Staff Honours', 'Honour / Award', 'Staff', 'Honours'],
+  Milestone: ['Milestones', 'Milestone', '', 'Milestones'], 'Thrust Area': ['Thrust Areas', 'Research area', '', 'Thrust'] };
 const KINDS = {
   thesis: ['Document', '<path d="M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8"/>'],
   image: ['Image', '<path d="M3 4h18v16H3zM3 17l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/>'],
@@ -190,13 +200,31 @@ function icon(kind) {
 
 /* Attachments */
 const filesOf = r => (r.files || []).filter(u => /^https?:/i.test(u));
+const found = new Map(); // link type worked out by loading it
 function kindOf(url) {
+  if (found.has(url)) return found.get(url);
   if (/\.(jpe?g|png|gif|webp|avif|bmp|svg)([?#&]|$)/i.test(url)) return 'image';
   if (/\.(pdf|docx?|pptx?)([?#&]|$)|docs\.google\.com\/(document|presentation)/i.test(url)) return 'thesis';
   return 'other';
 }
 const driveId = url => url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:.*&)?id=)([\w-]+)/);
 const imageSrc = url => driveId(url) ? 'https://drive.google.com/thumbnail?id=' + driveId(url)[1] + '&sz=w1200' : url;
+/* A Drive link does not say what it is, so try it as a picture. Drive also makes
+   pictures of PDFs (their first page), which have the shape of A4 or Letter paper. */
+function probe(url) {
+  return new Promise(done => {
+    const img = new Image();
+    img.referrerPolicy = 'no-referrer';
+    img.onload = () => {
+      const ratio = img.naturalWidth / img.naturalHeight;
+      const page = driveId(url) && (Math.abs(ratio - 0.707) < 0.012 || Math.abs(ratio - 0.773) < 0.008);
+      found.set(url, page ? 'thesis' : 'image');
+      done(true);
+    };
+    img.onerror = () => done(false);
+    img.src = imageSrc(url);
+  });
+}
 function carousel(urls, title) {
   const box = el('div', 'carousel'), track = el('div', 'track'), count = el('span', 'count');
   const at = () => Math.round(track.scrollLeft / (track.clientWidth || 1));
@@ -216,6 +244,7 @@ function carousel(urls, title) {
     const img = el('img');
     img.alt = (title || 'Attached') + ' image ' + (i + 1);
     img.loading = 'lazy';
+    img.referrerPolicy = 'no-referrer';
     img.onerror = () => {
       img.remove();
       const n = track.children.length;
@@ -319,7 +348,7 @@ function draw() {
   const cols = [['title', head]];
   if (person) cols.push(['person', person]);
   if (hasYear) cols.push(['year', tab === 'Milestone' ? 'Year / No.' : 'Year']);
-  const showFiles = inTab().some(r => filesOf(r).some(u => kindOf(u) !== 'thesis'));
+  const showFiles = inTab().some(r => filesOf(r).some(u => kindOf(u) === 'image'));
   const table = $('t');
   table.replaceChildren();
   const top = table.createTHead().insertRow();
@@ -337,27 +366,13 @@ function draw() {
       const b = el('button', 'title', r.title);
       b.type = 'button';
       cell.append(b);
-      if (r.description) cell.append(el('div', 'desc', r.description));
+      if (r.description && tab !== 'Doctorate') cell.append(el('div', 'desc', r.description));
     });
     if (!showFiles) return;
     const cell = row.insertCell();
     cell.className = 'files';
     const images = filesOf(r).filter(u => kindOf(u) === 'image');
-    const others = filesOf(r).filter(u => kindOf(u) === 'other').length;
-    if (images.length) {
-      const c = carousel(images, r.title);
-      cell.append(c);
-    }
-    if (others) {
-      const wrap = el('div', 'icons'), btn = el('button', 'icon-btn');
-      btn.type = 'button';
-      btn.title = 'View attachment';
-      btn.setAttribute('aria-label', btn.title);
-      btn.append(icon('other'));
-      if (others > 1) btn.append(String(others));
-      wrap.append(btn);
-      cell.append(wrap);
-    }
+    if (images.length) cell.append(carousel(images, r.title));
   });
   if (!list.length) {
     const c = body.insertRow().insertCell();
@@ -369,7 +384,14 @@ function draw() {
   $('msg').textContent = list.length + (list.length === 1 ? ' entry' : ' entries');
   [...$('tabs').children].forEach(b => b.setAttribute('aria-pressed', b.value === tab));
   drawActive();
+  moveMarker();
 }
+function moveMarker() {
+  const b = [...$('tabs').children].find(c => c.value === tab);
+  $('tabs').style.setProperty('--x', b.offsetLeft + 'px');
+  $('tabs').style.setProperty('--w', b.offsetWidth + 'px');
+}
+new ResizeObserver(moveMarker).observe($('tabs'));
 
 /* Removable chips under the search bar, and the count on the Filter button */
 function drawActive() {
@@ -431,17 +453,25 @@ $('apply').onclick = () => closeDialog($('filter'));
 $('q').oninput = draw;
 
 Object.keys(TABS).forEach(k => {
-  const b = el('button', '', TABS[k][0]);
+  const b = el('button');
+  b.append(el('span', 'full', TABS[k][0]), el('span', 'short', TABS[k][3]));
   b.type = 'button';
   b.value = k;
   b.onclick = () => { tab = k; f = blank(); $('q').value = ''; draw(); };
   $('tabs').append(b);
 });
+let redrawTimer;
+function redrawSoon() {
+  clearTimeout(redrawTimer);
+  redrawTimer = setTimeout(draw, 150);
+}
 fetch(window.AZBT_API + '?fn=list&module=records').then(r => r.json()).then(d => {
   if (!d.ok) throw new Error(d.error);
   all = d.result;
   [...$('tabs').children].forEach(b => b.append(el('small', '', all.filter(r => r.section === b.value).length)));
   draw();
+  const unknown = [...new Set(all.flatMap(filesOf))].filter(u => kindOf(u) === 'other');
+  unknown.forEach(u => probe(u).then(ok => { if (ok) redrawSoon(); }));
 }).catch(() => $('msg').textContent = 'Could not load. Please refresh the page.');
 </script>
 </body>
