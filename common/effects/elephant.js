@@ -27,20 +27,45 @@
   `;
   document.head.appendChild(style);
 
-  const skin = 'fill="#9aa7b5" stroke="#5f6f80" stroke-width="2"';
+  const skin = 'fill="url(#eleSkin)" stroke="#56677a" stroke-width="2"';
+  const gold = 'fill="#f6c343" stroke="#a8740a" stroke-width="1.5"';
+  // a row of round beads or flowers from a list of "x y" points
+  function dots(points, r, colours) {
+    return points.split(',').map(function (p, i) {
+      const d = p.trim().split(' ');
+      return '<circle cx="' + d[0] + '" cy="' + d[1] + '" r="' + r + '" fill="' + colours[i % colours.length] + '"/>';
+    }).join('');
+  }
+  const flowers = ['#ff8f00', '#ffd54f', '#ec407a'];
   const svg =
     '<svg viewBox="0 0 200 200" aria-hidden="true">' +
+      '<defs><radialGradient id="eleSkin" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#c3ced9"/><stop offset="1" stop-color="#8595a8"/></radialGradient></defs>' +
       // legs and body
       '<rect x="58" y="140" width="30" height="52" rx="12" ' + skin + '/>' +
       '<rect x="112" y="140" width="30" height="52" rx="12" ' + skin + '/>' +
       '<ellipse cx="100" cy="135" rx="55" ry="40" ' + skin + '/>' +
+      // anklets
+      '<rect x="57" y="172" width="32" height="7" rx="3" ' + gold + '/><rect x="111" y="172" width="32" height="7" rx="3" ' + gold + '/>' +
       // ears
       '<g class="ear left"><ellipse cx="42" cy="75" rx="36" ry="44" ' + skin + '/><ellipse cx="44" cy="76" rx="22" ry="30" fill="#e8b4bc"/></g>' +
       '<g class="ear right"><ellipse cx="158" cy="75" rx="36" ry="44" ' + skin + '/><ellipse cx="156" cy="76" rx="22" ry="30" fill="#e8b4bc"/></g>' +
+      // ear rings
+      dots('22 108,178 108', 7, ['#f6c343']) +
       // head and eyes
       '<ellipse cx="100" cy="76" rx="48" ry="52" ' + skin + '/>' +
       '<circle cx="80" cy="70" r="6" fill="#263238"/><circle cx="120" cy="70" r="6" fill="#263238"/>' +
       '<circle cx="82" cy="68" r="2" fill="#fff"/><circle cx="122" cy="68" r="2" fill="#fff"/>' +
+      // rosy cheeks and lashes
+      '<g fill="#ec8fa0" opacity=".55"><ellipse cx="68" cy="86" rx="9" ry="6"/><ellipse cx="132" cy="86" rx="9" ry="6"/></g>' +
+      '<path d="M70 63 Q80 56 90 63 M110 63 Q120 56 130 63" fill="none" stroke="#263238" stroke-width="2.5" stroke-linecap="round"/>' +
+      // golden forehead ornament with a red cloth border
+      '<path d="M70 32 Q100 18 130 32 Q122 54 100 82 Q78 54 70 32Z" fill="#c62828"/>' +
+      '<path d="M77 34 Q100 24 123 34 Q115 52 100 73 Q85 52 77 34Z" ' + gold + '/>' +
+      dots('86 37,95 33,105 33,114 37,93 47,107 47,100 58', 3.5, ['#fff3c4', '#2e7d32']) +
+      // flower garland and bell
+      dots('55 118,62 131,72 141,128 141,138 131,145 118', 7, flowers) +
+      dots('76 152,66 158,134 152,142 160', 5, flowers) +
+      '<path d="M140 166 Q140 154 148 154 Q156 154 156 166Z" ' + gold + '/><circle cx="148" cy="168" r="3" fill="#a8740a"/>' +
       // tusks and trunk
       '<path d="M80 100 Q66 122 52 114 Q68 112 72 94Z M120 100 Q134 122 148 114 Q132 112 128 94Z" fill="#fff8e1" stroke="#bcaa84" stroke-width="1.5"/>' +
       '<g class="trunk"><path d="M84 86 Q88 130 90 148 Q94 174 122 166 Q134 160 128 150 Q120 144 118 154 Q108 160 108 144 Q108 120 116 86Z" ' + skin + '/>' +
