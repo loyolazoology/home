@@ -3,24 +3,261 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Alumni | AZ-BT, Loyola College</title>
-<link rel="icon" href="https://loyolazoology.github.io/home/loyola_college_crest.svg">
+<title>Alumni Portal | AZ-BT, Loyola College</title>
+<link rel="icon" type="image/svg+xml" href="/loyola_college.svg">
 <link rel="stylesheet" href="/common/common.css">
 <script src="/common/layout.js" defer></script>
+<style>
+.page-content [hidden] { display: none !important; }
+.page-content .al, .page-content .al * { box-sizing: border-box; }
+.page-content .al { font-family: 'Poppins', sans-serif; margin-bottom: 40px; }
+.page-content .al-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; background: #fff; border-radius: 14px; border-top: 4px solid var(--maroon, #6C232E); padding: 16px; box-shadow: 0 8px 24px rgba(35,54,93,0.1); }
+.page-content .al label { display: block; margin: 0 0 4px; font-size: 11px; font-weight: 600; color: var(--blue, #23365D); }
+.page-content .al input, .page-content .al select { width: 100%; margin: 0; padding: 9px 10px; border: 1px solid #d8deea; border-radius: 8px; font: inherit; font-size: 13px; background: #fff; }
+.page-content .al input:focus, .page-content .al select:focus { outline: 2px solid var(--gold, #D4A64A); border-color: transparent; }
+.page-content .al-count { text-align: center; font-size: 12px; font-weight: 600; color: #666; margin: 16px 0; }
+.page-content .al-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 20px; align-items: start; }
+.page-content .al-card { display: flex; flex-direction: column; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 8px 24px rgba(35,54,93,0.1); transition: transform 0.25s, box-shadow 0.25s; animation: al-rise 0.5s ease backwards; }
+.page-content .al-card:hover { transform: translateY(-5px); box-shadow: 0 16px 34px rgba(35,54,93,0.18); }
+.page-content .al-photo { height: 240px; overflow: hidden; background: #e9edf4; border-bottom: 3px solid var(--gold, #D4A64A); flex-shrink: 0; }
+.page-content .al-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; transition: transform 0.5s; }
+.page-content .al-card:hover .al-photo img { transform: scale(1.05); }
+.page-content .al-body { display: flex; flex-direction: column; gap: 6px; padding: 16px; flex: 1; }
+.page-content .al-tag { align-self: flex-start; font-size: 9px; font-weight: 700; letter-spacing: 0.6px; text-transform: uppercase; color: var(--maroon, #6C232E); background: #fbf3df; border-radius: 50px; padding: 3px 10px; }
+.page-content .al-name { margin: 0; font: 700 1.1rem/1.3 'Playfair Display', serif; color: var(--blue, #23365D); overflow-wrap: anywhere; }
+.page-content .al-role { font-size: 12.5px; font-weight: 600; color: var(--maroon, #6C232E); }
+.page-content .al-org { font-size: 12px; color: #444; }
+.page-content .al-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.page-content .al-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 600; color: var(--blue, #23365D); background: #eef1f7; border-radius: 6px; padding: 3px 8px; }
+.page-content .al-desc { margin: 0; font-size: 12px; line-height: 1.6; color: #555; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.page-content .al-foot { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 10px; border-top: 1px solid #eef0f4; }
+.page-content .al-btn { margin: 0; border: 0; border-radius: 8px; background: var(--blue, #23365D); color: #fff; font: 600 12px 'Poppins', sans-serif; padding: 8px 14px; cursor: pointer; transition: background 0.2s; }
+.page-content .al-btn:hover { background: var(--maroon, #6C232E); }
+.page-content .al-icon { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%; background: #eef1f7; color: var(--blue, #23365D); text-decoration: none; transition: 0.2s; }
+.page-content .al-icon:hover { background: var(--gold, #D4A64A); color: #fff; }
+.page-content .al-links { display: flex; gap: 8px; margin-left: auto; }
+.page-content .al-empty { grid-column: 1 / -1; text-align: center; color: #666; padding: 40px 10px; }
+.page-content .al-pop { position: fixed; inset: 0; z-index: 10000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(10,20,45,0.72); animation: al-fade 0.25s ease; }
+.page-content .al-box { position: relative; display: flex; flex-wrap: wrap; width: 100%; max-width: 780px; max-height: 100%; overflow-y: auto; background: #fff; border-radius: 16px; border-top: 4px solid var(--gold, #D4A64A); animation: al-zoom 0.3s ease; }
+.page-content .al-gallery { flex: 1 1 260px; min-height: 280px; position: relative; background: #16203a; display: flex; align-items: center; justify-content: center; }
+.page-content .al-gallery img { max-width: 100%; max-height: 420px; object-fit: contain; animation: al-fade 0.4s ease; }
+.page-content .al-gallery button { position: absolute; top: 50%; transform: translateY(-50%); margin: 0; width: 34px; height: 34px; border: 0; border-radius: 50%; background: rgba(255,255,255,0.85); color: var(--blue, #23365D); cursor: pointer; }
+.page-content .al-info { flex: 1 1 320px; display: flex; flex-direction: column; gap: 8px; padding: 24px 22px; }
+.page-content .al-info .al-name { font-size: 1.35rem; padding-right: 36px; }
+.page-content .al-info .al-desc { display: block; white-space: pre-line; }
+.page-content .al-facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 4px 0; font-size: 12.5px; }
+.page-content .al-facts dt { font-weight: 600; color: #777; }
+.page-content .al-facts dd { margin: 0; color: #222; overflow-wrap: anywhere; }
+.page-content .al-close { position: absolute; top: 10px; right: 10px; z-index: 2; margin: 0; width: 36px; height: 36px; border: 0; border-radius: 50%; background: #eef1f7; color: var(--blue, #23365D); cursor: pointer; }
+@keyframes al-rise { from { opacity: 0; transform: translateY(20px); } }
+@keyframes al-fade { from { opacity: 0; } }
+@keyframes al-zoom { from { opacity: 0; transform: scale(0.93); } }
+@media (prefers-reduced-motion: reduce) { .page-content .al * { animation: none !important; transition: none !important; } }
+</style>
 </head>
 <body>
 <site-header></site-header>
 
 <main class="page-content">
-<div class="container">
-  <h1 class="page-title">Alumni</h1>
-  <div class="card">
-    <!-- PASTE THIS PAGE'S CONTENT HERE -->
-    <p>Content coming soon.</p>
+  <div class="container">
+    <h1 class="page-title">Alumni Portal</h1>
+    <div class="al">
+      <div class="al-filters" id="filters">
+        <div><label for="q">Search</label><input type="text" id="q" placeholder="Name, role, organization..."></div>
+        <div hidden><label for="batch">Class of</label><select id="batch"><option value="">All years</option></select></div>
+        <div hidden><label for="degree">Degree</label><select id="degree"><option value="">All degrees</option></select></div>
+        <div hidden><label for="tag">Highlight</label><select id="tag"><option value="">All highlights</option></select></div>
+        <div hidden><label for="sort">Sort by</label><select id="sort"><option value="">Featured order</option><option value="new">Latest class</option><option value="old">Earliest class</option><option value="name">Name A to Z</option></select></div>
+      </div>
+      <p class="al-count" id="count" aria-live="polite">Connecting with the alumni network...</p>
+      <div class="al-list" id="list"></div>
+
+      <div class="al-pop" id="pop" hidden>
+        <div class="al-box" role="dialog" aria-modal="true" aria-labelledby="popName" id="popBox"></div>
+      </div>
+    </div>
   </div>
-</div>
 </main>
 
 <site-footer></site-footer>
+<script src="/common/config.js"></script>
+<script>
+(function () {
+const $ = id => document.getElementById(id);
+let all = [], opener = null, step = null;
+
+function el(tag, cls, text) {
+    const n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text) n.textContent = text;
+    return n;
+}
+/* appends only the parts that exist, so missing data leaves no empty slot */
+function add(parent, ...parts) { parts.filter(Boolean).forEach(p => parent.appendChild(p)); }
+function icon(cls) { const i = el("i", cls); i.setAttribute("aria-hidden", "true"); return i; }
+function chip(name, text) { const c = el("span", "al-chip"); c.append(icon("fa-solid " + name), text); return c; }
+function isWeb(u) { return /^https?:\/\//i.test(u || ""); }
+function isEmail(e) { return /^[^\s@?]+@[^\s@?]+\.[^\s@?]+$/.test(e || ""); }
+function link(cls, href, iconClass, label) {
+    const a = el("a", cls);
+    a.href = href;
+    if (isWeb(href)) { a.target = "_blank"; a.rel = "noopener"; }
+    a.setAttribute("aria-label", label);
+    a.appendChild(icon(iconClass));
+    return a;
+}
+function driveImage(url, size) {
+    const m = url.match(/(?:drive|docs)\.google\.com\/.*?([-\w]{25,})/);
+    return m ? `https://drive.google.com/thumbnail?id=${m[1]}&sz=${size}` : url;
+}
+
+function facts(r) {
+    return [["Class of", r.batch], ["Degree", r.degree], ["Register No", r.register_no], ["Specialization", r.specialization]].filter(f => f[1]);
+}
+
+/* The photo slot is added only when there is a photo, and removed if it cannot load. */
+function photo(r) {
+    const links = (r.images || []).filter(isWeb);
+    if (!links.length) return null;
+    const box = el("div", "al-photo"), img = el("img");
+    let n = 0;
+    img.alt = r.name;
+    img.loading = "lazy";
+    img.addEventListener("error", () => { if (++n < links.length) img.src = driveImage(links[n], "w600"); else box.remove(); });
+    img.src = driveImage(links[0], "w600");
+    box.appendChild(img);
+    return box;
+}
+
+function contacts(r) {
+    const box = el("div", "al-links");
+    if (isWeb(r.linkedin)) box.appendChild(link("al-icon", r.linkedin, "fa-brands fa-linkedin-in", "LinkedIn profile of " + r.name));
+    if (isEmail(r.email)) box.appendChild(link("al-icon", "mailto:" + r.email, "fa-solid fa-envelope", "Email " + r.name));
+    return box.childElementCount ? box : null;
+}
+
+function makeCard(r, i) {
+    const card = el("article", "al-card"), body = el("div", "al-body"), foot = el("div", "al-foot");
+    card.style.animationDelay = Math.min(i, 11) * 70 + "ms";
+    add(card, photo(r), body);
+    add(body,
+        r.tag && el("span", "al-tag", r.tag),
+        el("h2", "al-name", r.name),
+        r.position && el("div", "al-role", r.position),
+        r.organization && el("div", "al-org", r.organization));
+    const chips = el("div", "al-chips");
+    if (r.batch) chips.appendChild(chip("fa-graduation-cap", "Class of " + r.batch));
+    if (r.degree) chips.appendChild(chip("fa-book-open", r.degree));
+    if (r.register_no) chips.appendChild(chip("fa-id-card", r.register_no));
+    if (r.specialization) chips.appendChild(chip("fa-flask", r.specialization));
+    add(body, chips.childElementCount && chips, r.description && el("p", "al-desc", r.description));
+    const more = el("button", "al-btn", "View profile");
+    more.type = "button";
+    more.addEventListener("click", () => openPop(r, more));
+    add(foot, more, contacts(r));
+    body.appendChild(foot);
+    return card;
+}
+
+function gallery(r) {
+    const links = (r.images || []).filter(isWeb);
+    step = null;
+    if (!links.length) return null;
+    const box = el("div", "al-gallery"), img = el("img");
+    let n = 0, failed = 0;
+    img.alt = r.name;
+    img.addEventListener("error", () => { if (++failed >= links.length) { box.remove(); step = null; } else if (step) step(1); });
+    img.addEventListener("load", () => failed = 0);
+    img.src = driveImage(links[0], "w1000");
+    box.appendChild(img);
+    if (links.length > 1) {
+        step = dir => { n = (n + dir + links.length) % links.length; img.src = driveImage(links[n], "w1000"); };
+        [["left", -1, "Previous photo"], ["right", 1, "Next photo"]].forEach(([side, dir, name]) => {
+            const b = el("button");
+            b.type = "button";
+            b.style[side] = "8px";
+            b.setAttribute("aria-label", name);
+            b.appendChild(icon("fa-solid fa-chevron-" + side));
+            b.addEventListener("click", () => step(dir));
+            box.appendChild(b);
+        });
+    }
+    return box;
+}
+
+function openPop(r, button) {
+    opener = button;
+    const close = el("button", "al-close"), info = el("div", "al-info"), list = el("dl", "al-facts");
+    close.type = "button";
+    close.setAttribute("aria-label", "Close");
+    close.appendChild(icon("fa-solid fa-xmark"));
+    close.addEventListener("click", closePop);
+    const name = el("h2", "al-name", r.name);
+    name.id = "popName";
+    facts(r).forEach(([k, v]) => list.append(el("dt", "", k), el("dd", "", v)));
+    add(info,
+        r.tag && el("span", "al-tag", r.tag), name,
+        r.position && el("div", "al-role", r.position),
+        r.organization && el("div", "al-org", r.organization),
+        list.childElementCount && list,
+        r.description && el("p", "al-desc", r.description),
+        contacts(r));
+    $("popBox").replaceChildren(close);
+    add($("popBox"), gallery(r), info);
+    $("pop").hidden = false;
+    document.documentElement.style.overflow = "hidden";
+    close.focus();
+}
+function closePop() {
+    $("pop").hidden = true;
+    document.documentElement.style.overflow = "";
+    step = null;
+    if (opener) opener.focus({ preventScroll: true });
+}
+$("pop").addEventListener("click", e => { if (e.target === $("pop")) closePop(); });
+document.addEventListener("keydown", e => {
+    if ($("pop").hidden) return;
+    if (e.key === "Escape") closePop();
+    if (e.key === "ArrowLeft" && step) step(-1);
+    if (e.key === "ArrowRight" && step) step(1);
+});
+
+function apply() {
+    const q = $("q").value.trim().toLowerCase(), batch = $("batch").value, degree = $("degree").value, tag = $("tag").value, sort = $("sort").value;
+    const found = all.filter(r =>
+        [r.name, r.position, r.organization, r.description, r.degree, r.specialization, r.register_no, r.batch].join(" ").toLowerCase().includes(q) &&
+        (!batch || r.batch === batch) && (!degree || r.degree === degree) && (!tag || r.tag === tag));
+    /* without a year, a profile goes last in either year order */
+    const year = (r, empty) => Number(r.batch) || empty;
+    if (sort === "new") found.sort((a, b) => year(b, 0) - year(a, 0));
+    if (sort === "old") found.sort((a, b) => year(a, 9999) - year(b, 9999));
+    if (sort === "name") found.sort((a, b) => a.name.localeCompare(b.name));
+    $("count").textContent = found.length + (found.length === 1 ? " alumni profile" : " alumni profiles");
+    $("list").replaceChildren(...found.map(makeCard));
+    if (!found.length) $("list").appendChild(el("p", "al-empty", "No profiles match your search."));
+}
+
+/* A filter appears only when the data has something to choose from. */
+function fillSelect(id, values) {
+    values.forEach(v => $(id).add(new Option(v, v)));
+    $(id).parentNode.hidden = !values.length;
+}
+
+["q", "batch", "degree", "tag", "sort"].forEach(id => $(id).addEventListener(id === "q" ? "input" : "change", apply));
+fetch(window.AZBT_API + "?fn=list&module=alumni").then(r => r.json()).then(data => {
+    if (!data.ok) throw new Error(data.error);
+    all = data.result;
+    const unique = key => [...new Set(all.map(r => r[key]).filter(Boolean))].sort();
+    fillSelect("batch", unique("batch").reverse());
+    fillSelect("degree", unique("degree"));
+    fillSelect("tag", unique("tag"));
+    $("sort").parentNode.hidden = all.length < 2;
+    apply();
+}).catch(err => {
+    console.error(err);
+    $("count").textContent = "Could not load alumni profiles. Please refresh the page.";
+});
+})();
+</script>
 </body>
 </html>
